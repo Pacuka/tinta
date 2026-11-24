@@ -30,3 +30,49 @@ List<double> averageTrend(List<Grade> grades, {int maxPoints = 12}) {
   return List.generate(
       maxPoints, (i) => running[(i * (n - 1) / (maxPoints - 1)).round()]);
 }
+
+/// How one grade moved its subject average.
+class GradeImpact {
+  const GradeImpact({required this.before, required this.after});
+  final double before;
+  final double after;
+  double get delta => after - before;
+}
+
+/// Effect of each counted grade on its subject average, keyed by [Grade.id].
+/// Counted = mid-year, weight > 0, value 1..5 (same set the average uses).
+/// The first counted grade has no "before", so it is left out.
+Map<String, GradeImpact> gradeImpacts(List<Grade> subjectGrades) {
+  final counted = subjectGrades
+      .where((g) =>
+          g.type == GradeType.midYear &&
+          g.value.weight > 0 &&
+          g.value.value >= 1 &&
+          g.value.value <= 5)
+      .toList()
+    ..sort((a, b) {
+      final d = a.date.compareTo(b.date);
+      if (d != 0) return d;
+      final w = a.writeDate.compareTo(b.writeDate);
+      return w != 0 ? w : a.id.compareTo(b.id);
+    });
+  final out = <String, GradeImpact>{};
+  double sum = 0, weights = 0;
+  for (final g in counted) {
+    final w = g.value.weight / 100;
+    final before = weights == 0 ? null : sum / weights;
+    sum += g.value.value * w;
+    weights += w;
+    if (before != null) {
+      out[g.id] = GradeImpact(before: before, after: sum / weights);
+    }
+  }
+  return out;
+}
+
+/// "+0,21", "−0,15" (real minus sign), "±0,00" when it barely moved.
+String formatImpact(double delta) {
+  if (delta.abs() < 0.005) return '±0,00';
+  final s = delta.abs().toStringAsFixed(2).replaceAll('.', ',');
+  return delta > 0 ? '+$s' : '−$s';
+}
