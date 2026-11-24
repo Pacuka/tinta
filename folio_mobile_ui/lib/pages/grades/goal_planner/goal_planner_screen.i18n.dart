@@ -23,7 +23,7 @@ extension Localization on String {
           "show_my_ways": "Show me my options!",
         },
         "hu-HU": {
-          "goal_planner_title": "Cél követés",
+          "goal_planner_title": "Célkövetés",
           "set_a_goal": "Kitűzött cél",
           "select_subject": "Tantárgy",
           "pick_route": "Válassz egy utat",
@@ -38,7 +38,7 @@ extension Localization on String {
           "goalplan_subtitle": "Add meg az elérni kívánt átlagot!",
           "goalplan_plans_title": "Válaszd ki az utat",
           "goalplan_plans_subtitle":
-              "Ezekkel a jegyekkel érheted el a célodat, válassz egyet, ami a legjobban tetszik! Ezt később változtathatod.",
+              "Ezekkel a jegyekkel érheted el a célodat, válassz egyet, ami a legjobban tetszik! Később meg is változtathatod.",
           "show_my_ways": "Mutasd a lehetőségeimet!",
         },
         "de-DE": {

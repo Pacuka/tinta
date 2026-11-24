@@ -30,7 +30,7 @@ extension Localization on String {
         },
         "hu-HU": {
           // base page
-          "goal_planner_title": "Cél követés",
+          "goal_planner_title": "Célkövetés",
           "almost_there": "Majdnem megvan! Így tovább!",
           "started_with": "Így kezdődött:",
           "current": "Jelenlegi:",
@@ -38,20 +38,20 @@ extension Localization on String {
           "change_it": "Megváltoztatás",
           "look_at_graph": "Nézd meg ezt a grafikont!",
           "thats_progress":
-              "Ezt nevezem haladásnak! Hajts még egy kicsit, már majdnem kész..",
+              "Ezt nevezem haladásnak! Hajts még egy kicsit, már majdnem kész!",
           "you_need": "Szükséges:",
           // done modal
           "congrats_title": "🎉 Gratulálunk!",
           "goal_reached": "%s nap után érted el a célod!",
           "started_at": "Átlagod kezdéskor:",
-          "improved_by": "%s-os javulást értél el!",
+          "improved_by": "Ennyit javítottál: %s!",
           "detailed_stats": "Részletes statisztikám",
           "later": "Hurrá! Megnézem máskor.",
           // sure delete modal
           "delete": "Törlés",
           "attention": "Figyelem!",
           "attention_body":
-              "A kitűzött célod és haladásod örökre elveszik és nem lesz visszaállítható.",
+              "A kitűzött célod és a haladásod végleg törlődik, és nem lehet visszaállítani.",
         },
         "de-DE": {
           // base page
