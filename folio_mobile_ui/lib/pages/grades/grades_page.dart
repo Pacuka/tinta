@@ -22,6 +22,7 @@ import 'package:folio_mobile_ui/common/widgets/cretification/certification_tile.
 import 'package:folio_mobile_ui/common/widgets/grade/grade_subject_tile.dart';
 import 'package:folio_mobile_ui/common/widgets/grade/grade_viewable.dart';
 import 'package:folio_mobile_ui/pages/grades/calculator/grade_calculator.dart';
+import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_button.dart';
 import 'package:folio_mobile_ui/pages/grades/calculator/grade_calculator_provider.dart';
 import 'package:folio_mobile_ui/pages/grades/average_sparkline.dart';
 import 'package:folio_mobile_ui/pages/grades/graph.dart';
@@ -407,6 +408,17 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                               // Tantárgyak fülön: összátlag-kalkulátor (bármelyik
                               // tárgyba írhatsz kitalált jegyet), tárgynál: csak
                               // az adott tárgy.
+                              // Célátlag: csak egy tárgy oldalán
+                              if (_sheetController == null &&
+                                  !isCalcMode &&
+                                  _tabController.index == 1 &&
+                                  _selectedSubject != null) ...[
+                                GoalButton(
+                                  subject: _selectedSubject!,
+                                  color: colorScheme.onPrimaryContainer,
+                                ),
+                                const SizedBox(width: 8.0),
+                              ],
                               if (_sheetController == null && !isCalcMode)
                                 GestureDetector(
                                   onTap: () => _openCalculator(context),

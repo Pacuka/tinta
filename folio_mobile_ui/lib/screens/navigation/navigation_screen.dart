@@ -38,6 +38,7 @@ import 'package:folio/helpers/update_notifier.dart';
 import 'package:folio/helpers/home_widget_helper.dart';
 import 'package:background_fetch/background_fetch.dart';
 import 'package:folio/providers/goal_provider.dart';
+import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_complete_modal.dart';
 import 'dart:io' show Platform;
 
 class NavigationScreen extends StatefulWidget {
@@ -265,6 +266,11 @@ class NavigationScreenState extends State<NavigationScreen>
         NewsView.show(newsProvider.news[0], context: context)
             .then((value) => newsProvider.release());
         newsProvider.lock();
+      }
+
+      if (goalProvider.hasDoneGoals) {
+        GoalCompleteModal.show(goalProvider.doneSubject!, context: context);
+        goalProvider.lock();
       }
     });
 
