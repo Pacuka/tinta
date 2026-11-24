@@ -38,7 +38,9 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
   late SettingsProvider settingsProvider;
 
   List<Grade> getSubjectGrades(GradeSubject subject) =>
-      gradeProvider.grades.where((e) => e.subject == subject).toList();
+      gradeProvider.grades
+          .where((e) => e.subject == subject && e.type == GradeType.midYear)
+          .toList();
 
   double goalValue = 4.0;
   List<Grade> grades = [];
@@ -262,7 +264,7 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
                     Column(
                       children: [
                         Text(
-                          avg > 0 ? avg.toStringAsFixed(2) : '—',
+                          avg > 0 ? avg.toStringAsFixed(2).replaceAll('.', ',') : '—',
                           style: TextStyle(
                             fontSize: 40.0,
                             fontWeight: FontWeight.w800,
@@ -277,7 +279,7 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
                         ),
                         const SizedBox(height: 4.0),
                         Text(
-                          'set_a_goal'.i18n,
+                          'current_avg'.i18n,
                           style: TextStyle(
                             fontSize: 11.0,
                             fontWeight: FontWeight.w500,
@@ -300,7 +302,7 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
                     Column(
                       children: [
                         Text(
-                          goalValue.toStringAsFixed(1),
+                          goalValue.toStringAsFixed(2).replaceAll('.', ','),
                           style: TextStyle(
                             fontSize: 40.0,
                             fontWeight: FontWeight.w800,
@@ -311,7 +313,7 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
                         ),
                         const SizedBox(height: 4.0),
                         Text(
-                          'goalplan_title'.i18n,
+                          'set_a_goal'.i18n,
                           style: TextStyle(
                             fontSize: 11.0,
                             fontWeight: FontWeight.w500,

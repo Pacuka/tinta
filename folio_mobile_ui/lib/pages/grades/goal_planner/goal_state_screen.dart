@@ -80,10 +80,14 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
   }
 
   List<Grade> getSubjectGrades(GradeSubject subject) =>
-      gradeProvider.grades.where((e) => (e.subject == subject)).toList();
+      gradeProvider.grades
+      .where((e) => e.subject == subject && e.type == GradeType.midYear)
+      .toList();
 
   List<Grade> getAfterGoalGrades(GradeSubject subject) => gradeProvider.grades
-      .where((e) => (e.subject == subject && e.date.isAfter(goalPinDate)))
+      .where((e) => (e.subject == subject &&
+          e.type == GradeType.midYear &&
+          e.date.isAfter(goalPinDate)))
       .toList();
 
   @override
@@ -341,7 +345,7 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
-                                  goalAvg.toString(),
+                                  goalAvg.toStringAsFixed(2).replaceAll('.', ','),
                                   style: const TextStyle(
                                     height: 1.1,
                                     fontSize: 42.0,
@@ -378,7 +382,7 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                                         ),
                                         const SizedBox(width: 5.0),
                                         Text(
-                                          '${avgDifference.toStringAsFixed(2)}%',
+                                          '${avgDifference.toStringAsFixed(2).replaceAll('.', ',')}%',
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                             color: avgDifference.isNegative

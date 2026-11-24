@@ -6,6 +6,7 @@ extension Localization on String {
         "en-US": {
           "goal_planner_title": "Goal Planning",
           "set_a_goal": "Your Goal",
+          "current_avg": "Current average",
           "select_subject": "Subject",
           "pick_route": "Pick a Route",
           "track_it": "Track it!",
@@ -25,6 +26,7 @@ extension Localization on String {
         "hu-HU": {
           "goal_planner_title": "Célkövetés",
           "set_a_goal": "Kitűzött cél",
+          "current_avg": "Jelenlegi átlag",
           "select_subject": "Tantárgy",
           "pick_route": "Válassz egy utat",
           "track_it": "Követés!",
@@ -44,6 +46,7 @@ extension Localization on String {
         "de-DE": {
           "goal_planner_title": "Zielplanung",
           "set_a_goal": "Dein Ziel",
+          "current_avg": "Aktueller Durchschnitt",
           "select_subject": "Thema",
           "pick_route": "Wähle einen Weg",
           "track_it": "Verfolge es!",

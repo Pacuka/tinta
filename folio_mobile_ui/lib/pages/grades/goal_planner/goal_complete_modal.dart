@@ -58,7 +58,7 @@ class GoalCompleteModal extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    goalAverage.toStringAsFixed(1),
+                    goalAverage.toStringAsFixed(2).replaceAll('.', ','),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
@@ -113,7 +113,7 @@ class GoalCompleteModal extends StatelessWidget {
                 ),
                 Text(
                   'improved_by'.i18n.fill([
-                    '${averageDifference.toStringAsFixed(2)}%',
+                    '${averageDifference.toStringAsFixed(2).replaceAll('.', ',')}%',
                   ]),
                   textAlign: TextAlign.center,
                   style: TextStyle(
