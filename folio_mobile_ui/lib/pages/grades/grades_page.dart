@@ -404,9 +404,10 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                                 ),
                               ),
                               const Spacer(),
-                              if (_sheetController == null &&
-                                  _tabController.index == 1 &&
-                                  !isCalcMode)
+                              // Tantárgyak fülön: összátlag-kalkulátor (bármelyik
+                              // tárgyba írhatsz kitalált jegyet), tárgynál: csak
+                              // az adott tárgy.
+                              if (_sheetController == null && !isCalcMode)
                                 GestureDetector(
                                   onTap: () => _openCalculator(context),
                                   child: Container(
@@ -495,6 +496,8 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                   },
                   onShowStats: (grades) =>
                       _showStatsModal(context, grades, totalClassAvg),
+                  // a kalkulátor lapja ne takarja el a lista alját
+                  bottomExtra: _sheetController != null ? 269.0 : 0.0,
                 ),
                 _selectedSubject != null
                     ? _SubjectGradesView(
@@ -554,6 +557,7 @@ class _SubjectsTab extends StatelessWidget {
     required this.onPeriodTap,
     required this.onSubjectTap,
     required this.onShowStats,
+    this.bottomExtra = 0.0,
   });
 
   final GradeProvider gradeProvider;
@@ -567,6 +571,7 @@ class _SubjectsTab extends StatelessWidget {
   final VoidCallback onPeriodTap;
   final void Function(GradeSubject, double) onSubjectTap;
   final ValueChanged<List<Grade>> onShowStats;
+  final double bottomExtra;
 
   @override
   Widget build(BuildContext context) {
@@ -575,7 +580,8 @@ class _SubjectsTab extends StatelessWidget {
       color: Theme.of(context).colorScheme.secondary,
       child: ListView(
         padding:
-            EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 72),
+            EdgeInsets.only(
+                bottom: MediaQuery.of(context).padding.bottom + 72 + bottomExtra),
         physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics()),
         children: [
