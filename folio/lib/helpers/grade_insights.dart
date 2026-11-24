@@ -76,3 +76,10 @@ String formatImpact(double delta) {
   final s = delta.abs().toStringAsFixed(2).replaceAll('.', ',');
   return delta > 0 ? '+$s' : '−$s';
 }
+
+/// Impact of [grade] among the [allGrades] of its subject (null if none).
+GradeImpact? impactOf(Grade grade, List<Grade> allGrades) {
+  if (grade.type != GradeType.midYear) return null;
+  return gradeImpacts(
+      allGrades.where((g) => g.subject == grade.subject).toList())[grade.id];
+}

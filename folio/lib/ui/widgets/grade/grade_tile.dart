@@ -1,4 +1,6 @@
+import 'package:folio/helpers/grade_insights.dart';
 import 'package:folio/models/settings.dart';
+import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio/helpers/subject.dart';
@@ -175,8 +177,7 @@ class GradeTile extends StatelessWidget {
               : null,
           trailing: isSubjectView
               ? grade.type != GradeType.ghost
-                  ? Text(grade.date.format(context),
-                      style: const TextStyle(fontWeight: FontWeight.w500))
+                  ? _dateWithImpact(context)
                   : IconButton(
                       splashRadius: 24.0,
                       icon: Icon(Icons.delete_rounded,
@@ -204,6 +205,27 @@ class GradeTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _dateWithImpact(BuildContext context) {
+    final date = Text(grade.date.format(context),
+        style: const TextStyle(fontWeight: FontWeight.w500));
+    final impact = impactOf(
+        grade, Provider.of<GradeProvider>(context, listen: false).grades);
+    if (impact == null) return date;
+    final d = impact.delta;
+    final color = d.abs() < 0.005
+        ? AppColors.of(context).text.withValues(alpha: .55)
+        : d > 0
+            ? AppColors.of(context).green
+            : AppColors.of(context).red;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(formatImpact(d),
+          style: TextStyle(
+              fontSize: 13.0, fontWeight: FontWeight.w600, color: color)),
+      const SizedBox(width: 8.0),
+      date,
+    ]);
   }
 }
 

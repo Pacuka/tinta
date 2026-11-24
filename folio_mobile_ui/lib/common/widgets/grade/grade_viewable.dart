@@ -4,7 +4,9 @@ import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:provider/provider.dart';
+import 'package:folio/helpers/grade_insights.dart';
 import 'package:folio/helpers/subject.dart';
+import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/theme/colors/utils.dart';
@@ -79,6 +81,8 @@ class GradePopup extends StatelessWidget {
     final weightText = grade.value.weight != 100 && grade.value.weight > 0
         ? " · ${grade.value.weight}%"
         : "";
+    final impact = impactOf(
+        grade, Provider.of<GradeProvider>(context, listen: false).grades);
 
     return Container(
       decoration: BoxDecoration(
@@ -285,6 +289,24 @@ class GradePopup extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
+                        if (impact != null) ...[
+                          const SizedBox(height: 4.0),
+                          Text(
+                            "${"impact".i18n}: ${formatImpact(impact.delta)} "
+                            "(${formatAverage(impact.before)} → ${formatAverage(impact.after)})",
+                            style: TextStyle(
+                              color: impact.delta.abs() < 0.005
+                                  ? AppColors.of(context)
+                                      .text
+                                      .withValues(alpha: 0.7)
+                                  : impact.delta > 0
+                                      ? AppColors.of(context).green
+                                      : AppColors.of(context).red,
+                              fontSize: 14.0,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                         if (teacherName.isNotEmpty) ...[
                           const SizedBox(height: 4.0),
                           Text(

@@ -8,18 +8,21 @@ extension Localization on String {
           "date": "Date",
           "description": "Description",
           "mode": "Type",
+          "impact": "Effect on average",
         },
         "hu-HU": {
           "value": "Érték",
           "date": "Írás ideje",
           "description": "Leírás",
           "mode": "Típus",
+          "impact": "Hatás az átlagra",
         },
         "de-DE": {
           "value": "Notenwert",
           "date": "Prüfungszeit",
           "description": "Bezeichnung",
           "mode": "Typ",
+          "impact": "Wirkung auf den Durchschnitt",
         }
       };
 
