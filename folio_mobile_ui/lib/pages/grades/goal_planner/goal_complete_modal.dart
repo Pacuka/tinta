@@ -4,7 +4,9 @@ import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/subject.dart';
 import 'package:folio_mobile_ui/common/average_display.dart';
 import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_state_screen.i18n.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_state_screen.dart';
 import 'package:provider/provider.dart';
 
 class GoalCompleteModal extends StatelessWidget {
@@ -129,9 +131,10 @@ class GoalCompleteModal extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Hamarosan...")),
-                    );
+                    // „Részletes statisztikám” → a cél állása oldal
+                    Navigator.of(context).pop();
+                    Navigator.of(context).push(CupertinoPageRoute(
+                        builder: (_) => GoalStateScreen(subject: subject)));
                   },
                   child: Container(
                     width: double.infinity,

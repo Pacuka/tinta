@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/custom_snack_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
@@ -383,9 +384,13 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
                       return;
                     }
 
+                    // ha nem választott, az ajánlott út legyen
+                    selectedRoute ??= recommended ?? fastest;
                     if (selectedRoute == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('${"pick_route".i18n}...')));
+                          CustomSnackBar(
+                              content: Text('${"pick_route".i18n}...'),
+                              context: context));
                       return;
                     }
 

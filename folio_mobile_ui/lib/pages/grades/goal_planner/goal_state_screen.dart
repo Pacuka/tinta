@@ -79,8 +79,7 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
     setState(() {});
   }
 
-  List<Grade> getSubjectGrades(GradeSubject subject) =>
-      gradeProvider.grades
+  List<Grade> getSubjectGrades(GradeSubject subject) => gradeProvider.grades
       .where((e) => e.subject == subject && e.type == GradeType.midYear)
       .toList();
 
@@ -141,19 +140,21 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'look_at_graph'.i18n,
+                    (currAvg > beforeAvg ? 'look_at_graph' : 'progress_title')
+                        .i18n,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 23.0,
                     ),
                   ),
-                  Text(
-                    'thats_progress'.i18n,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 20.0,
+                  if (currAvg > beforeAvg)
+                    Text(
+                      'thats_progress'.i18n,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 20.0,
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 15.0),
                   ProgressBar(
                     // haladás a kezdéstől a célig (nem a cél aránya)
@@ -187,7 +188,9 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.2),
+                    Theme.of(context)
+                        .scaffoldBackgroundColor
+                        .withValues(alpha: 0.2),
                     Theme.of(context).scaffoldBackgroundColor,
                   ],
                   stops: const [
@@ -263,12 +266,19 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        Text(
-                          (currAvg <= beforeAvg ? 'goal_fresh' : 'almost_there').i18n,
-                          style: const TextStyle(
-                            fontSize: 22.0,
-                            fontWeight: FontWeight.w400,
-                            height: 1.0,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                          child: Text(
+                            (currAvg <= beforeAvg
+                                    ? 'goal_fresh'
+                                    : 'almost_there')
+                                .i18n,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 22.0,
+                              fontWeight: FontWeight.w400,
+                              height: 1.0,
+                            ),
                           ),
                         ),
                       ],
@@ -331,15 +341,20 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                                     GoalTrackPopup.show(context,
                                         subject: widget.subject);
                                   },
-                                  fillColor: Colors.black,
+                                  fillColor: Theme.of(context)
+                                      .colorScheme
+                                      .secondaryContainer,
+                                  elevation: 0,
                                   shape: const StadiumBorder(),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 18.0),
                                   child: Text(
                                     "change_it".i18n,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       height: 1.0,
-                                      color: Colors.white,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSecondaryContainer,
                                       fontSize: 14.0,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -351,7 +366,9 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text(
-                                  goalAvg.toStringAsFixed(2).replaceAll('.', ','),
+                                  goalAvg
+                                      .toStringAsFixed(2)
+                                      .replaceAll('.', ','),
                                   style: const TextStyle(
                                     height: 1.1,
                                     fontSize: 42.0,
@@ -379,7 +396,8 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                                       children: [
                                         Icon(
                                           avgDifference.isNegative
-                                              ? Icons.keyboard_arrow_down_rounded
+                                              ? Icons
+                                                  .keyboard_arrow_down_rounded
                                               : Icons.keyboard_arrow_up_rounded,
                                           color: avgDifference.isNegative
                                               ? Colors.redAccent.shade400
