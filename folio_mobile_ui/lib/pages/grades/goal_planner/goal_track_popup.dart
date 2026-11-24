@@ -19,7 +19,8 @@ class GoalTrackPopup extends StatefulWidget {
 
   final GradeSubject subject;
 
-  static void show(BuildContext context, {required GradeSubject subject}) =>
+  static Future<void> show(BuildContext context,
+          {required GradeSubject subject}) =>
       showRoundedModalBottomSheet(
         context,
         child: GoalTrackPopup(subject: subject),
