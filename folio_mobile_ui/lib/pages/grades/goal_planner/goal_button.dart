@@ -38,7 +38,12 @@ class _GoalButtonState extends State<GoalButton> {
     final db = Provider.of<DatabaseProvider>(context, listen: false);
     final user = Provider.of<UserProvider>(context, listen: false);
     if (user.id == null) return false;
-    final plans = await db.userQuery.subjectGoalPlans(userId: user.id!);
+    Map<String, String> plans;
+    try {
+      plans = await db.userQuery.subjectGoalPlans(userId: user.id!);
+    } catch (_) {
+      plans = {}; // még nincs adatsor (pl. demó módban)
+    }
     final has = (plans[widget.subject.id] ?? '') != '';
     if (mounted) setState(() => _hasPlan = has);
     return has;

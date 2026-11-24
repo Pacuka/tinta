@@ -165,6 +165,14 @@ class UserDatabaseStore {
         where: "id = ?", whereArgs: [userId]);
   }
 
+  /// A user_data sor biztosan létezzen (a demó felhasználó nincs elmentve,
+  /// így nála a célok mentése üres sorba írt volna).
+  Future<void> ensureUserData(String userId) async {
+    final rows =
+        await db.query("user_data", where: "id = ?", whereArgs: [userId]);
+    if (rows.isEmpty) await db.insert("user_data", {"id": userId});
+  }
+
   // goal planner
   Future<void> storeSubjectGoalPlans(Map<String, String> plans,
       {required String userId}) async {

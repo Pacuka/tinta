@@ -389,6 +389,7 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
                       return;
                     }
 
+                    await dbProvider.userStore.ensureUserData(user.id!);
                     final goalPlans = await fetchGoalPlans();
                     final goalAvgs = await fetchGoalAverages();
                     final goalBeforeGrades = await fetchGoalBees();
