@@ -7,6 +7,7 @@ extension Localization on String {
           // base page
           "goal_planner_title": "Goal Planning",
           "almost_there": "Almost there! Keep going!",
+          "goal_fresh": "The goal is set, the grades are still on their way.",
           "started_with": "Started with:",
           "current": "Current:",
           "your_goal": "Your goal:",
@@ -32,6 +33,7 @@ extension Localization on String {
           // base page
           "goal_planner_title": "Célkövetés",
           "almost_there": "Majdnem megvan! Így tovább!",
+          "goal_fresh": "A cél megvan, a jegyek még úton vannak.",
           "started_with": "Így kezdődött:",
           "current": "Jelenlegi:",
           "your_goal": "Célod:",
@@ -57,6 +59,7 @@ extension Localization on String {
           // base page
           "goal_planner_title": "Zielplanung",
           "almost_there": "Fast dort! Weitermachen!",
+          "goal_fresh": "Das Ziel steht, die Noten sind noch unterwegs.",
           "started_with": "Begann mit:",
           "current": "Aktuell:",
           "your_goal": "Dein Ziel:",

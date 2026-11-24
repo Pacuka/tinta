@@ -156,7 +156,11 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                   ),
                   const SizedBox(height: 15.0),
                   ProgressBar(
-                    value: currAvg / goalAvg,
+                    // haladás a kezdéstől a célig (nem a cél aránya)
+                    value: goalAvg > beforeAvg
+                        ? ((currAvg - beforeAvg) / (goalAvg - beforeAvg))
+                            .clamp(0.0, 1.0)
+                        : 1.0,
                     backgroundColor: averageColor,
                     height: 16.0,
                   ),
@@ -171,7 +175,9 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
 
     return Scaffold(
       body: ListView(
-        padding: EdgeInsets.zero,
+        // az alsó menüsor ne takarja el az utolsó kártyát
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).padding.bottom + 117.0),
         children: [
           Container(
             decoration: const BoxDecoration(),
@@ -258,7 +264,7 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                           ),
                         ),
                         Text(
-                          'almost_there'.i18n,
+                          (currAvg <= beforeAvg ? 'goal_fresh' : 'almost_there').i18n,
                           style: const TextStyle(
                             fontSize: 22.0,
                             fontWeight: FontWeight.w400,
