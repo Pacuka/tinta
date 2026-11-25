@@ -1,8 +1,7 @@
 import 'package:i18n_extension/i18n_extension.dart';
 
 extension SettingsLocalization on String {
-  static final _t =
-      Translations.byLocale("hu-HU") +
+  static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
           "heads_up": "Heads up!",
@@ -80,7 +79,6 @@ extension SettingsLocalization on String {
           "default": "Dynamic",
           "edit_welcome_msg": "Edit welcome message",
           "shadow_effect": "Shadow Effect",
-          "seasonal_icons": "Holiday app icons",
           "app_icon": "App Icon",
           "settings": "Settings",
           "personalization": "Personalization",
@@ -187,7 +185,8 @@ extension SettingsLocalization on String {
           "la_pp_r4":
               "Right to object: You can object to data processing at any time by disabling the Live Activity feature.",
           "la_pp_updated": "Privacy policy last updated: November 2025",
-          "la_pp_contact": "Have questions? Open an issue at github.com/Pacuka/tinta/issues.",
+          "la_pp_contact":
+              "Have questions? Open an issue at github.com/Pacuka/tinta/issues.",
           "fonts": "Fonts",
           "font_family": "Font Family",
           "calendar_sync": "Calendar Sync",
@@ -218,7 +217,8 @@ extension SettingsLocalization on String {
           "other": "Other",
           "stickermap": "Sticker Map",
           "success": "Success!",
-          "packagetext": "Tinta, based on Folio (Zan1456), Firka and Filc. License: AGPL-3.0",
+          "packagetext":
+              "Tinta, based on Folio (Zan1456), Firka and Filc. License: AGPL-3.0",
           "notifications_section": "Notifications",
           "push_notifications": "Push Notifications",
           "notification_grades": "Grades",
@@ -323,7 +323,6 @@ extension SettingsLocalization on String {
           "default": "Dinamikus",
           "edit_welcome_msg": "Üdvözlő üzenet szerkesztése",
           "shadow_effect": "Árnyékhatás",
-          "seasonal_icons": "Ünnepi ikonok",
           "app_icon": "Alkalmazásikon",
           "settings": "Beállítások",
           "personalization": "Megjelenés",
@@ -432,7 +431,8 @@ extension SettingsLocalization on String {
               "Tiltakozás joga: Bármikor tiltakozhatsz az adatfeldolgozás ellen a Live Activity funkció kikapcsolásával.",
           "la_pp_updated":
               "Adatvédelmi szabályzat utolsó frissítése: 2025. november",
-          "la_pp_contact": "Kérdésed van? Nyiss egy hibajegyet: github.com/Pacuka/tinta/issues.",
+          "la_pp_contact":
+              "Kérdésed van? Nyiss egy hibajegyet: github.com/Pacuka/tinta/issues.",
           "fonts": "Betűk",
           "font_family": "Betűtípus",
           "calendar_sync": "Naptár szinkronizálás",
@@ -478,7 +478,8 @@ extension SettingsLocalization on String {
           "material_you_color": "Témaszín",
           "material_you_system": "Rendszer",
           "success": "Siker!",
-          "packagetext": "A Tinta a Folio (Zan1456), a Firka és a Filc nyílt forráskódú munkájára épül. Licenc: AGPL-3.0",
+          "packagetext":
+              "A Tinta a Folio (Zan1456), a Firka és a Filc nyílt forráskódú munkájára épül. Licenc: AGPL-3.0",
           "navbar_order": "Menüsor testreszabása",
           "navbar_section": "NAVBAR ELEMEK",
           "more_section": "TÖBB MENÜ ELEMEK",
@@ -568,7 +569,6 @@ extension SettingsLocalization on String {
           "default": "Dynamisch",
           "edit_welcome_msg": "Begrüßungsnachricht bearbeiten",
           "shadow_effect": "Schatteneffekt",
-          "seasonal_icons": "Festtags-App-Icons",
           "app_icon": "App-Symbol",
           "settings": "Einstellungen",
           "personalization": "Personalisierung",
@@ -710,7 +710,8 @@ extension SettingsLocalization on String {
           "other": "Sonstiges",
           "stickermap": "Sticker Map",
           "success": "Erfolg!",
-          "packagetext": "Tinta, basierend auf Folio (Zan1456), Firka und Filc. Lizenz: AGPL-3.0",
+          "packagetext":
+              "Tinta, basierend auf Folio (Zan1456), Firka und Filc. Lizenz: AGPL-3.0",
           "notifications_section": "Benachrichtigungen",
           "countdown_enabled": "Countdown",
           "countdown_before_lesson": "Countdown vor Stunden",

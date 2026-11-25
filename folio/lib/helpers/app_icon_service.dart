@@ -12,23 +12,34 @@ class AppIconService {
   AppIconService._();
 
   static const _channel = MethodChannel('app.zan1456.folio/app_icon');
-  static const _prefKey = 'seasonal_icons';
+  static const _legacyKey = 'seasonal_icons'; // régi igen/nem kapcsoló
+  static const _choiceKey = 'app_icon_choice';
+
+  /// Automatikus: ünnepi + születésnapi ikonok a naptár szerint.
+  static const String auto = 'auto';
 
   static bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  /// A Beállítások kapcsolója; alapból bekapcsolva.
-  static Future<bool> enabled() async {
+  /// A választott ikon: [auto], vagy egy fix ikon ([kDefaultIcon] vagy
+  /// [kSeasonalIcons] egyike), ami marad, amíg át nem állítják.
+  static Future<String> choice() async {
     try {
-      return (await SharedPreferences.getInstance()).getBool(_prefKey) ?? true;
+      final p = await SharedPreferences.getInstance();
+      final c = p.getString(_choiceKey);
+      if (c == auto || c == kDefaultIcon || kSeasonalIcons.contains(c)) {
+        return c!;
+      }
+      // aki a régi kapcsolót kikapcsolta, annál maradjon az alapikon
+      return p.getBool(_legacyKey) == false ? kDefaultIcon : auto;
     } catch (_) {
-      return true;
+      return auto;
     }
   }
 
-  static Future<void> setEnabled(bool on) async {
+  static Future<void> setChoice(String c) async {
     try {
-      await (await SharedPreferences.getInstance()).setBool(_prefKey, on);
+      await (await SharedPreferences.getInstance()).setString(_choiceKey, c);
     } catch (_) {}
   }
 
@@ -55,11 +66,12 @@ class AppIconService {
     if (!supported) return;
     try {
       final now = DateTime.now();
-      final wanted = await enabled()
-          ? seasonalIconFor(now,
+      final c = await choice();
+      final wanted = c != auto
+          ? c
+          : seasonalIconFor(now,
               graduation: graduationFromCalendar(days, now.year),
-              birthdays: birthdays)
-          : kDefaultIcon;
+              birthdays: birthdays);
       final current = await _channel.invokeMethod<String>('current');
       if (current != wanted) {
         await _channel.invokeMethod('set', {'name': wanted});

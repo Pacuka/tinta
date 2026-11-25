@@ -58,6 +58,7 @@ import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/helpers/app_icon_service.dart';
+import 'package:folio_mobile_ui/screens/settings/app_icon_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'settings_screen.i18n.dart';
@@ -126,13 +127,13 @@ class SettingsScreenState extends State<SettingsScreen>
   double? _tempRounding;
   double? _tempCountdownMinutes;
 
-  bool _seasonalIcons = true;
+  String _appIcon = AppIconService.auto;
 
   @override
   void initState() {
     super.initState();
-    AppIconService.enabled().then((v) {
-      if (mounted) setState(() => _seasonalIcons = v);
+    AppIconService.choice().then((v) {
+      if (mounted) setState(() => _appIcon = v);
     });
     _hideContainersController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 200));
@@ -637,11 +638,13 @@ class SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  void _setSeasonalIcons(bool v) {
+  Future<void> _pickAppIcon() async {
     _haptic();
-    setState(() => _seasonalIcons = v);
+    final picked = await showAppIconPicker(context, _appIcon);
+    if (picked == null || !mounted) return;
+    setState(() => _appIcon = picked);
     // a váltás akkor történik, amikor az app a háttérbe kerül
-    AppIconService.setEnabled(v);
+    await AppIconService.setChoice(picked);
   }
 
   @override
@@ -2063,11 +2066,18 @@ class SettingsScreenState extends State<SettingsScreen>
         ),
       ),
 
-      // Ünnepi ikonok (egyelőre csak Androidon)
+      // Appikon: automatikus (ünnepi + szülinapi) vagy fix (egyelőre csak Androidon)
       if (AppIconService.supported)
         _SettingsSection(
           category: 'appearance',
-          searchTerms: ['ünnep', 'ikon', 'karácsony', 'seasonal', 'icon'],
+          searchTerms: [
+            'ikon',
+            'appikon',
+            'ünnep',
+            'karácsony',
+            'szülinap',
+            'icon'
+          ],
           widget: Padding(
             padding: EdgeInsets.zero,
             child: SplittedPanel(
@@ -2077,21 +2087,31 @@ class SettingsScreenState extends State<SettingsScreen>
               isSeparated: false,
               children: [
                 PanelButton(
-                  padding: const EdgeInsets.only(left: 14.0, right: 6.0),
-                  onPressed: () => _setSeasonalIcons(!_seasonalIcons),
-                  title: Text("seasonal_icons".i18n,
+                  padding: const EdgeInsets.only(left: 14.0, right: 14.0),
+                  onPressed: _pickAppIcon,
+                  title: Text(appIconTitle(),
                       style: TextStyle(
-                          color: AppColors.of(context).text.withValues(
-                              alpha: _seasonalIcons ? .95 : .25))),
+                          color: AppColors.of(context)
+                              .text
+                              .withValues(alpha: .95))),
                   leading: Icon(Icons.celebration_rounded,
                       size: 22.0,
-                      color: AppColors.of(context)
-                          .text
-                          .withValues(alpha: _seasonalIcons ? .95 : .25)),
-                  trailing: TintaSwitch(
-                    onChanged: _setSeasonalIcons,
-                    value: _seasonalIcons,
-                    activeColor: Theme.of(context).colorScheme.secondary,
+                      color: AppColors.of(context).text.withValues(alpha: .95)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(appIconLabel(_appIcon),
+                          style: TextStyle(
+                              fontSize: 14,
+                              color: AppColors.of(context)
+                                  .text
+                                  .withValues(alpha: .6))),
+                      const SizedBox(width: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: AppIconPreview(_appIcon, size: 30),
+                      ),
+                    ],
                   ),
                   borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(12.0),
