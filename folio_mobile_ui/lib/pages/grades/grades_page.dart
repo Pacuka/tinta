@@ -605,7 +605,9 @@ class _SubjectsTab extends StatelessWidget {
                     child: GradeSubjectTile(
                       subject,
                       average: avg,
-                      groupAverage: periodDays == 0 ? groupAvg : 0.0,
+                      // az osztályátlag csak a tárgy oldalán látszik,
+                      // felirattal (a listán összekeverhető volt)
+                      groupAverage: 0.0,
                       onTap: () {
                         performHapticFeedback(settings.vibrate);
                         onSubjectTap(subject, groupAvg);
@@ -1020,10 +1022,6 @@ class _SubjectGradesView extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        if (groupAverage > 0) ...[
-                          AverageDisplay(average: groupAverage, border: true),
-                          const SizedBox(width: 6),
-                        ],
                         if (average > 0 &&
                             prevAvg > 0 &&
                             average != prevAvg) ...[
@@ -1033,6 +1031,34 @@ class _SubjectGradesView extends StatelessWidget {
                         if (average > 0) AverageDisplay(average: average),
                       ],
                     ),
+                    // osztályátlag külön, felirattal: ne legyen összekeverhető
+                    // a saját átlaggal (eddig keretes szám volt mellette)
+                    if (groupAverage > 0) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.group_rounded,
+                              size: 14,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: 0.5)),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${'class_avg_full'.i18n} ${formatAverage(groupAverage)}',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: 0.55),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ],
