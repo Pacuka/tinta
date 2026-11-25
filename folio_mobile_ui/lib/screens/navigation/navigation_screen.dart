@@ -30,6 +30,8 @@ import 'package:flutter/material.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio_mobile_ui/common/glass_backdrop.dart';
 import 'package:flutter/services.dart';
+import 'package:folio/helpers/app_icon_service.dart';
+import 'package:folio_kreta_api/providers/school_calendar_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:folio_mobile_ui/common/screens.i18n.dart';
 import 'package:folio/api/providers/news_provider.dart';
@@ -208,6 +210,12 @@ class NavigationScreenState extends State<NavigationScreen>
   // data would only refresh on a cold start or a manual pull-to-refresh.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // ünnepi ikon: csak háttérben váltunk (lásd AppIconService)
+    if (state == AppLifecycleState.paused) {
+      AppIconService.apply(
+          days: Provider.of<SchoolCalendarProvider>(context, listen: false)
+              .days);
+    }
     if (state == AppLifecycleState.resumed &&
         DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {
       _lastSync = DateTime.now();

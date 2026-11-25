@@ -12,6 +12,7 @@ import app.zan1456.folio.live_activity.LiveLessonNotificationManager
 import app.zan1456.folio.live_activity.LiveLessonScheduler
 import app.zan1456.folio.wear.WearSyncManager
 import app.zan1456.folio.widget.TimetableWidget
+import app.zan1456.folio.appicon.AppIconSwitcher
 
 class MainActivity : FlutterActivity(), MessageClient.OnMessageReceivedListener {
 
@@ -19,6 +20,7 @@ class MainActivity : FlutterActivity(), MessageClient.OnMessageReceivedListener 
     private val WEAR_CHANNEL = "app.zan1456.folio/wear_sync"
     private val WIDGET_CHANNEL = "app.zan1456.folio/home_widget"
     private val SYSTEM_UI_CHANNEL = "app.zan1456.folio/system_ui"
+    private val APP_ICON_CHANNEL = "app.zan1456.folio/app_icon"
     private val TAG = "FolioPhone.MainActivity"
 
     private var wearSync: WearSyncManager? = null
@@ -109,6 +111,24 @@ class MainActivity : FlutterActivity(), MessageClient.OnMessageReceivedListener 
                     }
                     runOnUiThread { result.success(v.ifEmpty { null }) }
                 }.start()
+            }
+
+        // Ünnepi ikonok (lib/helpers/seasonal_icon.dart)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_ICON_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "current" -> result.success(AppIconSwitcher.current(this))
+                    "set" -> {
+                        val name = call.argument<String>("name") ?: "alap"
+                        try {
+                            result.success(AppIconSwitcher.set(this, name))
+                        } catch (e: Exception) {
+                            Log.w(TAG, "app icon switch failed", e)
+                            result.success(false)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
             }
 
         widgetChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL)

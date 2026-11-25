@@ -1,0 +1,57 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:folio/helpers/seasonal_icon.dart';
+
+void main() {
+  String on(int y, int m, int d) => seasonalIconFor(DateTime(y, m, d, 15));
+
+  test('húsvétvasárnap', () {
+    expect(easterSunday(2027), DateTime(2027, 3, 28));
+    expect(easterSunday(2026), DateTime(2026, 4, 5));
+  });
+
+  test('egynapos ünnepek nyernek', () {
+    expect(on(2027, 3, 15), 'kokarda');
+    expect(on(2027, 8, 20), 'froccs');
+    expect(on(2027, 10, 23), 'froccs'); // a halloween-hét előtt
+  });
+
+  test('időszakok és határaik', () {
+    expect(on(2026, 11, 30), kDefaultIcon);
+    expect(on(2026, 12, 1), 'karacsony');
+    expect(on(2026, 12, 26), 'karacsony');
+    expect(on(2026, 12, 27), 'szilveszter');
+    expect(on(2027, 1, 2), 'szilveszter');
+    expect(on(2027, 1, 3), 'tel');
+    expect(on(2027, 2, 14), 'valentin');
+    expect(on(2027, 2, 28), 'tel');
+    expect(on(2028, 2, 29), 'tel'); // szökőév
+    expect(on(2027, 3, 1), kDefaultIcon);
+    expect(on(2027, 3, 21), 'husvet'); // virágvasárnap
+    expect(on(2027, 3, 29), 'husvet'); // húsvéthétfő
+    expect(on(2027, 3, 30), kDefaultIcon);
+    expect(on(2027, 10, 25), 'halloween');
+    expect(on(2027, 10, 31), 'halloween');
+  });
+
+  test('ballagás: tartalék 2027-es dátumok', () {
+    expect(on(2027, 4, 25), kDefaultIcon);
+    expect(on(2027, 4, 26), 'ballagas');
+    expect(on(2027, 5, 2), 'ballagas');
+    expect(on(2027, 6, 14), 'ballagas');
+    expect(on(2027, 6, 18), 'ballagas');
+    expect(on(2027, 6, 19), kDefaultIcon);
+  });
+
+  test('ballagás: a saját iskola KRÉTA-dátumai felülírják', () {
+    final spans = graduationSpans(
+        seniorsLastDay: DateTime(2027, 5, 7),
+        lastSchoolDay: DateTime(2027, 6, 16));
+    String at(int m, int d) =>
+        seasonalIconFor(DateTime(2027, m, d), graduation: spans);
+    expect(at(4, 27), kDefaultIcon);
+    expect(at(5, 3), 'ballagas');
+    expect(at(5, 9), 'ballagas');
+    expect(at(6, 14), 'ballagas');
+    expect(at(6, 17), kDefaultIcon);
+  });
+}

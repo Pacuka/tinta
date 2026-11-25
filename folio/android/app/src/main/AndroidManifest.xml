@@ -30,10 +30,8 @@
                  route (cold start from the lock screen = unknown route, blank
                  screen). The target travels in the tinta_widget_open extra. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- Az indítóikon az alábbi activity-alias-okon van (ünnepi
+                 ikonok), nem itt. -->
             <!-- Deep Links -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -42,6 +40,98 @@
                 <data android:scheme="tinta" android:host="app" />
             </intent-filter>
         </activity>
+        <!-- Ünnepi ikonok: mindig pontosan egy alias engedélyezett; a váltást
+             az AppIcon csatorna végzi (lib/helpers/seasonal_icon.dart). -->
+        <activity-alias android:name="app.zan1456.folio.Icon_alap"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="true"
+            android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_szilveszter"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_szilveszter" android:roundIcon="@mipmap/ic_unnep_szilveszter">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_tel"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_tel" android:roundIcon="@mipmap/ic_unnep_tel">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_valentin"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_valentin" android:roundIcon="@mipmap/ic_unnep_valentin">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_kokarda"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_kokarda" android:roundIcon="@mipmap/ic_unnep_kokarda">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_husvet"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_husvet" android:roundIcon="@mipmap/ic_unnep_husvet">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_ballagas"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_ballagas" android:roundIcon="@mipmap/ic_unnep_ballagas">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_froccs"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_froccs" android:roundIcon="@mipmap/ic_unnep_froccs">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_halloween"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_halloween" android:roundIcon="@mipmap/ic_unnep_halloween">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_karacsony"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_karacsony" android:roundIcon="@mipmap/ic_unnep_karacsony">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <meta-data android:name="flutterEmbedding" android:value="2" />
 
         <!-- WearOS capability declaration – watch app uses this to find the phone app -->

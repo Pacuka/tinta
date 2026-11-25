@@ -57,6 +57,7 @@ import 'package:folio_mobile_ui/common/tinta_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:flutter/services.dart';
+import 'package:folio/helpers/app_icon_service.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'settings_screen.i18n.dart';
@@ -125,9 +126,14 @@ class SettingsScreenState extends State<SettingsScreen>
   double? _tempRounding;
   double? _tempCountdownMinutes;
 
+  bool _seasonalIcons = true;
+
   @override
   void initState() {
     super.initState();
+    AppIconService.enabled().then((v) {
+      if (mounted) setState(() => _seasonalIcons = v);
+    });
     _hideContainersController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 200));
     _searchController.addListener(() {
@@ -629,6 +635,13 @@ class SettingsScreenState extends State<SettingsScreen>
         ],
       ),
     );
+  }
+
+  void _setSeasonalIcons(bool v) {
+    _haptic();
+    setState(() => _seasonalIcons = v);
+    // a váltás akkor történik, amikor az app a háttérbe kerül
+    AppIconService.setEnabled(v);
   }
 
   @override
@@ -2049,6 +2062,45 @@ class SettingsScreenState extends State<SettingsScreen>
           ),
         ),
       ),
+
+      // Ünnepi ikonok (egyelőre csak Androidon)
+      if (AppIconService.supported)
+        _SettingsSection(
+          category: 'appearance',
+          searchTerms: ['ünnep', 'ikon', 'karácsony', 'seasonal', 'icon'],
+          widget: Padding(
+            padding: EdgeInsets.zero,
+            child: SplittedPanel(
+              padding:
+                  const EdgeInsets.only(bottom: 14.0, left: 24.0, right: 24.0),
+              cardPadding: const EdgeInsets.all(4.0),
+              isSeparated: false,
+              children: [
+                PanelButton(
+                  padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                  onPressed: () => _setSeasonalIcons(!_seasonalIcons),
+                  title: Text("seasonal_icons".i18n,
+                      style: TextStyle(
+                          color: AppColors.of(context).text.withValues(
+                              alpha: _seasonalIcons ? .95 : .25))),
+                  leading: Icon(Icons.celebration_rounded,
+                      size: 22.0,
+                      color: AppColors.of(context)
+                          .text
+                          .withValues(alpha: _seasonalIcons ? .95 : .25)),
+                  trailing: TintaSwitch(
+                    onChanged: _setSeasonalIcons,
+                    value: _seasonalIcons,
+                    activeColor: Theme.of(context).colorScheme.secondary,
+                  ),
+                  borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(12.0),
+                      bottom: Radius.circular(12.0)),
+                ),
+              ],
+            ),
+          ),
+        ),
 
       // Navbar order
       _SettingsSection(

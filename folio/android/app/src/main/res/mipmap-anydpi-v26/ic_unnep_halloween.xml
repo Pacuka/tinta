@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ünnepi ikon (halloween); forrás: tinta-unnepi-ikonok/android/halloween.svg -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_unnep_halloween_bg" />
+    <foreground android:drawable="@android:color/transparent" />
+    <monochrome android:drawable="@drawable/ic_unnep_halloween_mono" />
+</adaptive-icon>
