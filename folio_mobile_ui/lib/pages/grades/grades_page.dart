@@ -23,6 +23,7 @@ import 'package:folio_mobile_ui/common/widgets/grade/grade_subject_tile.dart';
 import 'package:folio_mobile_ui/common/widgets/grade/grade_viewable.dart';
 import 'package:folio_mobile_ui/pages/grades/calculator/grade_calculator.dart';
 import 'package:folio_mobile_ui/pages/grades/fail_warning.dart';
+import 'package:folio_mobile_ui/pages/grades/grade_distribution.dart';
 import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_button.dart';
 import 'package:folio_mobile_ui/pages/grades/calculator/grade_calculator_provider.dart';
 import 'package:folio_mobile_ui/pages/grades/average_sparkline.dart';
@@ -192,10 +193,7 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
       BuildContext context, List<Grade> grades, double classAvg) {
     final settings = Provider.of<SettingsProvider>(context, listen: false);
     performHapticFeedback(settings.vibrate);
-    final counts = List.generate(
-        5, (i) => grades.where((g) => g.value.value == i + 1).length);
-    final total = counts.fold(0, (a, b) => a + b);
-    final maxCount = counts.isNotEmpty ? counts.reduce(max).toDouble() : 1.0;
+    final total = gradeCounts(grades).fold(0, (a, b) => a + b);
 
     showModalBottomSheet(
       context: context,
@@ -227,62 +225,7 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                     ),
                   ],
                   const SizedBox(height: 16),
-                  ...counts.reversed.toList().asMap().entries.map((e) {
-                    final value = 5 - e.key;
-                    final count = e.value;
-                    final color =
-                        gradeColor(context: ctx, value: value.toDouble());
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                value.toString(),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: color,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                value: maxCount > 0 ? count / maxCount : 0,
-                                backgroundColor: Theme.of(ctx)
-                                    .colorScheme
-                                    .surfaceContainerHighest,
-                                valueColor: AlwaysStoppedAnimation(
-                                    color.withValues(alpha: 0.75)),
-                                minHeight: 10,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 24,
-                            child: Text(
-                              count.toString(),
-                              textAlign: TextAlign.right,
-                              style: const TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
+                  GradeDistributionBars(grades: grades),
                 ],
               ),
             ),
@@ -1105,6 +1048,12 @@ class _SubjectGradesView extends StatelessWidget {
                 child: GradeGraph(subjectGrades, classAvg: groupAverage),
               ),
             ),
+          ],
+
+          // ── Jegyeloszlás (összecsukva) ──
+          if (midYear.length >= 2) ...[
+            const SizedBox(height: 12),
+            SubjectGradeDistribution(grades: midYear),
           ],
 
           // ── Ghost grade tiles (above regular) ──
