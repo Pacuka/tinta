@@ -22,6 +22,7 @@ import 'package:folio_mobile_ui/common/widgets/cretification/certification_tile.
 import 'package:folio_mobile_ui/common/widgets/grade/grade_subject_tile.dart';
 import 'package:folio_mobile_ui/common/widgets/grade/grade_viewable.dart';
 import 'package:folio_mobile_ui/pages/grades/calculator/grade_calculator.dart';
+import 'package:folio_mobile_ui/pages/grades/fail_warning.dart';
 import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_button.dart';
 import 'package:folio_mobile_ui/pages/grades/calculator/grade_calculator_provider.dart';
 import 'package:folio_mobile_ui/pages/grades/average_sparkline.dart';
@@ -591,9 +592,8 @@ class _SubjectsTab extends StatelessWidget {
       onRefresh: () => gradeProvider.fetch(),
       color: Theme.of(context).colorScheme.secondary,
       child: ListView(
-        padding:
-            EdgeInsets.only(
-                bottom: MediaQuery.of(context).padding.bottom + 72 + bottomExtra),
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).padding.bottom + 72 + bottomExtra),
         physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics()),
         children: [
@@ -608,6 +608,8 @@ class _SubjectsTab extends StatelessWidget {
               onPeriodTap: onPeriodTap,
               onShowStats: () => onShowStats(filteredGrades),
             ),
+          // bukás csak az egész évre értelmes, egy 30 napos átlagra nem
+          if (periodDays == 0) FailWarning(subjectAvgs: subjectAvgMap),
           const SizedBox(height: 8),
           if (subjects.isEmpty)
             Padding(

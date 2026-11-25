@@ -6,6 +6,8 @@ extension Localization on String {
         "en-US": {
           "page_title_grades": "Grades",
           "your_average": "Your average",
+          "fail_title": "You are failing %d subject(s)",
+          "fail_hint": "There is still room for plenty of grades before the end of the year.",
           "trend_30d": "30 days ago",
           "subject_avg_short": "subjects avg",
           "class_avg_short": "class avg",
@@ -28,6 +30,8 @@ extension Localization on String {
         "hu-HU": {
           "page_title_grades": "Jegyek",
           "your_average": "Átlagod",
+          "fail_title": "Bukásra állsz %d tárgyból",
+          "fail_hint": "Év végéig még sok jegy belefér.",
           "trend_30d": "30 napja",
           "subject_avg_short": "tárgyak átl.",
           "class_avg_short": "osztályátl.",
@@ -50,6 +54,8 @@ extension Localization on String {
         "de-DE": {
           "page_title_grades": "Noten",
           "your_average": "Dein Schnitt",
+          "fail_title": "Du fällst in %d Fach/Fächern durch",
+          "fail_hint": "Bis zum Schuljahresende passen noch viele Noten rein.",
           "trend_30d": "vor 30 Tagen",
           "subject_avg_short": "Fächer",
           "class_avg_short": "Klasse",
