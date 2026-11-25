@@ -88,8 +88,9 @@ class RouteOption extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: Card(
-          surfaceTintColor:
-              selected ? markColor(context).withValues(alpha: .2) : Colors.white,
+          surfaceTintColor: selected
+              ? markColor(context).withValues(alpha: .2)
+              : Colors.white,
           margin: EdgeInsets.zero,
           elevation: 5,
           shadowColor: Colors.transparent,

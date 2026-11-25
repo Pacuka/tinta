@@ -52,7 +52,8 @@ class GoalInput extends StatelessWidget {
                   painter: GoalSliderPainter(
                       value: (value - 1) / 4,
                       settings: settings,
-                      goalValue: value),
+                      goalValue: value,
+                      dark: Theme.of(context).brightness == Brightness.dark),
                 ),
               ),
             ),
@@ -67,9 +68,13 @@ class GoalSliderPainter extends CustomPainter {
   final double value;
   final SettingsProvider settings;
   final double goalValue;
+  final bool dark;
 
   GoalSliderPainter(
-      {required this.value, required this.settings, required this.goalValue});
+      {required this.value,
+      required this.settings,
+      required this.goalValue,
+      this.dark = false});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -108,7 +113,11 @@ class GoalSliderPainter extends CustomPainter {
             size.height * 0.85),
         const Radius.circular(99.0),
       ),
-      Paint()..color = Colors.white.withValues(alpha: .8),
+      // sötét témában ne világítson: tompított sáv, világosban a régi
+      Paint()
+        ..color = dark
+            ? Colors.black.withValues(alpha: .55)
+            : Colors.white.withValues(alpha: .8),
     );
 
     canvas.drawOval(
@@ -128,14 +137,14 @@ class GoalSliderPainter extends CustomPainter {
       canvas.drawOval(
         Rect.fromCircle(
             center: Offset(size.width / 4 * i, size.height / 2), radius: 4),
-        Paint()..color = Colors.white.withValues(alpha: .6),
+        Paint()..color = Colors.white.withValues(alpha: dark ? .3 : .6),
       );
     }
   }
 
   @override
   bool shouldRepaint(GoalSliderPainter oldDelegate) {
-    return oldDelegate.value != value;
+    return oldDelegate.value != value || oldDelegate.dark != dark;
   }
 }
 

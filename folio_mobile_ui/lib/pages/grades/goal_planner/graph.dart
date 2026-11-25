@@ -122,12 +122,19 @@ class GoalGraphState extends State<GoalGraph> {
 
     return widget.data.length <= 2
         ? SizedBox(
-            height: 150,
+            height: 96,
             child: Center(
               child: Text(
                 "not_enough_grades".i18n,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.5),
+                ),
               ),
             ),
           )

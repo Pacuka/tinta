@@ -1,19 +1,16 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/helpers/average_helper.dart';
-import 'package:folio/helpers/subject.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/providers/goal_provider.dart';
 import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_kreta_api/models/subject.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
-import 'package:folio_mobile_ui/common/action_button.dart';
-import 'package:folio_mobile_ui/common/average_display.dart';
-import 'package:folio_mobile_ui/common/panel/panel.dart';
+import 'package:folio/helpers/grade_insights.dart';
+import 'package:folio/theme/glass.dart';
+import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio_mobile_ui/common/progress_bar.dart';
-import 'package:folio_mobile_ui/common/round_border_icon.dart';
+import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_planner.dart';
 import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_state_screen.i18n.dart';
 import 'package:folio_mobile_ui/pages/grades/goal_planner/goal_track_popup.dart';
@@ -45,8 +42,6 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
   double avgDifference = 0;
 
   Plan? plan;
-
-  late Widget gradeGraph;
 
   DateTime goalPinDate = DateTime.now();
 
@@ -112,361 +107,404 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
     var afterGoalGrades = getAfterGoalGrades(widget.subject).toList();
     afterAvg = AverageHelper.averageEvals(afterGoalGrades);
 
-    Color averageColor = currAvg >= 1 && currAvg <= 5
+    final cs = Theme.of(context).colorScheme;
+    final onColor = cs.onPrimaryContainer;
+
+    final Color averageColor = currAvg >= 1 && currAvg <= 5
         ? ColorTween(
                 begin: settingsProvider.gradeColors[currAvg.floor() - 1],
                 end: settingsProvider.gradeColors[currAvg.ceil() - 1])
             .transform(currAvg - currAvg.floor())!
-        : Theme.of(context).colorScheme.secondary;
+        : cs.secondary;
 
-    gradeGraph = Padding(
-      padding: const EdgeInsets.only(
-        top: 12.0,
-        bottom: 8.0,
-      ),
-      child: Panel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.only(top: 16.0, right: 12.0),
-              child: GoalGraph(afterGoalGrades,
-                  dayThreshold: 5, classAvg: goalAvg),
-            ),
-            const SizedBox(height: 5.0),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    (currAvg > beforeAvg ? 'look_at_graph' : 'progress_title')
-                        .i18n,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 23.0,
-                    ),
-                  ),
-                  if (currAvg > beforeAvg)
-                    Text(
-                      'thats_progress'.i18n,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 20.0,
-                      ),
-                    ),
-                  const SizedBox(height: 15.0),
-                  ProgressBar(
-                    // haladás a kezdéstől a célig (nem a cél aránya)
-                    value: goalAvg > beforeAvg
-                        ? ((currAvg - beforeAvg) / (goalAvg - beforeAvg))
-                            .clamp(0.0, 1.0)
-                        : 1.0,
-                    backgroundColor: averageColor,
-                    height: 16.0,
-                  ),
-                  const SizedBox(height: 8.0),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    // haladás a kezdéstől a célig (nem a cél aránya)
+    final double progress = goalAvg > beforeAvg
+        ? ((currAvg - beforeAvg) / (goalAvg - beforeAvg)).clamp(0.0, 1.0)
+        : 1.0;
+
+    final bool down = avgDifference.isNegative;
+    final Color diffColor =
+        down ? Colors.redAccent.shade400 : Colors.greenAccent.shade700;
+
+    final subjectName = (widget.subject.isRenamed
+            ? widget.subject.renamedTo
+            : widget.subject.name) ??
+        'goal_planner_title'.i18n;
 
     return Scaffold(
-      body: ListView(
-        // az alsó menüsor ne takarja el az utolsó kártyát
-        padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).padding.bottom + 117.0),
+      body: Column(
         children: [
+          // ── Fejléc: mint a Jegyek oldalon ──
           Container(
-            decoration: const BoxDecoration(),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Theme.of(context)
-                        .scaffoldBackgroundColor
-                        .withValues(alpha: 0.2),
-                    Theme.of(context).scaffoldBackgroundColor,
-                  ],
-                  stops: const [
-                    0.1,
-                    0.22,
-                  ],
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius:
+                  const BorderRadius.vertical(bottom: Radius.circular(28.0)),
+            ),
+            padding: EdgeInsets.fromLTRB(
+                16, MediaQuery.of(context).padding.top + 12, 16, 14),
+            child: Row(
+              children: [
+                _HeaderButton(
+                  icon: Icons.arrow_back_ios_new_rounded,
+                  color: onColor,
+                  onTap: () => Navigator.of(context).maybePop(),
                 ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  top: 60.0,
-                  left: 2.0,
-                  right: 2.0,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    subjectName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: onColor,
+                    ),
+                  ),
                 ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const BackButton(),
-                        IconButton(
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12.0)),
-                                title: Text("attention".i18n),
-                                content: Text("attention_body".i18n),
-                                actions: [
-                                  ActionButton(
-                                    label: "delete".i18n,
-                                    onTap: () async {
-                                      await Provider.of<GoalProvider>(context,
-                                              listen: false)
-                                          .clearGoal(widget.subject);
-                                      Navigator.of(context).pop();
-                                      Navigator.of(context).pop();
-                                    },
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.delete_rounded),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 22.0),
-                    Column(
-                      children: [
-                        RoundBorderIcon(
-                          icon: Icon(
-                            SubjectIcon.resolveVariant(
-                              context: context,
-                              subject: widget.subject,
-                            ),
-                            size: 26.0,
-                            weight: 2.5,
-                          ),
-                          padding: 8.0,
-                          width: 2.5,
-                        ),
-                        const SizedBox(height: 10.0),
-                        Text(
-                          (widget.subject.isRenamed
-                                  ? widget.subject.renamedTo
-                                  : widget.subject.name) ??
-                              'goal_planner_title'.i18n,
-                          style: const TextStyle(
-                            fontSize: 30.0,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                          child: Text(
-                            (currAvg <= beforeAvg
-                                    ? 'goal_fresh'
-                                    : 'almost_there')
-                                .i18n,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 22.0,
-                              fontWeight: FontWeight.w400,
-                              height: 1.0,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 28.0),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(width: 8),
+                _HeaderButton(
+                  icon: Icons.delete_outline_rounded,
+                  color: onColor,
+                  onTap: () => _confirmDelete(context),
+                ),
+              ],
+            ),
+          ),
+          const InkStroke(style: InkStyle.still),
+          Expanded(
+            child: ListView(
+              physics: const BouncingScrollPhysics(),
+              // az alsó menüsor ne takarja el az utolsó kártyát
+              padding: EdgeInsets.fromLTRB(
+                  16, 8, 16, MediaQuery.of(context).padding.bottom + 117.0),
+              children: [
+                // ── Célod: nagy kártya, mint az „Átlagod” ──
+                Container(
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Row(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'started_with'.i18n,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 20.0,
+                                'goal_label'.i18n,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: onColor.withValues(alpha: 0.6),
                                 ),
                               ),
-                              const SizedBox(width: 5.0),
-                              AverageDisplay(average: beforeAvg),
+                              const SizedBox(height: 1),
+                              Text(
+                                formatAverage(goalAvg),
+                                style: TextStyle(
+                                  fontSize: 36,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.1,
+                                  color: onColor,
+                                ),
+                              ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              Text(
-                                'current'.i18n,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 20.0,
+                          const Spacer(),
+                          _StatBadge(
+                              value: beforeAvg,
+                              label: 'start_short'.i18n,
+                              onColor: onColor),
+                          const SizedBox(width: 8),
+                          _StatBadge(
+                              value: currAvg,
+                              label: 'current_short'.i18n,
+                              onColor: onColor),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        (currAvg <= beforeAvg ? 'goal_fresh' : 'almost_there')
+                            .i18n,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: onColor.withValues(alpha: 0.75),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ProgressBar(
+                        value: progress,
+                        backgroundColor: averageColor,
+                        height: 10.0,
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          _Chip(
+                            color: diffColor.withValues(alpha: 0.15),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  down
+                                      ? Icons.trending_down_rounded
+                                      : Icons.trending_up_rounded,
+                                  size: 15,
+                                  color: diffColor,
                                 ),
-                              ),
-                              const SizedBox(width: 5.0),
-                              AverageDisplay(average: currAvg),
-                            ],
+                                const SizedBox(width: 5),
+                                Text(
+                                  '${avgDifference.abs().toStringAsFixed(2).replaceAll('.', ',')}%',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: diffColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          _Chip(
+                            color: onColor.withValues(alpha: 0.12),
+                            onTap: () => GoalTrackPopup.show(context,
+                                subject: widget.subject),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.edit_rounded,
+                                    size: 14,
+                                    color: onColor.withValues(alpha: 0.8)),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'change_it'.i18n,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: onColor.withValues(alpha: 0.8),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 10.0),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Panel(
-                        padding: const EdgeInsets.all(18.0),
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'your_goal'.i18n,
-                                  style: const TextStyle(
-                                    fontSize: 23.0,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                RawMaterialButton(
-                                  onPressed: () async {
-                                    GoalTrackPopup.show(context,
-                                        subject: widget.subject);
-                                  },
-                                  fillColor: Theme.of(context)
-                                      .colorScheme
-                                      .secondaryContainer,
-                                  elevation: 0,
-                                  shape: const StadiumBorder(),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 18.0),
-                                  child: Text(
-                                    "change_it".i18n,
-                                    style: TextStyle(
-                                      height: 1.0,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSecondaryContainer,
-                                      fontSize: 14.0,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  goalAvg
-                                      .toStringAsFixed(2)
-                                      .replaceAll('.', ','),
-                                  style: const TextStyle(
-                                    height: 1.1,
-                                    fontSize: 42.0,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(width: 10.0),
-                                Center(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 5.0,
-                                      horizontal: 8.0,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(45.0),
-                                      color: avgDifference.isNegative
-                                          ? Colors.redAccent.shade400
-                                              .withValues(alpha: .15)
-                                          : Colors.greenAccent.shade700
-                                              .withValues(alpha: .15),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          avgDifference.isNegative
-                                              ? Icons
-                                                  .keyboard_arrow_down_rounded
-                                              : Icons.keyboard_arrow_up_rounded,
-                                          color: avgDifference.isNegative
-                                              ? Colors.redAccent.shade400
-                                              : Colors.greenAccent.shade700,
-                                          size: 18.0,
-                                        ),
-                                        const SizedBox(width: 5.0),
-                                        Text(
-                                          '${avgDifference.toStringAsFixed(2).replaceAll('.', ',')}%',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: avgDifference.isNegative
-                                                ? Colors.redAccent.shade400
-                                                : Colors.greenAccent.shade700,
-                                            fontSize: 22.0,
-                                            height: 0.8,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 5.0),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: gradeGraph,
-                    ),
-                    const SizedBox(height: 5.0),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 12.0,
-                        right: 12.0,
-                        top: 5.0,
-                        bottom: 8.0,
-                      ),
-                      child: Panel(
-                        padding: const EdgeInsets.all(18.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'you_need'.i18n,
-                              style: const TextStyle(
-                                fontSize: 23.0,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 8.0),
-                            plan != null
-                                ? RouteOptionRow(plan: plan!)
-                                : const Text(''),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 12),
+
+                // ── Haladás: grafikon ──
+                _Card(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'progress_title'.i18n,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (currAvg > beforeAvg) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          'thats_progress'.i18n,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: cs.onSurface.withValues(alpha: 0.6),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      GoalGraph(afterGoalGrades,
+                          dayThreshold: 5, classAvg: goalAvg),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+
+                // ── Szükséges jegyek ──
+                _Card(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'you_need'.i18n,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      if (plan != null) RouteOptionRow(plan: plan!),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final ok = await showTintaConfirm(
+      context,
+      title: 'attention'.i18n,
+      message: 'attention_body'.i18n,
+      confirmLabel: 'delete'.i18n,
+      cancelLabel: 'cancel'.i18n,
+      destructive: true,
+      fallback: (ctx) => AlertDialog(
+        title: Text('attention'.i18n),
+        content: Text('attention_body'.i18n),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text('cancel'.i18n),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('delete'.i18n),
+          ),
+        ],
+      ),
+    );
+    if (!ok || !context.mounted) return;
+    await Provider.of<GoalProvider>(context, listen: false)
+        .clearGoal(widget.subject);
+    if (context.mounted) Navigator.of(context).pop();
+  }
+}
+
+/// Kerek sarkú ikongomb a fejlécben (mint a Jegyek oldal gombjai).
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton(
+      {required this.icon, required this.color, required this.onTap});
+
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(8.0),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+          child: Icon(icon, size: 18.0, color: color),
+        ),
+      );
+}
+
+/// Kis átlag-jelvény a cél kártyán (mint a „tárgyak átl.”).
+class _StatBadge extends StatelessWidget {
+  const _StatBadge(
+      {required this.value, required this.label, required this.onColor});
+
+  final double value;
+  final String label;
+  final Color onColor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: onColor.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              value > 0 ? formatAverage(value) : '?',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                height: 1.0,
+                color: onColor,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 9,
+                  height: 1.0,
+                  color: onColor.withValues(alpha: 0.7),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.color, required this.child, this.onTap});
+
+  final Color color;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: child,
+        ),
+      );
+}
+
+/// Sima kártya, mint a tantárgylista elemei (Üvegben fénykeret).
+class _Card extends StatelessWidget {
+  const _Card({required this.child, required this.padding});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = Provider.of<SettingsProvider>(context);
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(glassRadius(context, 16)),
+        border: Border.fromBorderSide(glassHairline(context)),
+        boxShadow: settings.shadowEffect
+            ? [
+                BoxShadow(
+                  offset: const Offset(0, 4),
+                  blurRadius: 10,
+                  color: Theme.of(context).shadowColor,
+                )
+              ]
+            : null,
+      ),
+      child: child,
     );
   }
 }

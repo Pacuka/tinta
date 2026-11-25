@@ -24,9 +24,8 @@ class GoalTrackPopup extends StatefulWidget {
           {required GradeSubject subject}) =>
       showRoundedModalBottomSheet(
         context,
+        // a Tinta saját lapja: Üvegben üveg, máshol a téma színe
         child: GoalTrackPopup(subject: subject),
-        showHandle: false,
-        backgroundColor: Colors.transparent,
       );
 
   @override
@@ -39,10 +38,9 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
   late GradeProvider gradeProvider;
   late SettingsProvider settingsProvider;
 
-  List<Grade> getSubjectGrades(GradeSubject subject) =>
-      gradeProvider.grades
-          .where((e) => e.subject == subject && e.type == GradeType.midYear)
-          .toList();
+  List<Grade> getSubjectGrades(GradeSubject subject) => gradeProvider.grades
+      .where((e) => e.subject == subject && e.type == GradeType.midYear)
+      .toList();
 
   double goalValue = 4.0;
   List<Grade> grades = [];
@@ -59,6 +57,11 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
     super.initState();
     user = Provider.of<UserProvider>(context, listen: false);
     dbProvider = Provider.of<DatabaseProvider>(context, listen: false);
+    // módosításkor a mostani cél legyen beállítva, ne a 4,00
+    fetchGoalAverages().then((goals) {
+      final saved = double.tryParse(goals[widget.subject.id] ?? '');
+      if (saved != null && mounted) setState(() => goalValue = saved);
+    });
   }
 
   Future<Map<String, String>> fetchGoalPlans() async {
@@ -155,295 +158,274 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
         (recommended != null ? 1 : 0) +
         (fastest != null && fastest != recommended ? 1 : 0));
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28.0)),
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20.0, 0, 20.0, 8.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Handle
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
-                child: Container(
-                  width: 36.0,
-                  height: 4.0,
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20.0, 14.0, 20.0, 8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header row
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10.0),
                   decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(14.0),
+                  ),
+                  child: Icon(
+                    Icons.flag_rounded,
+                    size: 18.0,
+                    color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 12.0),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plansPage
+                            ? 'goalplan_plans_title'.i18n
+                            : 'goalplan_title'.i18n,
+                        style: const TextStyle(
+                          fontSize: 17.0,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        subjectName,
+                        style: TextStyle(
+                          fontSize: 13.0,
+                          fontWeight: FontWeight.w500,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.55),
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                // Subject icon
+                Container(
+                  padding: const EdgeInsets.all(9.0),
+                  decoration: BoxDecoration(
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12.0),
+                  ),
+                  child: Icon(
+                    SubjectIcon.resolveVariant(
+                        context: context, subject: widget.subject),
+                    size: 18.0,
                     color: Theme.of(context)
                         .colorScheme
                         .onSurface
-                        .withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(2.0),
+                        .withValues(alpha: 0.75),
                   ),
                 ),
-              ),
+              ],
+            ),
 
-              // Header row
-              Row(
+            const SizedBox(height: 18.0),
+
+            // Current avg → goal card
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+              decoration: BoxDecoration(
+                color: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest
+                    .withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(20.0),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10.0),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(14.0),
-                    ),
-                    child: Icon(
-                      Icons.flag_rounded,
-                      size: 18.0,
-                      color:
-                          Theme.of(context).colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          plansPage
-                              ? 'goalplan_plans_title'.i18n
-                              : 'goalplan_title'.i18n,
-                          style: const TextStyle(
-                            fontSize: 17.0,
-                            fontWeight: FontWeight.w700,
-                          ),
+                  Column(
+                    children: [
+                      Text(
+                        avg > 0
+                            ? avg.toStringAsFixed(2).replaceAll('.', ',')
+                            : '—',
+                        style: TextStyle(
+                          fontSize: 40.0,
+                          fontWeight: FontWeight.w800,
+                          height: 1.0,
+                          color: avg > 0
+                              ? gradeColor(avg.round(), settingsProvider)
+                              : Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: 0.35),
                         ),
-                        Text(
-                          subjectName,
-                          style: TextStyle(
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.55),
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4.0),
+                      Text(
+                        'current_avg'.i18n,
+                        style: TextStyle(
+                          fontSize: 11.0,
+                          fontWeight: FontWeight.w500,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.5),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  // Subject icon
-                  Container(
-                    padding: const EdgeInsets.all(9.0),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12.0),
-                    ),
-                    child: Icon(
-                      SubjectIcon.resolveVariant(
-                          context: context, subject: widget.subject),
-                      size: 18.0,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.75),
-                    ),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 20.0,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.35),
+                  ),
+                  Column(
+                    children: [
+                      Text(
+                        goalValue.toStringAsFixed(2).replaceAll('.', ','),
+                        style: TextStyle(
+                          fontSize: 40.0,
+                          fontWeight: FontWeight.w800,
+                          height: 1.0,
+                          color:
+                              gradeColor(goalValue.round(), settingsProvider),
+                        ),
+                      ),
+                      const SizedBox(height: 4.0),
+                      Text(
+                        'set_a_goal'.i18n,
+                        style: TextStyle(
+                          fontSize: 11.0,
+                          fontWeight: FontWeight.w500,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
+            ),
 
-              const SizedBox(height: 18.0),
+            const SizedBox(height: 16.0),
 
-              // Current avg → goal card
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 20.0, vertical: 16.0),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(20.0),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Column(
-                      children: [
-                        Text(
-                          avg > 0 ? avg.toStringAsFixed(2).replaceAll('.', ',') : '—',
-                          style: TextStyle(
-                            fontSize: 40.0,
-                            fontWeight: FontWeight.w800,
-                            height: 1.0,
-                            color: avg > 0
-                                ? gradeColor(avg.round(), settingsProvider)
-                                : Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.35),
-                          ),
-                        ),
-                        const SizedBox(height: 4.0),
-                        Text(
-                          'current_avg'.i18n,
-                          style: TextStyle(
-                            fontSize: 11.0,
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 20.0,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.35),
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          goalValue.toStringAsFixed(2).replaceAll('.', ','),
-                          style: TextStyle(
-                            fontSize: 40.0,
-                            fontWeight: FontWeight.w800,
-                            height: 1.0,
-                            color:
-                                gradeColor(goalValue.round(), settingsProvider),
-                          ),
-                        ),
-                        const SizedBox(height: 4.0),
-                        Text(
-                          'set_a_goal'.i18n,
-                          style: TextStyle(
-                            fontSize: 11.0,
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            // Goal slider (first page)
+            if (!plansPage) ...[
+              GoalInput(
+                value: goalValue,
+                currentAverage: currentAvg,
+                onChanged: (v) => setState(() {
+                  selectedRoute = null;
+                  goalValue = v;
+                }),
               ),
-
-              const SizedBox(height: 16.0),
-
-              // Goal slider (first page)
-              if (!plansPage) ...[
-                GoalInput(
-                  value: goalValue,
-                  currentAverage: currentAvg,
-                  onChanged: (v) => setState(() {
-                    selectedRoute = null;
-                    goalValue = v;
-                  }),
-                ),
-                const SizedBox(height: 8.0),
-                Text(
-                  'goalplan_subtitle'.i18n,
-                  style: TextStyle(
-                    fontSize: 13.0,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.5),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-
-              // Route options (second page)
-              if (plansPage) ...[
-                if (listLength > 2)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: MediaQuery.of(context).size.height * 0.35,
-                    ),
-                    child: SingleChildScrollView(
-                      child: _buildRouteOptions(result),
-                    ),
-                  )
-                else
-                  _buildRouteOptions(result),
-              ],
-
-              const SizedBox(height: 20.0),
-
-              // Action button
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () async {
-                    if (!plansPage) {
-                      setState(() => plansPage = true);
-                      return;
-                    }
-
-                    // ha nem választott, az ajánlott út legyen
-                    selectedRoute ??= recommended ?? fastest;
-                    if (selectedRoute == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          CustomSnackBar(
-                              content: Text('${"pick_route".i18n}...'),
-                              context: context));
-                      return;
-                    }
-
-                    await dbProvider.userStore.ensureUserData(user.id!);
-                    final goalPlans = await fetchGoalPlans();
-                    final goalAvgs = await fetchGoalAverages();
-                    final goalBeforeGrades = await fetchGoalBees();
-                    final goalPinDates = await fetchGoalPinDates();
-
-                    goalPlans[widget.subject.id] = selectedRoute!.dbString;
-                    goalAvgs[widget.subject.id] = goalValue.toStringAsFixed(2);
-                    goalBeforeGrades[widget.subject.id] =
-                        avg.toStringAsFixed(2);
-                    goalPinDates[widget.subject.id] =
-                        DateTime.now().toIso8601String();
-
-                    await dbProvider.userStore
-                        .storeSubjectGoalPlans(goalPlans, userId: user.id!);
-                    await dbProvider.userStore
-                        .storeSubjectGoalAverages(goalAvgs, userId: user.id!);
-                    await dbProvider.userStore.storeSubjectGoalBefores(
-                        goalBeforeGrades,
-                        userId: user.id!);
-                    await dbProvider.userStore.storeSubjectGoalPinDates(
-                        goalPinDates,
-                        userId: user.id!);
-
-                    // ignore: use_build_context_synchronously
-                    Navigator.of(context).pop();
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor:
-                        Theme.of(context).colorScheme.secondaryContainer,
-                    foregroundColor:
-                        Theme.of(context).colorScheme.onSecondaryContainer,
-                    padding: const EdgeInsets.symmetric(vertical: 14.0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                  ),
-                  child: Text(
-                    plansPage ? 'track_it'.i18n : 'show_my_ways'.i18n,
-                    style: const TextStyle(
-                      fontSize: 16.0,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-
               const SizedBox(height: 8.0),
+              Text(
+                'goalplan_subtitle'.i18n,
+                style: TextStyle(
+                  fontSize: 13.0,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.5),
+                ),
+                textAlign: TextAlign.center,
+              ),
             ],
-          ),
+
+            // Route options (second page)
+            if (plansPage) ...[
+              if (listLength > 2)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(context).size.height * 0.35,
+                  ),
+                  child: SingleChildScrollView(
+                    child: _buildRouteOptions(result),
+                  ),
+                )
+              else
+                _buildRouteOptions(result),
+            ],
+
+            const SizedBox(height: 20.0),
+
+            // Action button
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () async {
+                  if (!plansPage) {
+                    setState(() => plansPage = true);
+                    return;
+                  }
+
+                  // ha nem választott, az ajánlott út legyen
+                  selectedRoute ??= recommended ?? fastest;
+                  if (selectedRoute == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(CustomSnackBar(
+                        content: Text('${"pick_route".i18n}...'),
+                        context: context));
+                    return;
+                  }
+
+                  await dbProvider.userStore.ensureUserData(user.id!);
+                  final goalPlans = await fetchGoalPlans();
+                  final goalAvgs = await fetchGoalAverages();
+                  final goalBeforeGrades = await fetchGoalBees();
+                  final goalPinDates = await fetchGoalPinDates();
+
+                  goalPlans[widget.subject.id] = selectedRoute!.dbString;
+                  goalAvgs[widget.subject.id] = goalValue.toStringAsFixed(2);
+                  goalBeforeGrades[widget.subject.id] = avg.toStringAsFixed(2);
+                  goalPinDates[widget.subject.id] =
+                      DateTime.now().toIso8601String();
+
+                  await dbProvider.userStore
+                      .storeSubjectGoalPlans(goalPlans, userId: user.id!);
+                  await dbProvider.userStore
+                      .storeSubjectGoalAverages(goalAvgs, userId: user.id!);
+                  await dbProvider.userStore.storeSubjectGoalBefores(
+                      goalBeforeGrades,
+                      userId: user.id!);
+                  await dbProvider.userStore
+                      .storeSubjectGoalPinDates(goalPinDates, userId: user.id!);
+
+                  // ignore: use_build_context_synchronously
+                  Navigator.of(context).pop();
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor:
+                      Theme.of(context).colorScheme.secondaryContainer,
+                  foregroundColor:
+                      Theme.of(context).colorScheme.onSecondaryContainer,
+                  padding: const EdgeInsets.symmetric(vertical: 14.0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16.0),
+                  ),
+                ),
+                child: Text(
+                  plansPage ? 'track_it'.i18n : 'show_my_ways'.i18n,
+                  style: const TextStyle(
+                    fontSize: 16.0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 8.0),
+          ],
         ),
       ),
     );

@@ -10,7 +10,8 @@ extension Localization on String {
           "not_enough_grades": "Még nincs elég jegyed a grafikonhoz.",
         },
         "de-DE": {
-          "not_enough_grades": "Noch nicht genug Noten, um die Grafik zu zeigen.",
+          "not_enough_grades":
+              "Noch nicht genug Noten, um die Grafik zu zeigen.",
         },
       };
 

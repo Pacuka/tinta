@@ -12,6 +12,10 @@ extension Localization on String {
           "started_with": "Started with:",
           "current": "Current:",
           "your_goal": "Your goal:",
+          "goal_label": "Your goal",
+          "start_short": "at start",
+          "current_short": "now",
+          "cancel": "Cancel",
           "change_it": "Change it",
           "look_at_graph": "Look at this graph!",
           "thats_progress":
@@ -39,6 +43,10 @@ extension Localization on String {
           "started_with": "Így kezdődött:",
           "current": "Jelenlegi:",
           "your_goal": "Célod:",
+          "goal_label": "Célod",
+          "start_short": "kezdéskor",
+          "current_short": "most",
+          "cancel": "Mégse",
           "change_it": "Megváltoztatás",
           "look_at_graph": "Nézd meg ezt a grafikont!",
           "thats_progress":
@@ -66,6 +74,10 @@ extension Localization on String {
           "started_with": "Begann mit:",
           "current": "Aktuell:",
           "your_goal": "Dein Ziel:",
+          "goal_label": "Dein Ziel",
+          "start_short": "am Anfang",
+          "current_short": "jetzt",
+          "cancel": "Abbrechen",
           "change_it": "Ändern Sie es",
           "look_at_graph": "Schauen Sie sich diese Grafik an!",
           "thats_progress":
