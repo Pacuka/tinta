@@ -214,7 +214,11 @@ class NavigationScreenState extends State<NavigationScreen>
     if (state == AppLifecycleState.paused) {
       AppIconService.apply(
           days: Provider.of<SchoolCalendarProvider>(context, listen: false)
-              .days);
+              .days,
+          // az összes belépett fiók (szülőnél: gyerek) születésnapja
+          birthdays: Provider.of<UserProvider>(context, listen: false)
+              .getUsers()
+              .map((u) => u.student.birth));
     }
     if (state == AppLifecycleState.resumed &&
         DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {

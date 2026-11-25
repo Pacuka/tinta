@@ -51,6 +51,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias android:name="app.zan1456.folio.Icon_szulinap"
+            android:targetActivity="app.zan1456.folio.MainActivity"
+            android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_unnep_szulinap" android:roundIcon="@mipmap/ic_unnep_szulinap">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity-alias android:name="app.zan1456.folio.Icon_szilveszter"
             android:targetActivity="app.zan1456.folio.MainActivity"
             android:exported="true" android:enabled="false"

@@ -49,13 +49,16 @@ class AppIconService {
   }
 
   /// Beállítja a mai napra járó ikont, ha még nem az látszik.
-  static Future<void> apply({List<SchoolCalendarDay> days = const []}) async {
+  static Future<void> apply(
+      {List<SchoolCalendarDay> days = const [],
+      Iterable<DateTime> birthdays = const []}) async {
     if (!supported) return;
     try {
       final now = DateTime.now();
       final wanted = await enabled()
           ? seasonalIconFor(now,
-              graduation: graduationFromCalendar(days, now.year))
+              graduation: graduationFromCalendar(days, now.year),
+              birthdays: birthdays)
           : kDefaultIcon;
       final current = await _channel.invokeMethod<String>('current');
       if (current != wanted) {

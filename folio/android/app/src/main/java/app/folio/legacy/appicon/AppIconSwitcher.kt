@@ -8,7 +8,7 @@ import android.content.pm.PackageManager
 /// (app.zan1456.folio.Icon_<név>), mindig pontosan egy engedélyezett.
 object AppIconSwitcher {
     val NAMES = listOf(
-        "alap", "szilveszter", "tel", "valentin", "kokarda", "husvet",
+        "alap", "szulinap", "szilveszter", "tel", "valentin", "kokarda", "husvet",
         "ballagas", "froccs", "halloween", "karacsony"
     )
 

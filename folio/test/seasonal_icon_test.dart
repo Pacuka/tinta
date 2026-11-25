@@ -54,4 +54,20 @@ void main() {
     expect(at(6, 14), 'ballagas');
     expect(at(6, 17), kDefaultIcon);
   });
+
+  test('születésnap: minden ünnepet felülír, több fiók is lehet', () {
+    final kids = [DateTime(2010, 12, 3), DateTime(2012, 3, 15)];
+    expect(seasonalIconFor(DateTime(2026, 12, 3), birthdays: kids), 'szulinap');
+    expect(seasonalIconFor(DateTime(2027, 3, 15), birthdays: kids), 'szulinap');
+    expect(seasonalIconFor(DateTime(2026, 12, 4), birthdays: kids), 'karacsony');
+  });
+
+  test('születésnap: febr. 29. és hiányzó dátum', () {
+    final leapling = [DateTime(2008, 2, 29)];
+    expect(seasonalIconFor(DateTime(2027, 2, 28), birthdays: leapling), 'szulinap');
+    expect(seasonalIconFor(DateTime(2028, 2, 28), birthdays: leapling), 'tel');
+    expect(seasonalIconFor(DateTime(2028, 2, 29), birthdays: leapling), 'szulinap');
+    expect(seasonalIconFor(DateTime(2026, 1, 1), birthdays: [DateTime(0)]),
+        'szilveszter');
+  });
 }

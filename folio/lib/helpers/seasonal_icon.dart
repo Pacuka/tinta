@@ -8,6 +8,7 @@ const String kDefaultIcon = 'alap';
 
 /// Minden ünnepi ikon azonosítója (a natív oldalon ugyanezek a nevek).
 const List<String> kSeasonalIcons = [
+  'szulinap',
   'szilveszter',
   'tel',
   'valentin',
@@ -69,14 +70,33 @@ List<(DateTime, DateTime)> fallbackGraduationSpans(int year) {
   }
 }
 
+/// Születésnap-e [now] napja valamelyik [birthdays] szerint. Február 29-i
+/// születésnap nem szökőévben február 28-án jár. Az ismeretlen dátumot (a
+/// KRÉTA hiányzó adata: 0. év) kihagyjuk.
+bool isBirthday(DateTime now, Iterable<DateTime> birthdays) {
+  final leap = DateTime(now.year, 2, 29).month == 2;
+  for (final b in birthdays) {
+    if (b.year < 1900) continue;
+    var m = b.month, d = b.day;
+    if (m == 2 && d == 29 && !leap) d = 28;
+    if (now.month == m && now.day == d) return true;
+  }
+  return false;
+}
+
 /// Melyik ikon jár [now] napjára. [graduation]: a ballagási hetek (ha
-/// null, a beépített tartalék dátumok).
+/// null, a beépített tartalék dátumok). [birthdays]: az összes belépett
+/// fiók születésnapja (szülőnél a gyerekeké); ez minden ünnepet felülír.
 String seasonalIconFor(DateTime now,
-    {List<(DateTime, DateTime)>? graduation}) {
+    {List<(DateTime, DateTime)>? graduation,
+    Iterable<DateTime> birthdays = const []}) {
   final day = DateTime(now.year, now.month, now.day);
   final y = day.year;
   DateTime d(int m, int dd) => DateTime(y, m, dd);
   bool inSpan(DateTime a, DateTime b) => !day.isBefore(a) && !day.isAfter(b);
+
+  // 0: a saját nap (vagy szülőnél a gyereké)
+  if (isBirthday(day, birthdays)) return 'szulinap';
 
   // 1: egynapos ünnepek
   if (day == d(3, 15)) return 'kokarda';
