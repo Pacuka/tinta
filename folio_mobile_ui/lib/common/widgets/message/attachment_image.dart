@@ -35,8 +35,9 @@ class _AttachmentImageState extends State<AttachmentImage> {
           return Center(
               child: Padding(
             padding: const EdgeInsets.all(12.0),
-            child: CircularProgressIndicator(
-                color: Theme.of(context).colorScheme.secondary),
+            child: CircularProgressIndicator.adaptive(
+                valueColor: AlwaysStoppedAnimation<Color>(
+                    Theme.of(context).colorScheme.secondary)),
           ));
         }
 

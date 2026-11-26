@@ -258,8 +258,8 @@ class LoginScreenState extends State<LoginScreen> {
                               ? const SizedBox(
                                   width: 22,
                                   height: 22,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2.5, color: Colors.white),
+                                  child: CircularProgressIndicator.adaptive(
+                                      strokeWidth: 2.5, valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
                                 )
                               : FittedBox(
                                   fit: BoxFit.scaleDown,
@@ -277,7 +277,7 @@ class LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 14.0),
                       // Test builds: switch to the fake KRÉTA server
                       if (FakeKreta.available)
-                        SwitchListTile(
+                        SwitchListTile.adaptive(
                           dense: true,
                           title: const Text('Kamu KRÉTA (fejlesztői)'),
                           subtitle: const Text(
@@ -610,8 +610,8 @@ class _SchoolSheetState extends State<_SchoolSheet> {
           Expanded(
             child: _searching
                 ? Center(
-                    child: CircularProgressIndicator(
-                      color: cs.primary,
+                    child: CircularProgressIndicator.adaptive(
+                      valueColor: AlwaysStoppedAnimation<Color>(cs.primary),
                       strokeWidth: 2.5,
                     ),
                   )
@@ -892,8 +892,8 @@ class _CredentialsSheetState extends State<_CredentialsSheet> {
                   SizedBox(
                     width: 44.0,
                     height: 44.0,
-                    child: CircularProgressIndicator(
-                        color: cs.primary, strokeWidth: 3.0),
+                    child: CircularProgressIndicator.adaptive(
+                        valueColor: AlwaysStoppedAnimation<Color>(cs.primary), strokeWidth: 3.0),
                   ),
                   const SizedBox(height: 20.0),
                   Text(

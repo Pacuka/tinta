@@ -1515,7 +1515,7 @@ class _ContactBottomSheetState extends State<_ContactBottomSheet> {
                     ? const SizedBox(
                         width: 16.0,
                         height: 16.0,
-                        child: CircularProgressIndicator(strokeWidth: 2.0),
+                        child: CircularProgressIndicator.adaptive(strokeWidth: 2.0),
                       )
                     : Text("save".i18n),
               ),
@@ -1672,7 +1672,7 @@ class _BankAccountBottomSheetState
                     ? const SizedBox(
                         width: 16.0,
                         height: 16.0,
-                        child: CircularProgressIndicator(strokeWidth: 2.0),
+                        child: CircularProgressIndicator.adaptive(strokeWidth: 2.0),
                       )
                     : Text("save".i18n),
               ),

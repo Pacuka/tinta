@@ -661,7 +661,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     return Padding(
       padding: const EdgeInsets.only(top: 12.0),
-      child: RefreshIndicator(
+      child: RefreshIndicator.adaptive(
         color: Theme.of(context).colorScheme.secondary,
         onRefresh: () => syncAll(context),
         child: ListView.builder(

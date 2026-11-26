@@ -367,7 +367,7 @@ class FilcColorPickerState extends State<FilcColorPicker> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Switch(
+                      Switch.adaptive(
                         onChanged: (v) => setState(() => isAdvancedView = v),
                         value: isAdvancedView,
                       ),

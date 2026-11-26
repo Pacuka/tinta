@@ -288,7 +288,7 @@ Container(
 
     return Padding(
       padding: const EdgeInsets.only(top: 12.0),
-      child: RefreshIndicator(
+      child: RefreshIndicator.adaptive(
         color: Theme.of(context).colorScheme.secondary,
         onRefresh: () {
           return Future.wait([

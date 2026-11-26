@@ -90,9 +90,9 @@ class StatusBarState extends State<StatusBar> {
                             child: SizedBox(
                               width: 12.0,
                               height: 12.0,
-                              child: CircularProgressIndicator(
+                              child: CircularProgressIndicator.adaptive(
                                 strokeWidth: 1.5,
-                                color: progressColor,
+                                valueColor: AlwaysStoppedAnimation<Color>(progressColor),
                               ),
                             ),
                           ),

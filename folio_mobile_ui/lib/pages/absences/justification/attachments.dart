@@ -163,7 +163,7 @@ class AttachmentSection extends StatelessWidget {
                     ? const SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator.adaptive(strokeWidth: 2))
                     : Icon(
                         a.failed
                             ? Icons.error_outline_rounded

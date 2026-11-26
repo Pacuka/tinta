@@ -275,8 +275,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 SizedBox(
                   width: 16.0,
                   height: 16.0,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2.0, color: cs.primary),
+                  child: CircularProgressIndicator.adaptive(
+                      strokeWidth: 2.0, valueColor: AlwaysStoppedAnimation<Color>(cs.primary)),
                 ),
                 const SizedBox(width: 10.0),
                 Text('Telepítő megnyitása...',

@@ -545,7 +545,7 @@ Container(
                                   controller: _tabController,
                                   children: List.generate(
                                     _controller.days!.length,
-                                    (tab) => RefreshIndicator(
+                                    (tab) => RefreshIndicator.adaptive(
                                       onRefresh: () => mounted
                                           ? _controller.jump(
                                               _controller.currentWeek,
@@ -718,7 +718,7 @@ Container(
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12.0),
               color: Theme.of(context).colorScheme.surface),
-          child: SwitchListTile(
+          child: SwitchListTile.adaptive(
             contentPadding: const EdgeInsets.only(left: 16.0, right: 10.0),
             title: Row(
               children: [
@@ -740,7 +740,7 @@ Container(
             },
           ),
         ),
-        // SwitchListTile(
+        // SwitchListTile.adaptive(
         //   title: Row(
         //     children: [
         //       const Icon(Icons.access_time_rounded),
@@ -766,7 +766,7 @@ Container(
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12.0),
               color: Theme.of(context).colorScheme.surface),
-          child: SwitchListTile(
+          child: SwitchListTile.adaptive(
             contentPadding: const EdgeInsets.only(left: 16.0, right: 10.0),
             title: Row(
               children: [

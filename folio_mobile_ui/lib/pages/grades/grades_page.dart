@@ -531,7 +531,7 @@ class _SubjectsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       onRefresh: () => gradeProvider.fetch(),
       color: Theme.of(context).colorScheme.secondary,
       child: ListView(

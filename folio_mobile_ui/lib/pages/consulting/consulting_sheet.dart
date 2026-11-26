@@ -273,7 +273,7 @@ class _ConsultingSheetState extends State<ConsultingSheet> {
                     ? const SizedBox(
                         height: 18,
                         width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator.adaptive(strokeWidth: 2))
                     : Text("book".i18n),
               ),
             ),

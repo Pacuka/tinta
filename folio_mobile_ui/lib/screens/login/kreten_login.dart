@@ -376,7 +376,7 @@ class _KretenLoginWidgetState extends State<KretenLoginWidget>
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircularProgressIndicator(
+                        CircularProgressIndicator.adaptive(
                           value: value == 0 ? null : value,
                         ),
                       ],

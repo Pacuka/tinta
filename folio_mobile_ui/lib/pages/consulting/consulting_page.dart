@@ -69,7 +69,7 @@ class _ConsultingPageState extends State<ConsultingPage> {
           ),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator(
+            child: RefreshIndicator.adaptive(
               color: scheme.secondary,
               onRefresh: provider.fetch,
               child: _body(context, provider),
@@ -85,7 +85,7 @@ class _ConsultingPageState extends State<ConsultingPage> {
     if (provider.loading && hours.isEmpty) {
       return ListView(children: const [
         SizedBox(height: 120),
-        Center(child: CircularProgressIndicator()),
+        Center(child: CircularProgressIndicator.adaptive()),
       ]);
     }
     if (provider.error != null && hours.isEmpty) {

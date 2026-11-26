@@ -497,7 +497,7 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                                 ? const SizedBox(
                                     width: 18,
                                     height: 18,
-                                    child: CircularProgressIndicator(
+                                    child: CircularProgressIndicator.adaptive(
                                         strokeWidth: 2))
                                 : const Icon(Icons.send_rounded, size: 18.0),
                             label: Text("send".i18n),

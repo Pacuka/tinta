@@ -99,7 +99,7 @@ class ShareThemeDialogState extends State<ShareThemeDialog> {
           ),
           SplittedPanel(
             children: [
-              SwitchListTile(
+              SwitchListTile.adaptive(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16.0),
                 ),
@@ -112,7 +112,7 @@ class ShareThemeDialogState extends State<ShareThemeDialog> {
                 title: Text("is_public".i18n),
                 contentPadding: const EdgeInsets.only(left: 15.0, right: 10.0),
               ),
-              SwitchListTile(
+              SwitchListTile.adaptive(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16.0),
                 ),

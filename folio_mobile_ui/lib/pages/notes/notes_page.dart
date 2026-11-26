@@ -390,7 +390,7 @@ Container(
   const InkStroke(style: InkStyle.blot, motionKey: "notes"),
 ]),
           Expanded(
-            child: RefreshIndicator(
+            child: RefreshIndicator.adaptive(
               onRefresh: () async {
                 await Provider.of<HomeworkProvider>(context, listen: false)
                     .fetch(from: DateTime.now().subtract(const Duration(days: 30)));
@@ -486,7 +486,7 @@ Container(
     //   (context) => RoundedBottomSheet(
     //       borderRadius: 14.0,
     //       child: BottomSheetMenu(items: [
-    //         SwitchListTile(
+    //         SwitchListTile.adaptive(
     //             title: Text('show_lesson_num'.i18n),
     //             value:
     //                 Provider.of<SettingsProvider>(context).qTimetableLessonNum,

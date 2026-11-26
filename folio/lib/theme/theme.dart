@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/accent.dart';
@@ -117,6 +118,7 @@ class AppTheme {
     return ThemeData(
       brightness: Brightness.light,
       useMaterial3: true,
+      switchTheme: _iosSwitchTheme(accent),
       fontFamily: _defaultFontFamily,
       textTheme: !settings.titleOnlyFont
           ? (googleFontsMap[settings.fontFamily]?.apply(bodyColor: textColor) ??
@@ -406,6 +408,7 @@ class AppTheme {
     return ThemeData(
       brightness: Brightness.dark,
       useMaterial3: true,
+      switchTheme: _iosSwitchTheme(accent),
       fontFamily: _defaultFontFamily,
       textTheme: !settings.titleOnlyFont
           ? (googleFontsMap[settings.fontFamily]?.apply(bodyColor: textColor))
@@ -616,3 +619,12 @@ class AppTheme {
     );
   }
 }
+
+/// iPhone only: adaptive switches default to Apple green; use the accent
+/// instead. null elsewhere, so Android keeps the Material defaults.
+SwitchThemeData? _iosSwitchTheme(Color accent) =>
+    defaultTargetPlatform == TargetPlatform.iOS
+        ? SwitchThemeData(
+            trackColor: WidgetStateProperty.resolveWith(
+                (s) => s.contains(WidgetState.selected) ? accent : null))
+        : null;

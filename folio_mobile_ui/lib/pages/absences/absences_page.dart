@@ -565,7 +565,7 @@ class AbsencesPageState extends State<AbsencesPage>
       );
     }
 
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       color: colorScheme.secondary,
       onRefresh: () async {
         await absenceProvider.fetch();

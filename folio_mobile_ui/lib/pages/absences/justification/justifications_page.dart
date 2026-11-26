@@ -78,7 +78,7 @@ class _JustificationsPageState extends State<JustificationsPage> {
             ),
           ),
           const InkStroke(style: InkStyle.pen),
-          SwitchListTile(
+          SwitchListTile.adaptive(
             dense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 20.0),
             title: Text("show_closed".i18n),
@@ -86,7 +86,7 @@ class _JustificationsPageState extends State<JustificationsPage> {
             onChanged: cases.loading ? null : cases.setIncludeClosed,
           ),
           Expanded(
-            child: RefreshIndicator(
+            child: RefreshIndicator.adaptive(
               color: scheme.secondary,
               onRefresh: cases.load,
               child: _body(context, cases),
@@ -108,7 +108,7 @@ class _JustificationsPageState extends State<JustificationsPage> {
     if (cases.loading && cases.cases.isEmpty) {
       return ListView(children: const [
         SizedBox(height: 120),
-        Center(child: CircularProgressIndicator()),
+        Center(child: CircularProgressIndicator.adaptive()),
       ]);
     }
     if (cases.error != null) {

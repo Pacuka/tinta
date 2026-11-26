@@ -35,7 +35,8 @@ class TintaSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!_glass(context)) {
-      return Switch(
+      // iPhone: Apple-style switch, track = accent (see theme switchTheme).
+      return Switch.adaptive(
         value: value,
         onChanged: onChanged,
         // = the old Switch(activeColor:), which only coloured the thumb

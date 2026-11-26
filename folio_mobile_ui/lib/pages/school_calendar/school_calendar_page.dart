@@ -71,7 +71,7 @@ class _SchoolCalendarPageState extends State<SchoolCalendarPage> {
           ),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator(
+            child: RefreshIndicator.adaptive(
               color: scheme.secondary,
               onRefresh: provider.fetch,
               child: _body(context, provider),
@@ -87,7 +87,7 @@ class _SchoolCalendarPageState extends State<SchoolCalendarPage> {
     if (provider.loading && items.isEmpty) {
       return ListView(children: const [
         SizedBox(height: 120),
-        Center(child: CircularProgressIndicator()),
+        Center(child: CircularProgressIndicator.adaptive()),
       ]);
     }
     if (provider.error != null && items.isEmpty) {

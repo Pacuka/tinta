@@ -86,12 +86,12 @@ class _JustificationDetailPageState extends State<JustificationDetailPage> {
     return Scaffold(
       appBar: AppBar(title: Text("details".i18n)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator.adaptive())
           : d == null
               ? Center(
                   child:
                       TextButton(onPressed: _load, child: Text("retry".i18n)))
-              : RefreshIndicator(
+              : RefreshIndicator.adaptive(
                   onRefresh: _load,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),

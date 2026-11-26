@@ -70,7 +70,7 @@ class _ProgramsPageState extends State<ProgramsPage> {
           ),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator(
+            child: RefreshIndicator.adaptive(
               color: scheme.secondary,
               onRefresh: provider.fetch,
               child: _body(context, provider),
@@ -86,7 +86,7 @@ class _ProgramsPageState extends State<ProgramsPage> {
     if (provider.loading && events.isEmpty) {
       return ListView(children: const [
         SizedBox(height: 120),
-        Center(child: CircularProgressIndicator()),
+        Center(child: CircularProgressIndicator.adaptive()),
       ]);
     }
     if (provider.error != null && events.isEmpty) {
@@ -366,7 +366,7 @@ class _ProgramSheetState extends State<_ProgramSheet> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
+                            child: CircularProgressIndicator.adaptive(strokeWidth: 2))
                         : Text("allow".i18n),
                   ),
                 ),

@@ -78,7 +78,7 @@ class _QuestionnairesPageState extends State<QuestionnairesPage> {
     if (provider.loading && round == null) {
       body = ListView(children: const [
         SizedBox(height: 120),
-        Center(child: CircularProgressIndicator()),
+        Center(child: CircularProgressIndicator.adaptive()),
       ]);
     } else if (provider.error != null && round == null) {
       body = ListView(padding: const EdgeInsets.all(24.0), children: [
@@ -138,7 +138,7 @@ class _QuestionnairesPageState extends State<QuestionnairesPage> {
           _header(context, "questionnaires".i18n),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator(
+            child: RefreshIndicator.adaptive(
                 color: scheme.secondary, onRefresh: provider.fetch, child: body),
           ),
         ],
@@ -306,7 +306,7 @@ class _QuestionnaireFillPageState extends State<QuestionnaireFillPage> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
+                            child: CircularProgressIndicator.adaptive(strokeWidth: 2))
                         : Text("send".i18n),
                   ),
                 ),
