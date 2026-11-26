@@ -19,9 +19,9 @@ bool _glass(BuildContext context) {
 
 /// A short yes/no (or single "OK") question.
 ///
-/// * Üveg + iPhone: Apple's own alert ([CNAlert]).
+/// * iPhone (any theme): Apple's own alert ([CNAlert]).
 /// * Üveg + Android: [TintaAlertDialog] on frozen glass.
-/// * Every other theme: [fallback], the call site's original dialog, shown
+/// * Every other Android theme: [fallback], the call site's original dialog, shown
 ///   with [showDialog] exactly as before. It must pop `true` for the
 ///   confirming button and `false` (or nothing) otherwise.
 ///
@@ -37,15 +37,7 @@ Future<bool> showTintaConfirm(
   bool barrierDismissible = true,
   required WidgetBuilder fallback,
 }) async {
-  if (!_glass(context)) {
-    final r = await showDialog<bool>(
-      context: context,
-      barrierDismissible: barrierDismissible,
-      builder: fallback,
-    );
-    return r == true;
-  }
-
+  // iPhone: every theme gets Apple's own alert (HIG alerts, 2026-11-26).
   if (defaultTargetPlatform == TargetPlatform.iOS) {
     final r = await CNAlert.show<bool>(
       context: context,
@@ -63,6 +55,15 @@ Future<bool> showTintaConfirm(
       ],
     );
     return r?.value == true;
+  }
+
+  if (!_glass(context)) {
+    final r = await showDialog<bool>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: fallback,
+    );
+    return r == true;
   }
 
   // Android: the app's own glass alert, on the same frozen glass as every

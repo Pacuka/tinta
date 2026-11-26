@@ -110,14 +110,15 @@ void main() {
     const channel = MethodChannel('cn_alert');
     Map<Object?, Object?>? sent;
 
-    Future<void> run(WidgetTester tester, Object? reply) async {
+    Future<void> run(WidgetTester tester, Object? reply,
+        {AccentColor accent = AccentColor.uveg}) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
           (call) async {
         sent = call.arguments as Map<Object?, Object?>;
         return reply;
       });
-      await _open(tester, _app(AccentColor.uveg));
+      await _open(tester, _app(accent));
       tester.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
       debugDefaultTargetPlatformOverride = null;
@@ -133,6 +134,15 @@ void main() {
     testWidgets('no answer (null) → false', (tester) async {
       await run(tester, null);
       expect(result, false);
+    });
+
+    // HIG alerts: iPhone-on minden témában az Apple saját ablaka.
+    testWidgets('Kobalt + iPhone: also the native alert', (tester) async {
+      sent = null;
+      await run(tester, {'index': 1}, accent: AccentColor.kobalt);
+      expect(sent, isNotNull);
+      expect(result, true);
+      expect(find.byType(AlertDialog), findsNothing);
     });
   });
 }
