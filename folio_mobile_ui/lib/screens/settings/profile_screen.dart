@@ -341,6 +341,13 @@ class ProfileScreenState extends State<ProfileScreen>
     settings = Provider.of<SettingsProvider>(context);
     kretaClient = Provider.of<KretaClient>(context, listen: false);
 
+    // Kijelentkezés után a képernyő még egyszer újrarajzolódik, mielőtt
+    // eltűnik; ilyenkor már nincs fiók, ne omoljon össze.
+    if (user.user == null) {
+      return Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor);
+    }
+
     final colorScheme = Theme.of(context).colorScheme;
     final student = user.student;
 
