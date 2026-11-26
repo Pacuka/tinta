@@ -1017,7 +1017,7 @@ class WeeklyScheduleWidget extends StatelessWidget {
                 Text(
                   _t('lesson_count'),
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 11,
                     color: AppColors.of(context).text.withOpacity(0.4),
                   ),
                 ),
@@ -1123,7 +1123,7 @@ class QuickStatsWidget extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 11,
               color: AppColors.of(context).text.withOpacity(0.5),
             ),
             textAlign: TextAlign.center,

@@ -61,7 +61,7 @@ class LiveCardStateA extends State<LiveCard> {
         Text(
           label.toUpperCase(),
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w800,
             letterSpacing: 1.1,
             color: AppColors.of(context).text.withValues(alpha: 0.42),

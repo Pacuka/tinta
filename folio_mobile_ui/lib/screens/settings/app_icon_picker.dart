@@ -161,7 +161,7 @@ class _Item extends StatelessWidget {
                   maxLines: 2,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       height: 1.1,
                       color: cs.onSurface.withValues(alpha: .5))),
           ],

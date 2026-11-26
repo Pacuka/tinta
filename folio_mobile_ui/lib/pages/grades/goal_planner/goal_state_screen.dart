@@ -445,7 +445,7 @@ class _StatBadge extends StatelessWidget {
                 label,
                 maxLines: 1,
                 style: TextStyle(
-                  fontSize: 9,
+                  fontSize: 11,
                   height: 1.0,
                   color: onColor.withValues(alpha: 0.7),
                 ),
