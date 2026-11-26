@@ -322,9 +322,16 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                           child: Row(
                             children: [
                               if (Navigator.of(context).canPop()) ...[
-                                GestureDetector(
+                                Transform.translate(
+                                  // keeps the old position despite the bigger tap area
+                                  offset: const Offset(-5.0, 0),
+                                  child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
                                   onTap: () => Navigator.of(context).maybePop(),
-                                  child: Container(
+                                  child: Padding(
+                                    // 44pt tap target (Apple HIG); the visible button stays 34pt
+                                    padding: const EdgeInsets.all(5.0),
+                                    child: Container(
                                     padding: const EdgeInsets.all(8.0),
                                     decoration: BoxDecoration(
                                       color: colorScheme.onPrimaryContainer
@@ -336,9 +343,9 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                                       size: 18.0,
                                       color: colorScheme.onPrimaryContainer,
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12.0),
+                                  )),
+                                )),
+                                const SizedBox(width: 2.0),
                               ],
                               Text(
                                 'page_title_grades'.i18n,
@@ -357,16 +364,23 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                                   !isCalcMode &&
                                   _tabController.index == 1 &&
                                   _selectedSubject != null) ...[
-                                GoalButton(
+                                Transform.translate(
+                                  offset: const Offset(5.0, 0),
+                                  child: GoalButton(
                                   subject: _selectedSubject!,
                                   color: colorScheme.onPrimaryContainer,
-                                ),
-                                const SizedBox(width: 8.0),
+                                )),
                               ],
                               if (_sheetController == null && !isCalcMode)
-                                GestureDetector(
+                                Transform.translate(
+                                  offset: const Offset(5.0, 0),
+                                  child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
                                   onTap: () => _openCalculator(context),
-                                  child: Container(
+                                  child: Padding(
+                                    // 44pt tap target (Apple HIG); the visible button stays 34pt
+                                    padding: const EdgeInsets.all(5.0),
+                                    child: Container(
                                     padding: const EdgeInsets.all(8.0),
                                     decoration: BoxDecoration(
                                       color: colorScheme.onPrimaryContainer
@@ -378,8 +392,8 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
                                       size: 18.0,
                                       color: colorScheme.onPrimaryContainer,
                                     ),
-                                  ),
-                                ),
+                                  )),
+                                )),
                             ],
                           ),
                         ),

@@ -736,9 +736,16 @@ class SettingsScreenState extends State<SettingsScreen>
                               const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 0.0),
                           child: Row(
                             children: [
-                              GestureDetector(
+                              Transform.translate(
+                                // keeps the old position despite the bigger tap area
+                                offset: const Offset(-5.0, 0),
+                                child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
                                 onTap: () => Navigator.of(context).maybePop(),
-                                child: Container(
+                                child: Padding(
+                                  // 44pt tap target (Apple HIG); the visible button stays 34pt
+                                  padding: const EdgeInsets.all(5.0),
+                                  child: Container(
                                   padding: const EdgeInsets.all(8.0),
                                   decoration: BoxDecoration(
                                     color: Theme.of(context)
@@ -754,9 +761,9 @@ class SettingsScreenState extends State<SettingsScreen>
                                         .colorScheme
                                         .onPrimaryContainer,
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: 12.0),
+                                )),
+                              )),
+                              const SizedBox(width: 2.0),
                               Expanded(
                                 child: Text(
                                   "settings".i18n,
@@ -771,11 +778,15 @@ class SettingsScreenState extends State<SettingsScreen>
                               ),
                               if (isSearching)
                                 GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
                                   onTap: () {
                                     _searchController.clear();
                                     setState(() => _searchQuery = '');
                                   },
-                                  child: Container(
+                                  child: Padding(
+                                    // 44pt tap target (Apple HIG); the visible button stays 34pt
+                                    padding: const EdgeInsets.all(5.0),
+                                    child: Container(
                                     padding: const EdgeInsets.all(8.0),
                                     decoration: BoxDecoration(
                                       color: Theme.of(context)
@@ -791,7 +802,7 @@ class SettingsScreenState extends State<SettingsScreen>
                                           .colorScheme
                                           .onPrimaryContainer,
                                     ),
-                                  ),
+                                  )),
                                 ),
                             ],
                           ),

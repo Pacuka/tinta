@@ -65,8 +65,12 @@ class _GoalButtonState extends State<GoalButton> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: _onTap,
-      child: Container(
+      child: Padding(
+        // 44pt tap target (Apple HIG); the visible button stays 34pt
+        padding: const EdgeInsets.all(5.0),
+        child: Container(
         padding: const EdgeInsets.all(8.0),
         decoration: BoxDecoration(
           color: widget.color.withValues(alpha: _hasPlan ? 0.30 : 0.15),
@@ -77,7 +81,7 @@ class _GoalButtonState extends State<GoalButton> {
           size: 18.0,
           color: widget.color,
         ),
-      ),
+      )),
     );
   }
 }

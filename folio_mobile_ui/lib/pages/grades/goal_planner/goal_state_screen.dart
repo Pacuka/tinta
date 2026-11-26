@@ -145,12 +145,16 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                 16, MediaQuery.of(context).padding.top + 12, 16, 14),
             child: Row(
               children: [
-                _HeaderButton(
-                  icon: Icons.arrow_back_ios_new_rounded,
-                  color: onColor,
-                  onTap: () => Navigator.of(context).maybePop(),
+                // -5: the 44pt tap area must not move the visible button
+                Transform.translate(
+                  offset: const Offset(-5.0, 0),
+                  child: _HeaderButton(
+                    icon: Icons.arrow_back_ios_new_rounded,
+                    color: onColor,
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 2),
                 Expanded(
                   child: Text(
                     subjectName,
@@ -164,10 +168,13 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                _HeaderButton(
-                  icon: Icons.delete_outline_rounded,
-                  color: onColor,
-                  onTap: () => _confirmDelete(context),
+                Transform.translate(
+                  offset: const Offset(5.0, 0),
+                  child: _HeaderButton(
+                    icon: Icons.delete_outline_rounded,
+                    color: onColor,
+                    onTap: () => _confirmDelete(context),
+                  ),
                 ),
               ],
             ),
@@ -399,15 +406,19 @@ class _HeaderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: Padding(
+          // 44pt tap target (Apple HIG); the visible button stays 34pt
+          padding: const EdgeInsets.all(5.0),
+          child: Container(
           padding: const EdgeInsets.all(8.0),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(12.0),
           ),
           child: Icon(icon, size: 18.0, color: color),
-        ),
+        )),
       );
 }
 

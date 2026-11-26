@@ -42,9 +42,16 @@ class _ProgramsPageState extends State<ProgramsPage> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 0.0),
               child: Row(children: [
-                GestureDetector(
+                Transform.translate(
+                  // keeps the old position despite the bigger tap area
+                  offset: const Offset(-5.0, 0),
+                  child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.of(context).maybePop(),
-                  child: Container(
+                  child: Padding(
+                    // 44pt tap target (Apple HIG); the visible button stays 34pt
+                    padding: const EdgeInsets.all(5.0),
+                    child: Container(
                     padding: const EdgeInsets.all(8.0),
                     decoration: BoxDecoration(
                       color: scheme.onPrimaryContainer.withValues(alpha: 0.15),
@@ -52,9 +59,9 @@ class _ProgramsPageState extends State<ProgramsPage> {
                     ),
                     child: Icon(Icons.arrow_back_ios_new_rounded,
                         size: 18.0, color: scheme.onPrimaryContainer),
-                  ),
-                ),
-                const SizedBox(width: 12.0),
+                  )),
+                )),
+                const SizedBox(width: 2.0),
                 Expanded(
                   child: Text(
                     "programs".i18n,
