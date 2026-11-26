@@ -697,9 +697,8 @@ Container(
               Navigator.of(context, rootNavigator: true).pop();
 
               Navigator.of(context, rootNavigator: true)
-                  .push(PageRouteBuilder(
-                pageBuilder: (context, animation, secondaryAnimation) =>
-                    FSTimetable(
+                  .push(CupertinoPageRoute(
+                builder: (context) => FSTimetable(
                   controller: _controller,
                 ),
               ))

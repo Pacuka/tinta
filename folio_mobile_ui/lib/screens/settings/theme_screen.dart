@@ -255,11 +255,12 @@ class _PremiumCustomAccentColorSettingState
         ? ThemeMode.light
         : ThemeMode.dark;
 
-    return WillPopScope(
-      onWillPop: () async {
+    // PopScope (nem WillPopScope): így iPhone-on oldalról húzva is vissza lehet lépni.
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) return;
         Provider.of<ThemeModeObserver>(context, listen: false)
             .changeTheme(settings.theme, updateNavbarColor: true);
-        return true;
       },
       child: AnimatedBuilder(
         animation: _openAnimController,
