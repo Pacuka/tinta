@@ -31,6 +31,23 @@ class ConsultingDisabled implements Exception {}
   );
 }
 
+/// KRÉTA refuses a Fogadoorak query longer than 3 weeks
+/// ("maximum 3 hetes intervallum"), so [from]..[to] is asked for in
+/// windows of at most [step]. Neighbouring windows share their edge day;
+/// duplicates are dropped when parsing (ConsultingHour.listFromJson).
+List<(DateTime, DateTime)> consultingWindows(DateTime from, DateTime to,
+    {Duration step = const Duration(days: 20)}) {
+  final out = <(DateTime, DateTime)>[];
+  var start = from;
+  while (start.isBefore(to)) {
+    var end = start.add(step);
+    if (end.isAfter(to)) end = to;
+    out.add((start, end));
+    start = end;
+  }
+  return out;
+}
+
 /// null = booked/cancelled; otherwise a message for the user.
 /// [status] null means no response at all (timeout / network error).
 String? parseConsultingError(int? status, String? body) {
@@ -99,12 +116,18 @@ class _KretaConsultingBackend implements ConsultingBackend {
   @override
   Future<List?> list(DateTime from, DateTime to) async {
     try {
-      final body = await _kreta
-          .getAPI(KretaAPI.consultingHours(_iss, from, to), json: false);
-      if (body is! String) return null;
-      if (body.trim() == "permission_denied") throw ConsultingDisabled();
-      final json = jsonDecode(body);
-      return json is List ? json : null;
+      final all = [];
+      for (final (wFrom, wTo) in consultingWindows(from, to)) {
+        final body = await _kreta
+            .getAPI(KretaAPI.consultingHours(_iss, wFrom, wTo), json: false);
+        if (body is! String) return null;
+        if (body.trim() == "permission_denied") throw ConsultingDisabled();
+        final json = jsonDecode(body);
+        // e.g. a validation error object: the whole list is unreliable
+        if (json is! List) return null;
+        all.addAll(json);
+      }
+      return all;
     } on ConsultingDisabled {
       rethrow;
     } catch (_) {
@@ -202,10 +225,7 @@ class ConsultingProvider with ChangeNotifier {
     // A fetch (or account switch) since then wins over the cache.
     if (gen != _gen || list == null) return;
     try {
-      _hours = list
-          .whereType<Map>()
-          .map(ConsultingHour.fromCacheJson)
-          .toList();
+      _hours = list.whereType<Map>().map(ConsultingHour.fromCacheJson).toList();
       notifyListeners();
     } catch (_) {}
   }

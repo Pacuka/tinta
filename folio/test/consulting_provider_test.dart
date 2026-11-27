@@ -51,14 +51,28 @@ void main() {
             "/ellenorzo/V3/Sajat/Fogadoorak?datumTol=2026-10-26T00:00:00.000Z&datumIg=2027-01-25T00:00:00.000Z"));
     expect(KretaAPI.consultingHour("kamu", "FO1"),
         endsWith("/ellenorzo/V3/Sajat/Fogadoorak/FO1"));
-    expect(KretaAPI.consultingReservation("kamu", "FO1-1"),
-        endsWith("/ellenorzo/V3/Sajat/Fogadoorak/Idopontok/Jelentkezesek/FO1-1"));
+    expect(
+        KretaAPI.consultingReservation("kamu", "FO1-1"),
+        endsWith(
+            "/ellenorzo/V3/Sajat/Fogadoorak/Idopontok/Jelentkezesek/FO1-1"));
   });
 
   test('range is yesterday .. +90 days', () {
     final (from, to) = consultingRange(DateTime(2026, 10, 27, 15));
     expect(from, DateTime(2026, 10, 26));
     expect(to, DateTime(2027, 1, 25));
+  });
+
+  test('KRÉTA allows max 3 weeks per query: range is split', () {
+    final (from, to) = consultingRange(DateTime(2026, 11, 27, 22));
+    final w = consultingWindows(from, to);
+    expect(w.first.$1, from);
+    expect(w.last.$2, to);
+    for (var i = 0; i < w.length; i++) {
+      expect(w[i].$2.difference(w[i].$1).inDays, lessThanOrEqualTo(20));
+      if (i > 0) expect(w[i].$1, w[i - 1].$2);
+    }
+    expect(consultingWindows(to, to), isEmpty);
   });
 }
 

@@ -94,28 +94,34 @@ class ConsultingHour {
         end: _date(json["VegIdopont"]) ?? DateTime(0),
         deadline: _date(json["JelentkezesHatarido"]),
         signupEnabled: json["IsJelentkezesFeatureEnabled"] == true,
-        room: (json["Terem"] is Map ? json["Terem"]["Nev"]?.toString() : null) ??
-            "",
-        slots: (json["Idopontok"] is List ? json["Idopontok"] as List : const [])
-            .whereType<Map>()
-            .map(ConsultingSlot.fromJson)
-            // a slot without an id can't be booked
-            .where((s) => s.id.isNotEmpty)
-            .toList(),
+        room:
+            (json["Terem"] is Map ? json["Terem"]["Nev"]?.toString() : null) ??
+                "",
+        slots:
+            (json["Idopontok"] is List ? json["Idopontok"] as List : const [])
+                .whereType<Map>()
+                .map(ConsultingSlot.fromJson)
+                // a slot without an id can't be booked
+                .where((s) => s.id.isNotEmpty)
+                .toList(),
       );
 
   /// Flattens `List<ConsultingHourListDto>` (one entry per teacher), sorted by
   /// start time.
   static List<ConsultingHour> listFromJson(List json) {
     final out = <ConsultingHour>[];
+    final seen = <String>{};
     for (final t in json.whereType<Map>()) {
       final teacher = t["Tanar"] is Map ? t["Tanar"] as Map : const {};
       final hours = t["Fogadoorak"];
       if (hours is! List) continue;
       for (final h in hours.whereType<Map>()) {
-        out.add(ConsultingHour.fromJson(h,
+        final hour = ConsultingHour.fromJson(h,
             teacherId: teacher["Uid"]?.toString() ?? "",
-            teacherName: teacher["Nev"]?.toString() ?? ""));
+            teacherName: teacher["Nev"]?.toString() ?? "");
+        // the list is fetched in overlapping windows (consultingWindows)
+        if (hour.id.isNotEmpty && !seen.add(hour.id)) continue;
+        out.add(hour);
       }
     }
     out.sort((a, b) => a.start.compareTo(b.start));

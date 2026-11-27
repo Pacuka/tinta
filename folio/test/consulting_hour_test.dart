@@ -85,6 +85,12 @@ void main() {
     expect(fo1.signupEnabled, isTrue);
   });
 
+  test('same hour from two overlapping windows is listed once', () {
+    final one = ConsultingHour.listFromJson(_sample());
+    final twice = ConsultingHour.listFromJson([..._sample(), ..._sample()]);
+    expect(twice.length, one.length);
+  });
+
   test('times are local', () {
     final fo1 = _byId(hours, "FO1");
     expect(fo1.start, DateTime.utc(2026, 11, 5, 15).toLocal());
@@ -131,8 +137,14 @@ void main() {
 
   test('RF4: empty teacher and missing slots', () {
     final List json = jsonDecode(jsonEncode([
-      {"Tanar": {"Uid": "TX", "Nev": "X"}, "Fogadoorak": []},
-      {"Tanar": {"Uid": "TY", "Nev": "Y"}, "Fogadoorak": null},
+      {
+        "Tanar": {"Uid": "TX", "Nev": "X"},
+        "Fogadoorak": []
+      },
+      {
+        "Tanar": {"Uid": "TY", "Nev": "Y"},
+        "Fogadoorak": null
+      },
       ..._sample(),
     ]));
     (json[2] as Map)["Fogadoorak"][0]["Idopontok"] = null;
@@ -144,8 +156,7 @@ void main() {
   });
 
   test('cache round trip', () {
-    final booked =
-        ConsultingHour.listFromJson(_sample(fo1SlotMine: true));
+    final booked = ConsultingHour.listFromJson(_sample(fo1SlotMine: true));
     final back = booked
         .map((h) => ConsultingHour.fromCacheJson(h.toCacheJson()))
         .toList();
@@ -160,8 +171,10 @@ void main() {
 
   test('slots without an id are dropped', () {
     final List json = jsonDecode(jsonEncode(_sample()));
-    (json[0]["Fogadoorak"][0]["Idopontok"] as List).add(
-        {"KezdoIdopont": "2026-11-05T15:55:00Z", "VegIdopont": "2026-11-05T16:00:00Z"});
+    (json[0]["Fogadoorak"][0]["Idopontok"] as List).add({
+      "KezdoIdopont": "2026-11-05T15:55:00Z",
+      "VegIdopont": "2026-11-05T16:00:00Z"
+    });
     final fo1 = _byId(ConsultingHour.listFromJson(json), "FO1");
     expect(fo1.slots.length, 6);
     expect(fo1.slots.every((s) => s.id.isNotEmpty), isTrue);
