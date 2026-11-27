@@ -59,7 +59,12 @@ final class LiveActivityManager {
                 let activity = try Activity<LiveActivitiesAppAttributes>.request(
                     attributes: LiveActivitiesAppAttributes(),
                     content: activityContent,
-                    pushType: .token
+                    // No push: sideloaded builds (AltStore, free Apple ID)
+                    // have no aps-environment entitlement, and requesting a
+                    // push token makes the whole request fail there. The app
+                    // updates the activity itself (foreground + background
+                    // fetch); see livecard.swift for the stale fallback.
+                    pushType: nil
                 )
 
                 activityID = activity.id
@@ -69,17 +74,6 @@ final class LiveActivityManager {
 
                 Task { await monitorActivityState(activity: activity) }
 
-                Task {
-                    for await tokenData in activity.pushTokenUpdates {
-                        let tokenHex = tokenData.map { String(format: "%02x", $0) }.joined()
-                        activityPushToken = tokenHex
-                        print("Live Activity push token: \(tokenHex)")
-                        NotificationCenter.default.post(
-                            name: NSNotification.Name("LiveActivityTokenUpdated"),
-                            object: tokenHex
-                        )
-                    }
-                }
             } catch {
                 print("Hiba történt a Live Activity létrehozásakor: \(error)")
                 completion(false)

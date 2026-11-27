@@ -37,13 +37,18 @@ class UpdateProvider extends ChangeNotifier {
 
     // Kamu test builds ("1.7.0-kamu") are a separate app; never offer them
     // the real release.
-    if (!Platform.isAndroid ||
+    if (!(Platform.isAndroid || Platform.isIOS) ||
         kIsFdroid ||
         packageInfo.version.endsWith("-kamu")) {
       return;
     }
 
     _releases = await FilcAPI.getReleases() ?? [];
+    // iPhone: only releases that actually ship an .ipa (AltStore updates
+    // from that); an Android-only hotfix must not nag iPhone users.
+    if (Platform.isIOS) {
+      _releases = _releases.where((r) => pickIpa(r.downloads) != null).toList();
+    }
     _releases.sort((a, b) => -a.version.compareTo(b.version));
     final (update, preview) = pickUpdates(_releases, current);
     _update = update;

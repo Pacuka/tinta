@@ -128,15 +128,23 @@ struct LockScreenLiveActivityView: View {
             Spacer(minLength: 4)
 
             // Visszaszámláló
-            if isExpired {
-                Text("Vége")
-                    .multilineTextAlignment(.trailing)
-                    .frame(minWidth: 86, maxWidth: 100, alignment: .trailing)
-                    .font(.headline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .layoutPriority(1)
-                    .padding(.trailing, 16)
+            if isExpired || context.isStale {
+                // Without push nothing advances the card while the app is
+                // closed: tapping it opens Tinta, which updates it.
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Vége")
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text("Koppints a frissítéshez")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                .multilineTextAlignment(.trailing)
+                .frame(minWidth: 86, maxWidth: 100, alignment: .trailing)
+                .minimumScaleFactor(0.75)
+                .layoutPriority(1)
+                .padding(.trailing, 16)
             } else {
                 Text(timerInterval: context.state.date, countsDown: true)
                     .multilineTextAlignment(.trailing)

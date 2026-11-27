@@ -13,6 +13,7 @@ import 'package:folio/helpers/update_helper.dart';
 import 'package:folio/models/release.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
+import 'package:url_launcher/url_launcher.dart' as ul;
 
 class UpdateDialog extends StatefulWidget {
   const UpdateDialog({super.key, required this.release});
@@ -104,6 +105,23 @@ class _UpdateDialogState extends State<UpdateDialog> {
         });
       }
     }
+  }
+
+  /// iPhone: apps can't install other apps, so the update goes through
+  /// AltStore (the Tinta source there already has the new version). If
+  /// AltStore can't be opened (e.g. SideStore), the release page.
+  Future<void> _openAltStore() async {
+    bool opened = false;
+    try {
+      opened = await ul.launchUrl(Uri.parse("altstore://"),
+          mode: ul.LaunchMode.externalApplication);
+    } catch (_) {}
+    if (opened) return;
+    try {
+      await ul.launchUrl(
+          Uri.parse("https://github.com/Pacuka/tinta/releases/latest"),
+          mode: ul.LaunchMode.externalApplication);
+    } catch (_) {}
   }
 
   @override
@@ -276,7 +294,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   width: 16.0,
                   height: 16.0,
                   child: CircularProgressIndicator.adaptive(
-                      strokeWidth: 2.0, valueColor: AlwaysStoppedAnimation<Color>(cs.primary)),
+                      strokeWidth: 2.0,
+                      valueColor: AlwaysStoppedAnimation<Color>(cs.primary)),
                 ),
                 const SizedBox(width: 10.0),
                 Text('Telepítő megnyitása...',
@@ -308,47 +327,63 @@ class _UpdateDialogState extends State<UpdateDialog> {
               const SizedBox(width: 10.0),
               Expanded(
                 flex: 2,
-                child: kIsPlayStore
+                child: Platform.isIOS
                     ? FilledButton.icon(
-                        onPressed: () => launchUrl(
-                          Uri.parse(
-                              'https://play.google.com/store/apps/details?id=hu.pacuka.tinta'),
-                        ),
+                        onPressed: _openAltStore,
                         style: FilledButton.styleFrom(
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14.0)),
                           padding: const EdgeInsets.symmetric(vertical: 14.0),
                         ),
                         icon: const Icon(Icons.open_in_new_rounded, size: 18.0),
-                        label: const Text('Play Store',
+                        label: const Text('Frissítés az AltStore-ban',
                             style: TextStyle(fontWeight: FontWeight.w600)),
                       )
-                    : FilledButton.icon(
-                        onPressed: (!hasApk ||
-                                _state == _DownloadState.downloading ||
-                                _state == _DownloadState.installing)
-                            ? null
-                            : _downloadAndInstall,
-                        style: FilledButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14.0)),
-                          padding: const EdgeInsets.symmetric(vertical: 14.0),
-                        ),
-                        icon: Icon(
-                          _state == _DownloadState.error
-                              ? Icons.refresh_rounded
-                              : Icons.download_rounded,
-                          size: 18.0,
-                        ),
-                        label: Text(
-                          !hasApk
-                              ? 'Nincs APK'
-                              : _state == _DownloadState.error
-                                  ? 'Újra'
-                                  : 'Letöltés és telepítés',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
+                    : kIsPlayStore
+                        ? FilledButton.icon(
+                            onPressed: () => launchUrl(
+                              Uri.parse(
+                                  'https://play.google.com/store/apps/details?id=hu.pacuka.tinta'),
+                            ),
+                            style: FilledButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14.0)),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14.0),
+                            ),
+                            icon: const Icon(Icons.open_in_new_rounded,
+                                size: 18.0),
+                            label: const Text('Play Store',
+                                style: TextStyle(fontWeight: FontWeight.w600)),
+                          )
+                        : FilledButton.icon(
+                            onPressed: (!hasApk ||
+                                    _state == _DownloadState.downloading ||
+                                    _state == _DownloadState.installing)
+                                ? null
+                                : _downloadAndInstall,
+                            style: FilledButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14.0)),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14.0),
+                            ),
+                            icon: Icon(
+                              _state == _DownloadState.error
+                                  ? Icons.refresh_rounded
+                                  : Icons.download_rounded,
+                              size: 18.0,
+                            ),
+                            label: Text(
+                              !hasApk
+                                  ? 'Nincs APK'
+                                  : _state == _DownloadState.error
+                                      ? 'Újra'
+                                      : 'Letöltés és telepítés',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
               ),
             ],
           ),

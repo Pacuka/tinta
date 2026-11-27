@@ -33,6 +33,14 @@ ReleaseDownload? pickApk(List<ReleaseDownload> downloads,
   return apks.first;
 }
 
+/// The iPhone installer (Tinta.ipa) among a release's files, if any.
+ReleaseDownload? pickIpa(List<ReleaseDownload> downloads) {
+  for (final d in downloads) {
+    if (d.url.toLowerCase().endsWith(".ipa")) return d;
+  }
+  return null;
+}
+
 /// The watch installer (tinta-wear) among a release's files. With the
 /// watch's [abis] (best first) the matching one-ABI file is picked, which is
 /// about half the size of the universal one; it matters over Bluetooth.
@@ -93,7 +101,12 @@ class Release {
       tag: json["tag_name"] ?? Version.zero.toString(),
       author: json["author"] != null ? json["author"]["login"] ?? "" : "",
       body: json["body"] ?? "",
-      downloads: json["assets"] != null ? json["assets"].map((a) => ReleaseDownload.fromJson(a)).toList().cast<ReleaseDownload>() : [],
+      downloads: json["assets"] != null
+          ? json["assets"]
+              .map((a) => ReleaseDownload.fromJson(a))
+              .toList()
+              .cast<ReleaseDownload>()
+          : [],
       prerelease: json["prerelease"] ?? false,
       version: Version.fromString(json["tag_name"] ?? ""),
     );
@@ -129,7 +142,8 @@ class Version {
   final String prerelease;
   final int prever;
 
-  const Version(this.major, this.minor, this.patch, {this.prerelease = "", this.prever = 0});
+  const Version(this.major, this.minor, this.patch,
+      {this.prerelease = "", this.prever = 0});
 
   factory Version.fromString(String o) {
     // GitHub release tags look like "v1.2.0".
@@ -180,7 +194,11 @@ class Version {
   @override
   bool operator ==(other) {
     if (other is! Version) return false;
-    return other.major == major && other.minor == minor && other.patch == patch && other.prei == prei && other.prever == prever;
+    return other.major == major &&
+        other.minor == minor &&
+        other.patch == patch &&
+        other.prei == prei &&
+        other.prever == prever;
   }
 
   int compareTo(Version other) {
@@ -223,7 +241,15 @@ class Version {
   }
 
   static const zero = Version(0, 0, 0);
-  static const List<String> prereleases = ["dev", "pre", "alpha", "beta", "rc", "nightly", "test"];
+  static const List<String> prereleases = [
+    "dev",
+    "pre",
+    "alpha",
+    "beta",
+    "rc",
+    "nightly",
+    "test"
+  ];
 
   @override
   int get hashCode => toString().hashCode;

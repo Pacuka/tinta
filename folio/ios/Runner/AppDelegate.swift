@@ -8,7 +8,6 @@ import WebKit
 @main
 @objc class AppDelegate: FlutterAppDelegate {
     private var methodChannel: FlutterMethodChannel?
-    private var tokenRotationObserver: NSObjectProtocol?
     private var accessibilityChannel: FlutterMethodChannel?
 
     override func application(
@@ -46,22 +45,6 @@ import WebKit
             ])
         }
 
-        tokenRotationObserver = NotificationCenter.default.addObserver(
-            forName: NSNotification.Name("LiveActivityTokenUpdated"),
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            if let newToken = notification.object as? String {
-                let deviceId = self?.getOrCreateDeviceId() ?? ""
-                let bundleId = Bundle.main.bundleIdentifier ?? ""
-                self?.methodChannel?.invokeMethod("liveActivityTokenUpdated", arguments: [
-                    "pushToken": newToken,
-                    "deviceId": deviceId,
-                    "bundleId": bundleId,
-                ])
-            }
-        }
-
         // Üveg theme: Flutter doesn't expose "Reduce Transparency", so report
         // it (and its changes) to Dart (lib/helpers/reduce_transparency.dart).
         accessibilityChannel = FlutterMethodChannel(
@@ -90,27 +73,9 @@ import WebKit
     }
 
     override func applicationWillTerminate(_ application: UIApplication) {
-        let deviceId = getOrCreateDeviceId()
-        unregisterFromServer(deviceId: deviceId)
         if #available(iOS 16.2, *) {
             LiveActivityManager.stop()
         }
-        if let observer = tokenRotationObserver {
-            NotificationCenter.default.removeObserver(observer)
-        }
-    }
-
-    private func unregisterFromServer(deviceId: String) {
-        guard let url = URL(string: "https://legacy-la.devbeni.lol/unregister") else { return }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: ["device_id": deviceId])
-        let semaphore = DispatchSemaphore(value: 0)
-        URLSession.shared.dataTask(with: request) { _, _, _ in
-            semaphore.signal()
-        }.resume()
-        _ = semaphore.wait(timeout: .now() + 3)
     }
 
     private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

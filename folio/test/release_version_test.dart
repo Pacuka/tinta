@@ -15,9 +15,11 @@ void main() {
         url: "https://github.com/Pacuka/tinta/releases/download/v1.2.0/$name",
         size: 1);
     expect(
-        pickApk([d("Tinta.ipa"), d("Tinta-1.2.0-armeabi.apk"),
-                d("Tinta-1.2.0-arm64.apk")])
-            ?.url,
+        pickApk([
+          d("Tinta.ipa"),
+          d("Tinta-1.2.0-armeabi.apk"),
+          d("Tinta-1.2.0-arm64.apk")
+        ])?.url,
         endsWith("arm64.apk"));
     expect(pickApk([d("Tinta.ipa"), d("Tinta-1.2.0-armeabi.apk")])?.url,
         endsWith("armeabi.apk"));
@@ -25,8 +27,8 @@ void main() {
   });
 
   group('pickUpdates', () {
-    Release r(String tag, {bool pre = false}) => Release.fromJson(
-        {"tag_name": tag, "prerelease": pre, "assets": []});
+    Release r(String tag, {bool pre = false}) =>
+        Release.fromJson({"tag_name": tag, "prerelease": pre, "assets": []});
 
     test('stable newer than current is the update', () {
       final (stable, preview) =
@@ -59,8 +61,8 @@ void main() {
   });
 
   group('pickApk', () {
-    ReleaseDownload file(String name) => ReleaseDownload(
-        url: 'https://example.invalid/$name', size: 1);
+    ReleaseDownload file(String name) =>
+        ReleaseDownload(url: 'https://example.invalid/$name', size: 1);
     final files = [
       file('Tinta.ipa'),
       file('tinta-1.6.1-armeabi-v7a.apk'),
@@ -85,5 +87,14 @@ void main() {
     test('unknown device falls back to arm64', () {
       expect(pickApk(files)!.url, contains('arm64'));
     });
+  });
+
+  test('iPhone: picks the .ipa, none when the release has no .ipa', () {
+    ReleaseDownload d(String u) => ReleaseDownload(url: u, size: 1);
+    expect(
+        pickIpa([d('https://x/tinta-arm64.apk'), d('https://x/Tinta.ipa')])!
+            .url,
+        endsWith('Tinta.ipa'));
+    expect(pickIpa([d('https://x/tinta-arm64.apk')]), isNull);
   });
 }
