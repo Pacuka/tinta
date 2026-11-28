@@ -115,78 +115,44 @@ extension SettingsLocalization on String {
           "live_type_android16": "Status bar (Android 16)",
           "live_activity_consent_title": "Live Activity – Data Privacy",
           "live_activity_consent_body":
-              "The Live Activity feature sends data to our server for real-time push notification updates.\n\nData sent:\n• Device identifier\n• APNs push token\n• Your timetable\n\nPurpose:\n• Real-time Live Activity updates via push notifications\n\nData is stored on an encrypted server. You can disable this at any time in Settings > General.",
-          "live_activity_accept": "Accept",
-          "live_activity_decline": "Decline",
+              "The Live Activity runs on your phone: it shows the current lesson from your timetable on the Lock Screen and in the Dynamic Island.\n\nNothing is sent to any server: no device identifier, no timetable.\n\nYou can turn it off at any time in Settings.",
+          "live_activity_accept": "Turn on",
+          "live_activity_decline": "Not now",
           // Live Activity consent screen
           "la_consent_subtitle":
-              "Display your timetable live on your device's lock screen",
-          "la_privacy_policy": "Privacy Policy",
+              "Your current lesson on the Lock Screen and in the Dynamic Island",
+          "la_privacy_policy": "Privacy",
           "la_privacy_warning":
-              "To use Live Activity, you must accept the privacy policy",
+              "Everything stays on your phone; nothing is sent anywhere.",
           "la_consent_intro":
-              "To use the Live Activity feature, we need to store and process certain data. Please read the following information carefully.",
-          "la_what_data": "What data do we store?",
+              "Live Activity shows which lesson you are in, how much of it is left, and what comes next.",
+          "la_what_data": "What data does it use?",
           "la_what_data_desc":
-              "Device tokens, Live Activity tokens, timetable data",
-          "la_how_protect": "How do we protect your data?",
-          "la_how_protect_desc": "Encrypted storage, secure servers",
-          "la_how_long": "How long do we store the data?",
-          "la_how_long_desc": "Data deleted automatically when not needed",
+              "Only your timetable, which is already on your phone.",
+          "la_how_protect": "Does any data leave the phone?",
+          "la_how_protect_desc": "No. Neither Tinta's nor anyone else's server receives anything.",
+          "la_how_long": "How do I turn it off?",
+          "la_how_long_desc": "Any time, with the Live Activity switch in Settings.",
           "la_learn_more": "Learn more",
           // Live Activity privacy policy detail
-          "la_pp_title": "Live Activity Privacy Policy",
+          "la_pp_title": "Live Activity – Privacy",
           "la_pp_intro":
-              "To use the Live Activity feature, we need to store and process certain data. Please read the following information carefully.",
-          "la_pp_what_title": "What data do we store?",
+              "Live Activity shows your current or next lesson on the Lock Screen and in the Dynamic Island. It works entirely on your phone.",
+          "la_pp_what_title": "What data does it use?",
           "la_pp_what_intro":
-              "To enable Live Activity, we store the following data along with your device identifier:",
-          "la_pp_d1": "Device identifier (UUID)",
-          "la_pp_d2": "Device token",
-          "la_pp_d3": "Live Activity push token",
-          "la_pp_d4": "APNs push token",
-          "la_pp_d5": "Device hash",
-          "la_pp_d6": "Language preference",
-          "la_pp_d7": "Bell delay offset",
-          "la_pp_timetable_intro":
-              "Your timetable data (lessons table) includes:",
-          "la_pp_t1": "Lesson subject and time",
-          "la_pp_t2": "Teacher's name",
-          "la_pp_t3": "Room name",
-          "la_pp_t4": "Lesson number",
-          "la_pp_t5": "Lesson theme",
-          "la_pp_t6": "Substitution info",
-          "la_pp_t7": "Cancelled lesson status",
-          "la_pp_notifications_intro":
-              "Scheduled notifications data (scheduled_notifications table) includes:",
-          "la_pp_n1": "Identifier",
-          "la_pp_n2": "Device identifier",
-          "la_pp_n3": "Scheduled time",
-          "la_pp_n4": "Sent status and time",
-          "la_pp_n5": "Creation and update times",
-          "la_pp_purpose_title": "Why do we use this data?",
-          "la_pp_purpose_intro":
-              "We use the data exclusively for operating the Live Activity feature:",
-          "la_pp_p1": "Displaying live timetable on the lock screen",
-          "la_pp_p2": "Sending push notifications when lessons change",
-          "la_pp_p3": "Syncing your timetable on your device",
-          "la_pp_p4":
-              "Ensuring Monday morning notifications are delivered even after the weekly database clearance",
-          "la_pp_no_third_party":
-              "We do not share your data with third parties and do not use it for marketing purposes.",
-          "la_pp_rights_title": "Your Rights",
-          "la_pp_rights_intro": "Under GDPR, you have the following rights:",
-          "la_pp_r1":
-              "Right to access: You can review the types of data stored in this privacy policy.",
-          "la_pp_r2":
-              "Right to erasure: By disabling the Live Activity feature, all data related to the feature (device identifiers, timetable) is immediately and permanently deleted from our servers.",
-          "la_pp_r3":
-              "Right to rectification: Timetable data is modified in the Kréta system by authorized persons (e.g., teachers).",
-          "la_pp_r4":
-              "Right to object: You can object to data processing at any time by disabling the Live Activity feature.",
-          "la_pp_updated": "Privacy policy last updated: November 2025",
+              "From your timetable, which Tinta already stores on your phone:",
+          "la_pp_d1": "the subject name and icon",
+          "la_pp_d2": "the lesson start and end time",
+          "la_pp_d3": "the room",
+          "la_pp_d4": "the lesson number and topic",
+          "la_pp_d5": "the next lesson's subject and room",
+          "la_pp_sent_title": "What leaves the phone?",
+          "la_pp_sent_body": "Nothing. For this feature Tinta sends no data to its own or anyone else's server. The iPhone renders the card locally, without push notifications.",
+          "la_pp_off_title": "How do I turn it off?",
+          "la_pp_off_body": "With the Live Activity switch in Tinta's Settings, or in iPhone Settings > Tinta > Live Activities. When turned off, the card disappears immediately.",
+          "la_pp_updated": "Last updated: November 2026",
           "la_pp_contact":
-              "Have questions? Open an issue at github.com/Pacuka/tinta/issues.",
+              "Questions? Write to hello@tintaapp.hu",
           "fonts": "Fonts",
           "font_family": "Font Family",
           "calendar_sync": "Calendar Sync",
@@ -359,80 +325,46 @@ extension SettingsLocalization on String {
           "live_type_android16": "Felső sáv (Android 16)",
           "live_activity_consent_title": "Live Activity – Adatvédelem",
           "live_activity_consent_body":
-              "A Live Activity funkció adatokat küld a szerverünkre a valós idejű push értesítés frissítésekhez.\n\nKüldött adatok:\n• Eszközazonosító\n• APNs push token\n• Órarendjeid\n\nCél:\n• Valós idejű Live Activity frissítések push értesítéssel\n\nAz adatokat titkosított szerveren tároljuk. Bármikor kikapcsolhatod a Beállítások > Általános menüben.",
-          "live_activity_accept": "Elfogadom",
-          "live_activity_decline": "Elutasítom",
+              "A Live Activity a telefonodon fut: az órarendedből mutatja az aktuális órát a zárolt képernyőn és a Dynamic Islandben.\n\nSemmit nem küld szerverre: se eszközazonosítót, se órarendet.\n\nBármikor kikapcsolhatod a Beállításokban.",
+          "live_activity_accept": "Bekapcsolom",
+          "live_activity_decline": "Most nem",
           // Live Activity consent screen
           "la_consent_subtitle":
-              "Jelenítsd meg az órarendedet élőben a zárolási képernyődön",
-          "la_privacy_policy": "Adatvédelmi szabályzat",
+              "Az aktuális órád a zárolt képernyőn és a Dynamic Islandben",
+          "la_privacy_policy": "Adatvédelem",
           "la_privacy_warning":
-              "A Live Activity használatához el kell fogadnod az adatvédelmi szabályzatot",
+              "Minden a telefonodon marad, semmit nem küldünk el.",
           "la_consent_intro":
-              "A Live Activity funkció használatához bizonyos adatokat kell tárolnunk és feldolgoznunk. Kérjük, olvasd el figyelmesen az alábbi tájékoztatást.",
-          "la_what_data": "Milyen adatokat tárolunk?",
+              "A Live Activity megmutatja, melyik órád van most, mennyi van még hátra belőle, és mi jön utána.",
+          "la_what_data": "Milyen adatot használ?",
           "la_what_data_desc":
-              "Eszköz tokenek, Live Activity tokenek, órarend adatok",
-          "la_how_protect": "Hogyan védjük az adataidat?",
-          "la_how_protect_desc": "Titkosított tárolás, biztonságos szerverek",
-          "la_how_long": "Meddig tároljuk az adatokat?",
+              "Csak az órarendedet, ami amúgy is a telefonodon van.",
+          "la_how_protect": "Kerül ki adat a telefonról?",
+          "la_how_protect_desc": "Nem. Se a Tinta, se más szervere nem kap semmit.",
+          "la_how_long": "Hogyan kapcsolod ki?",
           "la_how_long_desc":
-              "Az adatok automatikusan törlődnek, ha már nincs rájuk szükség",
+              "Bármikor, a Beállításokban a Live Activity kapcsolóval.",
           "la_learn_more": "Részletek",
           // Live Activity privacy policy detail
-          "la_pp_title": "Live Activity Adatvédelmi Szabályzat",
+          "la_pp_title": "Live Activity – adatvédelem",
           "la_pp_intro":
-              "A Live Activity funkció használatához bizonyos adatokat kell tárolnunk és feldolgoznunk. Kérjük, olvasd el figyelmesen az alábbi tájékoztatást.",
-          "la_pp_what_title": "Milyen adatokat tárolunk?",
+              "A Live Activity a zárolt képernyőn és a Dynamic Islandben mutatja az aktuális vagy a következő órádat. Teljesen a telefonodon működik.",
+          "la_pp_what_title": "Milyen adatot használ?",
           "la_pp_what_intro":
-              "A Live Activity működéséhez az alábbi adatokat tároljuk az eszközazonosítóddal együtt:",
-          "la_pp_d1": "Eszközazonosító (UUID)",
-          "la_pp_d2": "Eszköz token",
-          "la_pp_d3": "Live Activity push token",
-          "la_pp_d4": "APNs push token",
-          "la_pp_d5": "Eszköz hash",
-          "la_pp_d6": "Nyelvi beállítás",
-          "la_pp_d7": "Csengő eltolódás értéke",
-          "la_pp_timetable_intro":
-              "Az órarend adataid (lessons tábla) tartalmazzák:",
-          "la_pp_t1": "Óra tantárgya és időpontja",
-          "la_pp_t2": "Tanár neve",
-          "la_pp_t3": "Terem neve",
-          "la_pp_t4": "Óraszám",
-          "la_pp_t5": "Óra témája",
-          "la_pp_t6": "Helyettesítési információ",
-          "la_pp_t7": "Elmaradt óra státusz",
-          "la_pp_notifications_intro":
-              "Ütemezett értesítések adatai (scheduled_notifications tábla) tartalmazzák:",
-          "la_pp_n1": "Azonosító",
-          "la_pp_n2": "Eszközazonosító",
-          "la_pp_n3": "Ütemezett időpont",
-          "la_pp_n4": "Küldési státusz és időpont",
-          "la_pp_n5": "Létrehozási és frissítési időpontok",
-          "la_pp_purpose_title": "Miért használjuk ezeket az adatokat?",
-          "la_pp_purpose_intro":
-              "Az adatokat kizárólag a Live Activity funkció működtetéséhez használjuk:",
-          "la_pp_p1": "Élő órarend megjelenítése a zárolási képernyőn",
-          "la_pp_p2": "Push értesítések küldése óraváltozáskor",
-          "la_pp_p3": "Órarend szinkronizálása az eszközödön",
-          "la_pp_p4":
-              "Hétfő reggeli értesítések kézbesítésének biztosítása a heti adatbázis törlés után is",
-          "la_pp_no_third_party":
-              "Adataidat nem adjuk át harmadik félnek és nem használjuk marketing célokra.",
-          "la_pp_rights_title": "Jogaid",
-          "la_pp_rights_intro": "A GDPR alapján az alábbi jogok illetnek meg:",
-          "la_pp_r1":
-              "Hozzáférés joga: Áttekintheted a tárolt adatok típusait ebben az adatvédelmi szabályzatban.",
-          "la_pp_r2":
-              "Törlés joga: A Live Activity funkció kikapcsolásával a funkcióhoz kapcsolódó összes adat (eszközazonosítók, órarend) azonnal és véglegesen törlődik a szervereinkről.",
-          "la_pp_r3":
-              "Helyesbítés joga: Az órarend adatokat a Kréta rendszerben az arra jogosult személyek (pl. tanárok) módosítják.",
-          "la_pp_r4":
-              "Tiltakozás joga: Bármikor tiltakozhatsz az adatfeldolgozás ellen a Live Activity funkció kikapcsolásával.",
+              "Az órarendedből, amelyet a Tinta amúgy is a telefonodon tárol:",
+          "la_pp_d1": "a tantárgy nevét és ikonját,",
+          "la_pp_d2": "az óra kezdetét és végét,",
+          "la_pp_d3": "a termet,",
+          "la_pp_d4": "az óra sorszámát és témáját,",
+          "la_pp_d5": "a következő óra tantárgyát és termét.",
+          "la_pp_sent_title": "Mi kerül ki a telefonról?",
+          "la_pp_sent_body": "Semmi. Ehhez a funkcióhoz a Tinta nem küld adatot se a saját, se más szerverére. A kártyát az iPhone helyben jeleníti meg, push értesítést nem használ hozzá.",
+          "la_pp_off_title": "Hogyan kapcsolod ki?",
+          "la_pp_off_body": "A Tinta Beállításaiban a Live Activity kapcsolóval, vagy az iPhone Beállítások > Tinta > Élő tevékenységek menüjében. Kikapcsoláskor a kártya azonnal eltűnik.",
           "la_pp_updated":
-              "Adatvédelmi szabályzat utolsó frissítése: 2025. november",
+              "Utoljára frissítve: 2026. november",
           "la_pp_contact":
-              "Kérdésed van? Nyiss egy hibajegyet: github.com/Pacuka/tinta/issues.",
+              "Kérdésed van? Írj nekünk: hello@tintaapp.hu",
           "fonts": "Betűk",
           "font_family": "Betűtípus",
           "calendar_sync": "Naptár szinkronizálás",
@@ -605,81 +537,46 @@ extension SettingsLocalization on String {
           "live_type_android16": "Statusleiste (Android 16)",
           "live_activity_consent_title": "Live Activity – Datenschutz",
           "live_activity_consent_body":
-              "Die Live Activity-Funktion sendet Daten an unseren Server für Echtzeit-Push-Benachrichtigungen.\n\nGesendete Daten:\n• Gerätekennung\n• APNs Push-Token\n• Ihr Stundenplan\n\nZweck:\n• Echtzeit Live Activity-Updates über Push-Benachrichtigungen\n\nDaten werden auf einem verschlüsselten Server gespeichert. Sie können dies jederzeit unter Einstellungen > Allgemein deaktivieren.",
-          "live_activity_accept": "Akzeptieren",
-          "live_activity_decline": "Ablehnen",
+              "Die Live Activity läuft auf deinem Telefon: Sie zeigt die aktuelle Stunde aus deinem Stundenplan auf dem Sperrbildschirm und in der Dynamic Island.\n\nEs wird nichts an einen Server gesendet: keine Gerätekennung, kein Stundenplan.\n\nDu kannst sie jederzeit in den Einstellungen ausschalten.",
+          "live_activity_accept": "Einschalten",
+          "live_activity_decline": "Nicht jetzt",
           // Live Activity consent screen
           "la_consent_subtitle":
-              "Zeigen Sie Ihren Stundenplan live auf Ihrem Sperrbildschirm an",
-          "la_privacy_policy": "Datenschutzrichtlinie",
+              "Deine aktuelle Stunde auf dem Sperrbildschirm und in der Dynamic Island",
+          "la_privacy_policy": "Datenschutz",
           "la_privacy_warning":
-              "Um Live Activity zu nutzen, müssen Sie die Datenschutzrichtlinie akzeptieren",
+              "Alles bleibt auf deinem Telefon, nichts wird gesendet.",
           "la_consent_intro":
-              "Um die Live Activity-Funktion zu nutzen, müssen wir bestimmte Daten speichern und verarbeiten. Bitte lesen Sie die folgenden Informationen sorgfältig durch.",
-          "la_what_data": "Welche Daten speichern wir?",
+              "Live Activity zeigt, welche Stunde du gerade hast, wie lange sie noch dauert und was danach kommt.",
+          "la_what_data": "Welche Daten werden verwendet?",
           "la_what_data_desc":
-              "Geräte-Tokens, Live Activity-Tokens, Stundenplan-Daten",
-          "la_how_protect": "Wie schützen wir Ihre Daten?",
-          "la_how_protect_desc": "Verschlüsselte Speicherung, sichere Server",
-          "la_how_long": "Wie lange speichern wir die Daten?",
+              "Nur dein Stundenplan, der ohnehin auf deinem Telefon ist.",
+          "la_how_protect": "Verlassen Daten das Telefon?",
+          "la_how_protect_desc": "Nein. Weder Tintas noch ein anderer Server erhält etwas.",
+          "la_how_long": "Wie schalte ich es aus?",
           "la_how_long_desc":
-              "Daten werden automatisch gelöscht, wenn sie nicht mehr benötigt werden",
+              "Jederzeit mit dem Live-Activity-Schalter in den Einstellungen.",
           "la_learn_more": "Mehr erfahren",
           // Live Activity privacy policy detail
-          "la_pp_title": "Live Activity Datenschutzrichtlinie",
+          "la_pp_title": "Live Activity – Datenschutz",
           "la_pp_intro":
-              "Um die Live Activity-Funktion zu nutzen, müssen wir bestimmte Daten speichern und verarbeiten. Bitte lesen Sie die folgenden Informationen sorgfältig durch.",
-          "la_pp_what_title": "Welche Daten speichern wir?",
+              "Live Activity zeigt deine aktuelle oder nächste Stunde auf dem Sperrbildschirm und in der Dynamic Island. Sie läuft vollständig auf deinem Telefon.",
+          "la_pp_what_title": "Welche Daten werden verwendet?",
           "la_pp_what_intro":
-              "Um Live Activity zu aktivieren, speichern wir die folgenden Daten zusammen mit Ihrer Gerätekennung:",
-          "la_pp_d1": "Gerätekennung (UUID)",
-          "la_pp_d2": "Geräte-Token",
-          "la_pp_d3": "Live Activity Push-Token",
-          "la_pp_d4": "APNs Push-Token",
-          "la_pp_d5": "Geräte-Hash",
-          "la_pp_d6": "Spracheinstellung",
-          "la_pp_d7": "Klingelverzögerungswert",
-          "la_pp_timetable_intro":
-              "Ihre Stundenplan-Daten (Unterrichtstabelle) umfassen:",
-          "la_pp_t1": "Unterrichtsfach und -zeit",
-          "la_pp_t2": "Name des Lehrers",
-          "la_pp_t3": "Raumname",
-          "la_pp_t4": "Stundennummer",
-          "la_pp_t5": "Unterrichtsthema",
-          "la_pp_t6": "Vertretungsinformationen",
-          "la_pp_t7": "Status ausgefallener Stunden",
-          "la_pp_notifications_intro":
-              "Geplante Benachrichtigungsdaten (scheduled_notifications Tabelle) umfassen:",
-          "la_pp_n1": "Kennung",
-          "la_pp_n2": "Gerätekennung",
-          "la_pp_n3": "Geplante Zeit",
-          "la_pp_n4": "Sendestatus und -zeit",
-          "la_pp_n5": "Erstellungs- und Aktualisierungszeiten",
-          "la_pp_purpose_title": "Warum verwenden wir diese Daten?",
-          "la_pp_purpose_intro":
-              "Wir verwenden die Daten ausschließlich für den Betrieb der Live Activity-Funktion:",
-          "la_pp_p1": "Anzeige des Live-Stundenplans auf dem Sperrbildschirm",
-          "la_pp_p2":
-              "Senden von Push-Benachrichtigungen bei Stundenänderungen",
-          "la_pp_p3": "Synchronisation Ihres Stundenplans auf Ihrem Gerät",
-          "la_pp_p4":
-              "Sicherstellung der Montagmorgen-Benachrichtigungen auch nach der wöchentlichen Datenbankbereinigung",
-          "la_pp_no_third_party":
-              "Wir geben Ihre Daten nicht an Dritte weiter und verwenden sie nicht für Marketingzwecke.",
-          "la_pp_rights_title": "Ihre Rechte",
-          "la_pp_rights_intro": "Gemäß DSGVO haben Sie folgende Rechte:",
-          "la_pp_r1":
-              "Recht auf Auskunft: Sie können die in dieser Datenschutzrichtlinie gespeicherten Datentypen einsehen.",
-          "la_pp_r2":
-              "Recht auf Löschung: Durch Deaktivierung der Live Activity-Funktion werden alle funktionsbezogenen Daten (Gerätekennungen, Stundenplan) sofort und dauerhaft von unseren Servern gelöscht.",
-          "la_pp_r3":
-              "Recht auf Berichtigung: Stundenplan-Daten werden im Kréta-System von autorisierten Personen (z.B. Lehrern) geändert.",
-          "la_pp_r4":
-              "Widerspruchsrecht: Sie können der Datenverarbeitung jederzeit widersprechen, indem Sie die Live Activity-Funktion deaktivieren.",
+              "Aus deinem Stundenplan, den Tinta ohnehin auf deinem Telefon speichert:",
+          "la_pp_d1": "Fachname und Symbol",
+          "la_pp_d2": "Beginn und Ende der Stunde",
+          "la_pp_d3": "der Raum",
+          "la_pp_d4": "Stundennummer und Thema",
+          "la_pp_d5": "Fach und Raum der nächsten Stunde",
+          "la_pp_sent_title": "Was verlässt das Telefon?",
+          "la_pp_sent_body": "Nichts. Für diese Funktion sendet Tinta keine Daten an eigene oder fremde Server. Das iPhone zeigt die Karte lokal an, ohne Push-Benachrichtigungen.",
+          "la_pp_off_title": "Wie schalte ich es aus?",
+          "la_pp_off_body": "Mit dem Live-Activity-Schalter in den Tinta-Einstellungen oder unter iPhone-Einstellungen > Tinta > Live-Aktivitäten. Beim Ausschalten verschwindet die Karte sofort.",
           "la_pp_updated":
-              "Datenschutzrichtlinie zuletzt aktualisiert: November 2025",
+              "Zuletzt aktualisiert: November 2026",
           "la_pp_contact":
-              "Fragen? Erstelle ein Issue unter github.com/Pacuka/tinta/issues.",
+              "Fragen? Schreib an hello@tintaapp.hu",
           "fonts": "Schriftarten",
           "font_family": "Schriftfamilie",
           "calendar_sync": "Kalender-Synchronisation",

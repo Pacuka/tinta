@@ -60,15 +60,15 @@ class LiveActivityConsentDialog extends StatelessWidget {
 
               const SizedBox(height: 20.0),
 
-              // Privacy warning card
+              // Privacy card: nothing leaves the phone
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: colors.orange.withValues(alpha: 0.15),
+                  color: theme.colorScheme.secondary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12.0),
                   border: Border.all(
-                    color: colors.orange.withValues(alpha: 0.3),
+                    color: theme.colorScheme.secondary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -76,7 +76,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.shield_outlined,
-                      color: colors.orange,
+                      color: theme.colorScheme.secondary,
                       size: 22.0,
                     ),
                     const SizedBox(width: 12.0),
@@ -89,7 +89,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16.0,
                               fontWeight: FontWeight.w600,
-                              color: colors.orange,
+                              color: theme.colorScheme.secondary,
                             ),
                           ),
                           const SizedBox(height: 4.0),
@@ -97,7 +97,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
                             "la_privacy_warning".i18n,
                             style: TextStyle(
                               fontSize: 13.0,
-                              color: colors.orange.withValues(alpha: 0.85),
+                              color: theme.colorScheme.secondary.withValues(alpha: 0.85),
                             ),
                           ),
                         ],
@@ -127,7 +127,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
                   child: Column(
                     children: [
                       _InfoSection(
-                        icon: Icons.build_outlined,
+                        icon: Icons.event_note_outlined,
                         iconColor: theme.colorScheme.secondary,
                         title: "la_what_data".i18n,
                         description: "la_what_data_desc".i18n,
@@ -141,7 +141,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
                       ),
                       const SizedBox(height: 20.0),
                       _InfoSection(
-                        icon: Icons.access_time,
+                        icon: Icons.toggle_off_outlined,
                         iconColor: theme.colorScheme.secondary,
                         title: "la_how_long".i18n,
                         description: "la_how_long_desc".i18n,
