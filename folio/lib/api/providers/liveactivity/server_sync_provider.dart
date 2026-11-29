@@ -150,6 +150,10 @@ class ServerSyncProvider {
   }
 
   Future<void> forceUnregister(String deviceId) async {
+    // Tinta: nothing was registered (see registerAndSync), so there is
+    // nothing to unregister; don't send the device ID anywhere.
+    return;
+    // ignore: dead_code
     try {
       final response = await http.post(
         Uri.parse('$_baseUrl/unregister'),
