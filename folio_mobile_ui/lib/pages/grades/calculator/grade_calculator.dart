@@ -245,6 +245,18 @@ class _AddedGrades extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    // Same grade + same weight = one chip with a count ("2 ×3"), so many
+    // added grades still fit; tapping takes one away (the newest).
+    final groups = <String, List<Grade>>{};
+    for (final g in ghosts) {
+      groups.putIfAbsent("${g.value.value}|${g.value.weight}", () => []).add(g);
+    }
+    final keys = groups.keys.toList()
+      ..sort((a, b) {
+        final ga = groups[a]!.first.value, gb = groups[b]!.first.value;
+        final v = gb.value.compareTo(ga.value);
+        return v != 0 ? v : ga.weight.compareTo(gb.weight);
+      });
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(
@@ -252,32 +264,40 @@ class _AddedGrades extends StatelessWidget {
               style: TextStyle(
                   fontSize: 12, fontWeight: FontWeight.w600, color: muted)),
         ),
-        if (ghosts.length > 1)
-          GestureDetector(
+        // 44pt tap target, small visible icon
+        Semantics(
+          button: true,
+          label: "remove_all".i18n,
+          child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onRemoveAll,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Text("remove_all".i18n,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.secondary)),
+            child: SizedBox(
+              width: 44,
+              height: 32,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Icon(Icons.delete_outline_rounded,
+                    size: 22, color: Theme.of(context).colorScheme.secondary),
+              ),
             ),
           ),
+        ),
       ]),
       const SizedBox(height: 6),
       SizedBox(
         height: 36,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          itemCount: ghosts.length,
+          itemCount: keys.length,
           separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (context, i) {
-            final g = ghosts[i];
+            final list = groups[keys[i]]!;
+            final g = list.last;
             final color = gradeColor(
                 context: context, value: g.value.value.toDouble());
             final weight = g.value.weight;
+            final small = TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w700, color: color);
             return GestureDetector(
               onTap: () => onRemove(g),
               child: Container(
@@ -292,14 +312,15 @@ class _AddedGrades extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: color)),
-                  if (weight != 100)
-                    Text(" · $weight%",
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: color)),
+                  if (weight != 100) Text(" · $weight%", style: small),
+                  if (list.length > 1) Text("  ${list.length}×", style: small),
                   const SizedBox(width: 6),
-                  Icon(Icons.close_rounded, size: 15, color: color),
+                  Icon(
+                      list.length > 1
+                          ? Icons.remove_rounded
+                          : Icons.close_rounded,
+                      size: 15,
+                      color: color),
                 ]),
               ),
             );

@@ -159,7 +159,7 @@ class TintaSheetSurface extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: radius,
                 color: noBarrier
-                    ? (dark ? const Color(0xE01E1E20) : const Color(0xE6F5F5F5))
+                    ? _denseTint(theme, dark)
                     : (dark ? const Color(0x9E1E1E20) : const Color(0xB8F5F5F5)),
                 border: Border.all(
                   width: 0.8,
@@ -175,10 +175,8 @@ class TintaSheetSurface extends StatelessWidget {
         shape: LiquidVerticalRoundedSuperellipse(
             topRadius: borderRadius, bottomRadius: 0),
         settings: noBarrier
-            ? tintaSheetSettings(dark).copyWith(
-                blur: 16,
-                glassColor:
-                    dark ? const Color(0xD91E1E20) : const Color(0xE6F8F8F8))
+            ? tintaSheetSettings(dark)
+                .copyWith(blur: 16, glassColor: _denseTint(theme, dark))
             : tintaSheetSettings(dark),
         quality: tintaGlassQuality,
         child: inner,
@@ -261,3 +259,10 @@ PersistentBottomSheetController showRoundedBottomSheet(
     builder: (context) => RoundedBottomSheet(child: child),
   );
 }
+
+/// Dense glass for a sheet without a barrier: the theme's own page colour,
+/// nearly opaque, so the coloured pills of the list behind don't bleed
+/// through as blotches (2026-11-29: "csúnya a fénytörés").
+Color _denseTint(ThemeData theme, bool dark) => dark
+    ? theme.scaffoldBackgroundColor.withValues(alpha: 0.94)
+    : const Color(0xF0F8F8F8);
