@@ -8,7 +8,7 @@ számlapként is akarja: az óra főképernyőjén legyen ott az idő és a Tint
 óra. Utána jönnek az óra-app animációi (külön munka).
 
 ## Cél / nem cél
-- **Cél:** Tinta-számlap, ami alapból a Tinta komplikációjából mutatja az órát, a hátralévő időt,
+- **Cél (Wear OS 5+, WFF 2):** Tinta-számlap, ami alapból a Tinta komplikációjából mutatja az órát, a hátralévő időt,
   a termet és a Tinta-kört (az óra/szünet haladása). AOD (elsötétített) változattal.
 - **Nem cél most:** Watch Face Push (Wear OS 6+, az app maga telepíti) – később; számlap a
   Play Áruházba; új adatok a komplikációban.

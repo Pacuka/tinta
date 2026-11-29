@@ -64,7 +64,7 @@ Kész: az órán megjelennek a mai órák és az értesítések.
 
 ## 5. Számlap és gyorsnézet
 
-- **Tinta-számlap (Wear OS 4 vagy újabb):** töltsd le a `tinta-szamlap-….apk` fájlt is a Releases oldalról, és telepítsd ugyanúgy, mint a 3. lépésben:
+- **Tinta-számlap (Wear OS 5 vagy újabb, pl. Galaxy Watch7, Pixel Watch 3):** töltsd le a `tinta-szamlap-….apk` fájlt is a Releases oldalról, és telepítsd ugyanúgy, mint a 3. lépésben:
 
       adb install tinta-szamlap-1.8.0.apk
 
