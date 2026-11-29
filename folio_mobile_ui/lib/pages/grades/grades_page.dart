@@ -127,6 +127,7 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
       (ctx) => RoundedBottomSheet(
         borderRadius: 14.0,
         showHandle: false,
+        noBarrier: true,
         // Keep the content above the floating navbar.
         child: Padding(
           padding:

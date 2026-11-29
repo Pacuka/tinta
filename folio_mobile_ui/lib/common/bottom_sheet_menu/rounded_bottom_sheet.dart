@@ -17,11 +17,15 @@ class RoundedBottomSheet extends StatelessWidget {
     this.showHandle = true,
     this.backgroundColor,
     this.frostedSheets,
+    this.noBarrier = false,
   });
 
   final Widget? child;
   final double borderRadius;
   final bool shrink;
+
+  /// See [TintaSheetSurface.noBarrier].
+  final bool noBarrier;
   final bool showHandle;
   final Color? backgroundColor;
 
@@ -34,6 +38,7 @@ class RoundedBottomSheet extends StatelessWidget {
       borderRadius: borderRadius,
       backgroundColor: backgroundColor,
       frostedSheets: frostedSheets,
+      noBarrier: noBarrier,
       child: _content(context),
     );
   }
@@ -88,6 +93,7 @@ class TintaSheetSurface extends StatelessWidget {
     this.borderRadius = 28.0,
     this.backgroundColor,
     this.frostedSheets,
+    this.noBarrier = false,
   });
 
   final Widget child;
@@ -96,6 +102,11 @@ class TintaSheetSurface extends StatelessWidget {
 
   /// Test hook; null = HyperOS decides.
   final bool? frostedSheets;
+
+  /// A persistent sheet with nothing dimming the page behind it (the grade
+  /// calculator): the glass must be denser there, or the list behind reads
+  /// through ("túl üveges", 2026-11-29).
+  final bool noBarrier;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +158,9 @@ class TintaSheetSurface extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: radius,
-                color: dark ? const Color(0x9E1E1E20) : const Color(0xB8F5F5F5),
+                color: noBarrier
+                    ? (dark ? const Color(0xE01E1E20) : const Color(0xE6F5F5F5))
+                    : (dark ? const Color(0x9E1E1E20) : const Color(0xB8F5F5F5)),
                 border: Border.all(
                   width: 0.8,
                   color: Colors.white.withValues(alpha: dark ? 0.14 : 0.8),
@@ -161,7 +174,12 @@ class TintaSheetSurface extends StatelessWidget {
       return AdaptiveGlass(
         shape: LiquidVerticalRoundedSuperellipse(
             topRadius: borderRadius, bottomRadius: 0),
-        settings: tintaSheetSettings(dark),
+        settings: noBarrier
+            ? tintaSheetSettings(dark).copyWith(
+                blur: 16,
+                glassColor:
+                    dark ? const Color(0xD91E1E20) : const Color(0xE6F8F8F8))
+            : tintaSheetSettings(dark),
         quality: tintaGlassQuality,
         child: inner,
       );
