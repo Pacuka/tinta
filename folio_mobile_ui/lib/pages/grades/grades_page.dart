@@ -125,7 +125,9 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
 
     _sheetController = _scaffoldKey.currentState?.showBottomSheet(
       (ctx) => RoundedBottomSheet(
-        borderRadius: 14.0,
+        // same radius as the route's own sheet shape, or the corners clip
+        // the glass rim ("milyen a széle", 2026-11-29)
+        borderRadius: 28.0,
         showHandle: false,
         noBarrier: true,
         // Keep the content above the floating navbar.
