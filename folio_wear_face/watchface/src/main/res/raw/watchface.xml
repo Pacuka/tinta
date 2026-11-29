@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tinta-számlap (Watch Face Format 2). Az adatok a Tinta óra-app komplikációjából jönnek:
+     0. hely: RANGED_VALUE = Tinta-kör (az óra / szünet haladása), szöveg = hátralévő idő, cím = terem
+     1. hely: LONG_TEXT = tantárgy · terem (szabad napon: a következő óra) -->
+<WatchFace width="450" height="450">
+  <Metadata key="CLOCK_TYPE" value="ANALOG"/>
+  <Metadata key="PREVIEW_TIME" value="10:08:32"/>
+  <UserConfigurations>
+    <ListConfiguration id="stilus" displayName="style_label" screenReaderText="style_label" defaultValue="0">
+      <ListOption id="0" displayName="style_analog"/>
+      <ListOption id="1" displayName="style_digital"/>
+    </ListConfiguration>
+  </UserConfigurations>
+  <Scene backgroundColor="#ff000000">
+
+    <ListConfiguration id="stilus">
+      <!-- Mutatós -->
+      <ListOption id="0">
+        <PartDraw x="0" y="0" width="450" height="450">
+          <Line startX="225" startY="38" endX="225" endY="62"><Stroke thickness="6" color="#ffffffff" cap="ROUND"/></Line>
+          <Line startX="412" startY="225" endX="388" endY="225"><Stroke thickness="6" color="#ff8a90a8" cap="ROUND"/></Line>
+          <Line startX="225" startY="412" endX="225" endY="388"><Stroke thickness="6" color="#ff8a90a8" cap="ROUND"/></Line>
+          <Line startX="38" startY="225" endX="62" endY="225"><Stroke thickness="6" color="#ff8a90a8" cap="ROUND"/></Line>
+        </PartDraw>
+        <AnalogClock x="0" y="0" width="450" height="450">
+          <HourHand resource="ora_mutato" x="218" y="88" width="14" height="150" pivotX="0.5" pivotY="0.9"/>
+          <MinuteHand resource="perc_mutato" x="220" y="38" width="10" height="205" pivotX="0.5" pivotY="0.912"/>
+          <SecondHand resource="mp_mutato" x="223" y="28" width="4" height="215" pivotX="0.5" pivotY="0.916">
+            <Variant mode="AMBIENT" target="alpha" value="0"/>
+            <Sweep frequency="15"/>
+          </SecondHand>
+        </AnalogClock>
+        <PartDraw x="0" y="0" width="450" height="450">
+          <Ellipse x="216" y="216" width="18" height="18"><Fill color="#ff93a5ff"/></Ellipse>
+        </PartDraw>
+      </ListOption>
+      <!-- Digitális -->
+      <ListOption id="1">
+        <DigitalClock x="0" y="120" width="450" height="130">
+          <TimeText x="0" y="0" width="450" height="130" format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER">
+            <Font family="SYNC_TO_DEVICE" size="120" weight="SEMI_BOLD" color="#ffffffff"/>
+          </TimeText>
+        </DigitalClock>
+      </ListOption>
+    </ListConfiguration>
+
+    <!-- Tinta-kör a számlap szélén -->
+    <ComplicationSlot x="0" y="0" width="450" height="450" slotId="0" displayName="ring_label" supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="hu.pacuka.tinta/app.zan1456.folio.wear.glance.TintaComplicationService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <BoundingOval x="0" y="0" width="450" height="450" outlinePadding="0"/>
+      <Complication type="RANGED_VALUE">
+        <PartDraw x="0" y="0" width="450" height="450">
+          <Arc centerX="225" centerY="225" width="420" height="420" startAngle="0" endAngle="360">
+            <Stroke thickness="12" color="#ff1f2333" cap="ROUND"/>
+          </Arc>
+          <Arc centerX="225" centerY="225" width="420" height="420" startAngle="0" endAngle="360">
+            <Stroke thickness="12" color="#ff93a5ff" cap="ROUND"/>
+            <Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)"/>
+          </Arc>
+          <Variant mode="AMBIENT" target="alpha" value="110"/>
+        </PartDraw>
+        
+            <PartText x="75" y="300" width="300" height="40">
+              <Text align="CENTER" ellipsis="TRUE">
+                <Font family="SYNC_TO_DEVICE" size="30" weight="MEDIUM" color="#ff93a5ff">
+                  <Outline color="#ff000000" width="6">
+                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                  </Outline>
+                </Font>
+              </Text>
+            </PartText>
+          
+      </Complication>
+    </ComplicationSlot>
+
+    <!-- Tantárgy · terem -->
+    <ComplicationSlot x="60" y="0" width="330" height="450" slotId="1" displayName="lesson_label" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="hu.pacuka.tinta/app.zan1456.folio.wear.glance.TintaComplicationService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY"/>
+      <BoundingBox x="0" y="250" width="330" height="50"/>
+      <Complication type="LONG_TEXT">
+        
+            <PartText x="0" y="258" width="330" height="44">
+              <Text align="CENTER" ellipsis="TRUE">
+                <Font family="SYNC_TO_DEVICE" size="34" weight="BOLD" color="#ffffffff">
+                  <Outline color="#ff000000" width="6">
+                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                  </Outline>
+                </Font>
+              </Text>
+            </PartText>
+          
+      </Complication>
+      <Complication type="SHORT_TEXT">
+        <PartText x="0" y="258" width="330" height="44">
+          <Text align="CENTER" ellipsis="TRUE">
+            <Font family="SYNC_TO_DEVICE" size="34" weight="BOLD" color="#ffffffff">
+                  <Outline color="#ff000000" width="6">
+                    <Template>%s<Parameter expression="[COMPLICATION.TEXT]"/></Template>
+                  </Outline>
+            </Font>
+          </Text>
+        </PartText>
+      </Complication>
+    </ComplicationSlot>
+
+
+  </Scene>
+</WatchFace>

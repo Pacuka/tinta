@@ -138,7 +138,9 @@ class WearDataProvider with ChangeNotifier, WidgetsBindingObserver {
   Future<void> _loadCached() async {
     if (wearDemo) {
       final d = WearDemoData(DateTime.now());
-      _parseTimetable(d.timetable());
+      final tt = d.timetable();
+      _parseTimetable(tt);
+      try { await _channel.invokeMethod('demoSeed', tt); } catch (_) {}
       _parseNotifications(d.notifications());
       _parseExtras(d.extras());
       _connected = true;

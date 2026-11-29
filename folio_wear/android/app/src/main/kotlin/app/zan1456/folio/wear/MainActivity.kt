@@ -54,6 +54,17 @@ class MainActivity : FlutterActivity(),
                     ))
                 }
 
+                // Test builds only (TINTA_WEAR_DEMO): the demo timetable also feeds
+                // the tile, the complication and the Tinta watch face.
+                "demoSeed" -> {
+                    val json = call.arguments as? String
+                    if (json != null) {
+                        prefs.edit().putString("timetable", json).putBoolean("is_paired", true).apply()
+                        GlanceData.requestRefresh(this)
+                    }
+                    result.success(null)
+                }
+
                 "requestSync" -> {
                     Log.d(TAG, "requestSync from Flutter")
                     sendSyncRequestToPhone()

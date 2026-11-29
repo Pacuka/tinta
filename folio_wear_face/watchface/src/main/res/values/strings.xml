@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_face_name">Tinta</string>
+    <string name="style_label">Óra típusa</string>
+    <string name="style_analog">Mutatós</string>
+    <string name="style_digital">Digitális</string>
+    <string name="ring_label">Tinta-kör</string>
+    <string name="lesson_label">Tantárgy</string>
+</resources>
