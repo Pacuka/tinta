@@ -6,6 +6,7 @@ import '../models/wear_extras.dart';
 import '../models/wear_notification.dart';
 import '../providers/wear_data_provider.dart';
 import '../theme/wear_theme.dart';
+import '../widgets/motion.dart';
 import '../widgets/edge_fade.dart';
 import '../widgets/page_title.dart';
 import '../widgets/minute_ticker.dart';
@@ -51,7 +52,7 @@ class TodosScreen extends StatelessWidget {
                     (context, i) => Padding(
                       padding:
                           const EdgeInsets.fromLTRB(_kHPad, 0.0, _kHPad, 4.0),
-                      child: EdgeFade(child: _Tile(todos[i], now)),
+                      child: Entrance(index: i, child: EdgeFade(child: _Tile(todos[i], now))),
                     ),
                     childCount: todos.length,
                     addRepaintBoundaries: false,

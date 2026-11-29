@@ -5,6 +5,7 @@ import '../models/wear_lesson.dart';
 import '../theme/wear_theme.dart';
 import 'minute_ticker.dart';
 import 'progress_ring.dart';
+import 'motion.dart';
 
 /// Start page: what is happening now, readable at a glance.
 class HomeRing extends StatelessWidget {
@@ -43,9 +44,16 @@ class HomeRing extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: SizedBox(
                 width: width,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: _content(state, now),
+                child: ContentSwitcher(
+                  // a new lesson / break / free day slides in
+                  switchKey: '${state.phase}-${state.current?.id ?? state.next?.id ?? ''}',
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final (i, w) in _content(state, now).indexed)
+                        Entrance(index: i, child: w),
+                    ],
+                  ),
                 ),
               ),
             ),

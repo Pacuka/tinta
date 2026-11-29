@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/wear_notification.dart';
 import '../providers/wear_data_provider.dart';
 import '../theme/wear_theme.dart';
+import '../widgets/motion.dart';
 import '../widgets/edge_fade.dart';
 import '../widgets/page_title.dart';
 import '../widgets/wear_curved_scrollbar.dart';
@@ -143,7 +144,7 @@ class _NotifList extends StatelessWidget {
             delegate: SliverChildBuilderDelegate(
               (context, i) => Padding(
                 padding: const EdgeInsets.only(bottom: _kItemSpacing),
-                child: EdgeFade(child: _NotifTile(item: items[i])),
+                child: Entrance(index: i, child: EdgeFade(child: _NotifTile(item: items[i]))),
               ),
               childCount: items.length,
               addRepaintBoundaries: false,
@@ -194,8 +195,8 @@ class _NotifTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Leading icon / grade badge
-              Container(
+              // Leading icon / grade badge (pops in)
+              PopIn(delay: const Duration(milliseconds: 120), child: Container(
                 width: 34.0,
                 height: 34.0,
                 decoration: BoxDecoration(
@@ -217,7 +218,7 @@ class _NotifTile extends StatelessWidget {
                         ),
                       )
                     : Icon(icon, size: 16.0, color: color),
-              ),
+              )),
               const SizedBox(width: 10.0),
 
               // Content
