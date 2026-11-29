@@ -81,9 +81,30 @@ class JustificationCase {
       stateName: text(state?["nev"] ?? state?["leiras"]),
       stateCode: _str(state?["kod"]),
       sent: _parseDate(json["bekuldesDatum"], local: true),
-      reason: text(json["indoklas"]),
+      reason: plainText(json["indoklas"]),
     );
   }
+
+  /// Closed cases in the list come without the absence dates (real KRÉTA);
+  /// only the details request has them.
+  bool get hasPeriod => start != null;
+}
+
+/// KRÉTA sends some texts as HTML ("<p>Tudomásul veszem</p>"): strip the
+/// tags and the common entities, keep paragraphs/line breaks as new lines.
+String plainText(dynamic v) {
+  if (v is! String) return "–";
+  final t = v
+      .replaceAll(RegExp(r'<br\s*/?>|</p>\s*<p[^>]*>', caseSensitive: false), "\n")
+      .replaceAll(RegExp(r'<[^>]*>'), "")
+      .replaceAll("&nbsp;", " ")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#39;", "'")
+      .replaceAll("&amp;", "&")
+      .trim();
+  return t.isEmpty ? "–" : t;
 }
 
 DateTime? _parseDate(dynamic v, {bool local = false}) {
@@ -265,8 +286,8 @@ class Decision {
       code: _str(d?["kod"]),
       label: _text(d?["nev"] ?? d?["leiras"]),
       date: _parseDate(json["hatarozatDatum"], local: true),
-      text: _text(json["dontesSzovege"]),
-      reason: _text(json["indoklas"]),
+      text: plainText(json["dontesSzovege"]),
+      reason: plainText(json["indoklas"]),
       signerId: signer is int ? signer : int.tryParse("${signer ?? ""}"),
       filedId: _map(json["iktatottHatarozat"])?["azonosito"]?.toString(),
       start: _parseDate(json["igazoltTavolletKezdeteDatum"]),

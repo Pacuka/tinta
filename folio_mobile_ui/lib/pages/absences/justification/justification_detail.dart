@@ -158,7 +158,7 @@ class _JustificationDetailPageState extends State<JustificationDetailPage> {
               _Row("decision_date".i18n,
                   dec.date == null ? "–" : date.format(dec.date!)),
               if (dec.text != "–") Text(dec.text),
-              if (dec.reason != "–") _Row("reason_title".i18n, dec.reason),
+              if (dec.reason != "–" && dec.reason != dec.text) _Row("reason_title".i18n, dec.reason),
               if (dec.start != null)
                 _Row("proven_absence".i18n, formatRange(dec.start, dec.end)),
               if (dec.signerId != null)

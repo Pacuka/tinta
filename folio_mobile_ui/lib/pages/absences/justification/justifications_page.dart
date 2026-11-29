@@ -142,8 +142,10 @@ class _JustificationsPageState extends State<JustificationsPage> {
 }
 
 String formatRange(DateTime? start, DateTime? end) {
-  final f = DateFormat("MMM d.", "hu_HU");
   if (start == null) return "–";
+  // Older cases (closed list goes back years): show the year too.
+  final f = DateFormat(
+      start.year == DateTime.now().year ? "MMM d." : "yyyy. MMM d.", "hu_HU");
   if (end == null || DateUtils.isSameDay(start, end)) return f.format(start);
   return "${f.format(start)} – ${f.format(end)}";
 }
@@ -170,11 +172,14 @@ class _CaseTile extends StatelessWidget {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(formatRange(item.start, item.end),
+              Text(
+                  item.hasPeriod || item.sent == null
+                      ? formatRange(item.start, item.end)
+                      : "${"sent_at".i18n}: ${DateFormat("yyyy. MMM d.", "hu_HU").format(item.sent!)}",
                   style: const TextStyle(
                       fontSize: 16.0, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
-              Text(item.typeName,
+              Text(item.typeName == "–" ? "justify".i18n : item.typeName,
                   style: TextStyle(
                       color: scheme.onSurface.withValues(alpha: 0.7))),
             ]),
