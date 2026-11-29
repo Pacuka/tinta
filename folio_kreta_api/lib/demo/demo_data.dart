@@ -132,9 +132,61 @@ class DemoData {
     return {week: _lessonsForWeek(week)};
   }
 
+  /// Test builds only (`--dart-define=TINTA_LA_TEST=true`, never in a
+  /// release): short lessons from app start, so the Live Activity / Dynamic
+  /// Island can be tested any day, any time (weekends have no demo lessons).
+  static const bool liveActivityTest = bool.fromEnvironment('TINTA_LA_TEST');
+  static DateTime? _laAnchor;
+
+  static List<Lesson> _liveActivityTestLessons() {
+    final n = DateTime.now();
+    // fixed once per app start, so lessons don't move on every refresh
+    final anchor = _laAnchor ??= DateTime(n.year, n.month, n.day, n.hour, n.minute)
+        .subtract(const Duration(minutes: 2));
+    final day = DateTime(anchor.year, anchor.month, anchor.day);
+    final defs = [
+      _LessonDef('Matematika', _subjectMath, _teacherNagy, '101', '9A'),
+      _LessonDef('Magyar nyelv és irodalom', _subjectHun, _teacherKovacs, '203', '9A'),
+      _LessonDef('Angol nyelv', _subjectEng, _teacherSzabo, '102', '9A'),
+      _LessonDef('Fizika', _subjectPhy, _teacherVarga, '204', '9A'),
+      _LessonDef('Informatika', _subjectIT, _teacherSzabo, 'Számítóterem', '9A'),
+      _LessonDef('Történelem', _subjectHist, _teacherToth, '105', '9A'),
+    ];
+    final result = <Lesson>[];
+    var time = anchor;
+    for (var i = 0; i < defs.length; i++) {
+      final def = defs[i];
+      final end = time.add(const Duration(minutes: 8));
+      result.add(Lesson(
+        id: 'demo-la-$i',
+        date: day,
+        subject: def.subject,
+        lessonIndex: '${i + 1}',
+        teacher: def.teacher,
+        start: time,
+        end: end,
+        homeworkId: '',
+        description: '',
+        room: def.room,
+        groupName: def.group,
+        name: def.name,
+      ));
+      time = end.add(const Duration(minutes: 3));
+    }
+    return result;
+  }
+
   static List<Lesson> _lessonsForWeek(Week week) {
     final monday = week.start;
     List<Lesson> lessons = [];
+    if (liveActivityTest) {
+      final today = DateTime.now();
+      final t = DateTime(today.year, today.month, today.day);
+      if (!t.isBefore(DateTime(monday.year, monday.month, monday.day)) &&
+          !t.isAfter(week.end)) {
+        return _liveActivityTestLessons();
+      }
+    }
 
     // Monday
     lessons.addAll(_dayLessons(monday, [
