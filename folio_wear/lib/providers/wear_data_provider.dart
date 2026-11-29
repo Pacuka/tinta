@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import '../models/wear_extras.dart';
+import '../demo/wear_demo.dart';
 import '../models/wear_lesson.dart';
 import '../models/wear_notification.dart';
 
@@ -135,6 +136,18 @@ class WearDataProvider with ChangeNotifier, WidgetsBindingObserver {
   }
 
   Future<void> _loadCached() async {
+    if (wearDemo) {
+      final d = WearDemoData(DateTime.now());
+      _parseTimetable(d.timetable());
+      _parseNotifications(d.notifications());
+      _parseExtras(d.extras());
+      _connected = true;
+      _isPaired = true;
+      _appVersion = 'demó';
+      _loaded = true;
+      notifyListeners();
+      return;
+    }
     try {
       final result = await _channel.invokeMethod<Map>('getCachedData');
       if (result != null) {
