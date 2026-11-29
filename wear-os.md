@@ -64,6 +64,11 @@ Kész: az órán megjelennek a mai órák és az értesítések.
 
 ## 5. Számlap és gyorsnézet
 
+- **Tinta-számlap (Wear OS 4 vagy újabb):** töltsd le a `tinta-szamlap-….apk` fájlt is a Releases oldalról, és telepítsd ugyanúgy, mint a 3. lépésben:
+
+      adb install tinta-szamlap-1.8.0.apk
+
+  Utána nyomd hosszan a számlapot, lapozz a végére, nyomd meg a **+** gombot, és válaszd a **Tinta** számlapot. Körben a Tinta-kör mutatja, mennyi telt el az órából, középen a tantárgy, a terem és a hátralévő idő. Mutatós és digitális változata is van: hosszan nyomva a számlapot, **Testreszabás → Óra típusa**.
 - **Gyorsnézeti lap:** a számlapról húzz balra a lapok végéig, nyomd meg a **+** gombot, és válaszd a **Tinta** lapot.
 - **Számlap-kiegészítő:** nyomd hosszan a számlapot, majd **Testreszabás → Kiegészítők**. Egy mezőben válaszd a **Tinta óra** lehetőséget. Nem minden számlapon van ilyen mező.
 

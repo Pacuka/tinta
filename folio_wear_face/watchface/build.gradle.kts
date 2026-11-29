@@ -13,9 +13,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+// Ugyanaz a kulcs, mint a telefonos és az órás Tintáé (folio/android/key.properties).
+val keyProps = Properties().apply {
+    val f = rootProject.file("../folio/android/key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+// A verzió a telefonos Tintáéval egyezik (folio/pubspec.yaml).
+val pubspec = rootProject.file("../folio/pubspec.yaml").readText()
+val ver = Regex("""(?m)^version: ([0-9.]+)\+([0-9]+)""").find(pubspec)!!.groupValues
 
 android {
     enableKotlin = false
@@ -26,8 +37,20 @@ android {
         applicationId = "hu.pacuka.tinta.watchface"
         minSdk = 33
         targetSdk = 33
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = ver[2].toInt()
+        versionName = ver[1]
+    }
+
+    signingConfigs {
+        create("release") {
+            if (keyProps.containsKey("storeFile")) {
+                storeFile = rootProject.file("../folio/android/app/" + keyProps["storeFile"]).takeIf { it.exists() }
+                    ?: file(keyProps["storeFile"] as String)
+                storePassword = keyProps["storePassword"] as String
+                keyAlias = keyProps["keyAlias"] as String
+                keyPassword = keyProps["keyPassword"] as String
+            }
+        }
     }
 
     buildTypes {
@@ -35,13 +58,12 @@ android {
           isMinifyEnabled = true
         }
         release {
-            // TODO:Add your signingConfig here to build release builds
             isMinifyEnabled = true
             // Ensure shrink resources is false, to avoid potential for them
             // being removed.
             isShrinkResources = false
 
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keyProps.containsKey("storeFile")) "release" else "debug")
         }
     }
 }

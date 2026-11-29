@@ -43,4 +43,9 @@ for abi in armeabi-v7a:android-arm arm64-v8a:android-arm64; do
     "$out/tinta-wear-$version-${abi%%:*}.apk"
 done
 
+# Tinta-számlap (Watch Face Format, kód nélkül), ugyanazzal a kulccsal.
+(cd "$root/folio_wear_face" && ./gradlew -q :watchface:assembleRelease)
+cp "$root/folio_wear_face/watchface/build/outputs/apk/release/watchface-release.apk" \
+  "$out/tinta-szamlap-$version.apk"
+
 (cd "$out" && sha256sum tinta-*.apk > SHA256SUMS && cat SHA256SUMS)
