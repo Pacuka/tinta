@@ -9,6 +9,8 @@ extension Localization on String {
           "Grade Calculator": "Average calculator",
           "Add Grade": "Add Grade",
           "limit_reached": "You cannot add more Ghost Grades.",
+          "added": "Added (tap to remove)",
+          "remove_all": "Remove all",
         },
         "hu-HU": {
           "Grades": "Jegyek",
@@ -16,6 +18,8 @@ extension Localization on String {
           "Grade Calculator": "Átlag számoló",
           "Add Grade": "Hozzáadás",
           "limit_reached": "Nem adhatsz hozzá több jegyet.",
+          "added": "Hozzáadva (koppints rá, ha törölnéd)",
+          "remove_all": "Összes törlése",
         },
         "de-DE": {
           "Grades": "Noten",
@@ -23,6 +27,8 @@ extension Localization on String {
           "Grade Calculator": "Mittelwert-Rechner",
           "Add Grade": "Hinzufügen",
           "limit_reached": "Sie können keine weiteren Noten hinzufügen.",
+          "added": "Hinzugefügt (zum Entfernen tippen)",
+          "remove_all": "Alle entfernen",
         },
       };
 

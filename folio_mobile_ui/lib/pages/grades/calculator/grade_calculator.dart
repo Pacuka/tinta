@@ -52,6 +52,19 @@ class GradeCalculatorState extends State<GradeCalculator> {
             ),
           ),
 
+          if (calculatorProvider.ghosts.isNotEmpty) ...[
+            _AddedGrades(
+              ghosts: calculatorProvider.ghosts,
+              onRemove: calculatorProvider.removeGrade,
+              onRemoveAll: () {
+                for (final g in List<Grade>.from(calculatorProvider.ghosts)) {
+                  calculatorProvider.removeGrade(g);
+                }
+              },
+            ),
+            const SizedBox(height: 14),
+          ],
+
           // Grade buttons
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -217,4 +230,82 @@ class GradeCalculatorState extends State<GradeCalculator> {
   }
 
   String _randomId() => Random().nextInt(1000000000).toString();
+}
+
+/// The made-up grades added in this calculator session, so it's visible
+/// what changed the average; tap one to take it back out.
+class _AddedGrades extends StatelessWidget {
+  const _AddedGrades(
+      {required this.ghosts, required this.onRemove, required this.onRemoveAll});
+
+  final List<Grade> ghosts;
+  final ValueChanged<Grade> onRemove;
+  final VoidCallback onRemoveAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(
+          child: Text("added".i18n,
+              style: TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w600, color: muted)),
+        ),
+        if (ghosts.length > 1)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onRemoveAll,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Text("remove_all".i18n,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.secondary)),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 6),
+      SizedBox(
+        height: 36,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: ghosts.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, i) {
+            final g = ghosts[i];
+            final color = gradeColor(
+                context: context, value: g.value.value.toDouble());
+            final weight = g.value.weight;
+            return GestureDetector(
+              onTap: () => onRemove(g),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text("${g.value.value}",
+                      style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: color)),
+                  if (weight != 100)
+                    Text(" · $weight%",
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: color)),
+                  const SizedBox(width: 6),
+                  Icon(Icons.close_rounded, size: 15, color: color),
+                ]),
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
 }
