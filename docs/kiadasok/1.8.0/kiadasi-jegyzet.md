@@ -7,6 +7,7 @@
 - **Összátlag-kalkulátor** a Tantárgyak fülön, és **jegyeloszlás** a tárgy oldalán.
 - **Ünnepi és születésnapi appikonok** (Android), és **ikonválasztó** a Beállításokban.
 - **Óra (Wear OS):** animációk – a Tinta-kör simán halad, óraváltáskor áttűnés, a jegyek bepattannak.
+- **iPhone: Folyamatos frissítés (tesztelés alatt):** a Beállításokban, a Live Activity alatt bekapcsolható. Ilyenkor a kártya magától vált a következő órára, de jobban meríti az akkumulátort. Alapból ki van kapcsolva, és az utolsó óra után magától leáll.
 - **Tinta-számlap (tesztelés alatt):** külön telepíthető számlap az órára (Wear OS 5 vagy újabb). Körben a Tinta-kör, középen a tantárgy, a terem és a hátralévő idő; mutatós és digitális változat. Emulátoron kipróbáltuk, igazi órán még kevesen – ha valami nem stimmel, szólj! Telepítés: [wear-os.md](../../../wear-os.md), 5. lépés.
 
 ## Javítások
@@ -15,6 +16,8 @@
 - Átlagkalkulátor: látod, milyen jegyeket adtál hozzá, egyforma jegyek összevonva (pl. „2 3×”), egy koppintással kivehetők, kuka ikonnal mind.
 - Az osztályátlag csak a tárgy oldalán jelenik meg, felirattal.
 - Kijelentkezéskor nem jön elő hibaképernyő.
+- iPhone: nem kér újra belépést, ha a telefon le volt zárva, amikor a Tinta a háttérben frissített.
+- iPhone: a Live Activity szövege sötét témaszínnel is olvasható (a téma színe már csak az ikonon van).
 - iPhone: nagyobb feliratok és gombok, Apple-stílusú kapcsolók és ablakok, oldalra húzással vissza lehet lépni, a frissítés az AltStore-ban megy, és a Dynamic Island semmit nem küld szerverre.
 
 ## Figyelem

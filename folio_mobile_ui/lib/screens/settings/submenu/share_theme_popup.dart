@@ -2,6 +2,7 @@
 
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'package:provider/provider.dart';
 // import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -15,10 +16,15 @@ import 'submenu_screen.i18n.dart';
 class ShareThemeDialog extends StatefulWidget {
   const ShareThemeDialog({super.key});
 
-  static void show(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => TintaAlertDialog(
+  static Future<void> show(BuildContext context) async {
+    // Info alert: Apple's own on iPhone (showTintaConfirm), unchanged on
+    // Android.
+    final ok = await showTintaConfirm(
+      context,
+      title: "attention".i18n,
+      message: "share_disclaimer".i18n,
+      confirmLabel: "understand".i18n,
+      fallback: (dialogContext) => TintaAlertDialog(
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
         title: Text("attention".i18n),
@@ -26,17 +32,14 @@ class ShareThemeDialog extends StatefulWidget {
         actions: [
           ActionButton(
             label: "understand".i18n,
-            onTap: () async {
-              Navigator.of(context).pop();
-
-              showDialog(
-                  context: context,
-                  builder: (context) => const ShareThemeDialog());
-            },
+            onTap: () => Navigator.of(dialogContext).pop(true),
           ),
         ],
       ),
     );
+    if (!ok || !context.mounted) return;
+    showDialog(
+        context: context, builder: (context) => const ShareThemeDialog());
   }
 
   @override
