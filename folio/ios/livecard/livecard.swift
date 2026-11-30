@@ -46,6 +46,24 @@ extension Color {
             opacity: alpha
         )
     }
+
+    /// Relative luminance (0 = black, 1 = white) of a "#RRGGBB" string.
+    static func luminance(hex: String) -> Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(Color(hex: hex)).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+
+    /// The theme colour for a small accent (icon) on the Lock Screen glass,
+    /// or the system primary style when the colour is too dark or too light
+    /// to stand out on both a light and a dark wallpaper.
+    static func lockScreenAccent(hex: String) -> AnyShapeStyle {
+        let l = luminance(hex: hex)
+        if hex == "#676767" || l < 0.25 || l > 0.85 {
+            return AnyShapeStyle(.primary)
+        }
+        return AnyShapeStyle(Color(hex: hex))
+    }
 }
 
 struct LockScreenLiveActivityView: View {
@@ -80,6 +98,7 @@ struct LockScreenLiveActivityView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 28, height: 28)
+                .foregroundStyle(Color.lockScreenAccent(hex: context.state.color))
                 .padding(.leading, 16)
 
             VStack(alignment: .leading, spacing: 3) {
@@ -165,7 +184,11 @@ struct LockScreenLiveActivityView: View {
         .activityBackgroundTint(
           Color.clear
         )
-        .foregroundStyle(Color(hex: context.state.color))
+        // Text uses the system styles: iOS keeps .primary/.secondary
+        // readable on the Lock Screen glass in light and dark, whatever the
+        // wallpaper. The theme colour (often very dark, e.g. dark green) made
+        // the text vanish on a dark wallpaper, so it is only on the icon now.
+        .foregroundStyle(.primary)
     }
 }
 

@@ -77,17 +77,62 @@ abstract class SecretStore {
 class _PlatformStore implements SecretStore {
   // resetOnError: false, so a Keystore problem surfaces as an error (and the
   // database fallback kicks in) instead of silently wiping the secrets.
+  //
+  // iOS: first_unlock, so the tokens can be read while the phone is locked
+  // (background refresh, Live Activity). With the old default ("unlocked")
+  // a background launch on a locked iPhone could not read them, the app
+  // came up with an empty login and the user had to log in again.
   static const _storage = FlutterSecureStorage(
     aOptions: AndroidOptions(resetOnError: false),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
   );
 
-  @override
-  Future<void> write(String key, String value) =>
-      _storage.write(key: key, value: value);
+  // Items written by 1.8.0 and earlier on iOS (plugin default). The
+  // pinned iOS plugin only finds an item with the accessibility it was
+  // written with, so these are looked up here and moved over once.
+  static const _legacyIos = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.unlocked),
+  );
+
+  static bool get _isIos =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   @override
-  Future<String?> read(String key) => _storage.read(key: key);
+  Future<void> write(String key, String value) async {
+    if (_isIos) {
+      // An old-style item with the same key would make the add fail.
+      try {
+        await _legacyIos.delete(key: key);
+      } catch (_) {}
+    }
+    await _storage.write(key: key, value: value);
+  }
 
   @override
-  Future<void> delete(String key) => _storage.delete(key: key);
+  Future<String?> read(String key) async {
+    final value = await _storage.read(key: key);
+    if (value != null || !_isIos) return value;
+    final old = await _legacyIos.read(key: key);
+    if (old != null) {
+      try {
+        await write(key, old);
+      } catch (_) {
+        // Never lose the login: put the old item back if the move failed.
+        try {
+          await _legacyIos.write(key: key, value: old);
+        } catch (_) {}
+      }
+    }
+    return old;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    await _storage.delete(key: key);
+    if (_isIos) {
+      try {
+        await _legacyIos.delete(key: key);
+      } catch (_) {}
+    }
+  }
 }
