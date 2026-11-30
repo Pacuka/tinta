@@ -30,6 +30,10 @@
 - **Wear OS óra** (pl. Galaxy Watch4 vagy újabb): a `tinta-wear` fájl ugyanott; a telepítéshez
   számítógép kell, lásd a [Wear OS-útmutatót](wear-os.md). Az óra a telefonos Tintától kapja az
   adatokat, Androidos telefon kell hozzá.
+- **Böngésző** (Chrome, Edge, Brave, Firefox): a KRÉTA weboldala Tinta-felülettel, külön
+  bővítményként. Letöltés és leírás: [tinta-extension](https://github.com/Pacuka/tinta-extension).
+- **reMarkable 2** tablet: külön app AppLoaddal, diákoknak, csak olvasásra.
+  Telepítés és leírás: [tinta-remarkable](https://github.com/Pacuka/tinta-remarkable).
 
 Androidon az app magától szól, ha új verzió érhető el.
 
