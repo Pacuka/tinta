@@ -436,6 +436,12 @@ class LiveCardProvider extends ChangeNotifier {
       }
     } // end of liveActivityEnabled else block
 
+    if (Platform.isIOS) {
+      PlatformChannel.setKeepAlive(_settings.liveActivityEnabled &&
+          _settings.liveActivityKeepAlive &&
+          hasActivityStarted);
+    }
+
     // ── Android Live Activity ─────────────────────────────────
     if (Platform.isAndroid && _settings.androidLiveActivityEnabled) {
       // A nap menetrendje a natív időzítőknek (app nélkül is frissül).

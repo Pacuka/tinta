@@ -66,6 +66,7 @@ const settingsDB = DatabaseStruct("settings", {
   "q_subjects_sub_tiles": int,
   // android live activity
   "android_live_activity_enabled": int,
+  "live_activity_keep_alive": int,
   "android_live_notification_type": String,
   // countdown settings
   "live_countdown_enabled": int,

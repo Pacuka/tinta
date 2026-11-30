@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import background_fetch
 import ActivityKit
 import Flutter
@@ -27,6 +28,8 @@ import WebKit
                 || call.method == "endLiveActivity"
                 || call.method == "updateLiveActivity"
                 || call.method == "getCookies"
+                || call.method == "keepAliveStart"
+                || call.method == "keepAliveStop"
             else {
                 result(FlutterMethodNotImplemented)
                 return
@@ -125,6 +128,11 @@ import WebKit
                 LiveActivityManager.stop()
             }
             result(nil)
+        } else if call.method == "keepAliveStart" {
+            result(SilentKeepAlive.shared.start())
+        } else if call.method == "keepAliveStop" {
+            SilentKeepAlive.shared.stop()
+            result(nil)
         } else if call.method == "getCookies" {
             guard let args = call.arguments as? [String: Any],
                   let urlString = args["url"] as? String else {
@@ -176,5 +184,90 @@ import WebKit
             return ActivityAuthorizationInfo().areActivitiesEnabled
         }
         return false
+    }
+}
+
+/// Optional "keep the Live Activity fresh" mode (Settings, off by default).
+///
+/// Without push, iOS suspends Tinta soon after it goes to the background, so
+/// the Live Activity stops advancing. While this plays silence (audio
+/// background mode), the app keeps running and its 5-second Dart timer keeps
+/// updating the card. It mixes with other audio, so music is not paused.
+/// Costs battery, which the switch warns about; the app stops it when the
+/// school day's Live Activity ends.
+final class SilentKeepAlive {
+    static let shared = SilentKeepAlive()
+
+    private let engine = AVAudioEngine()
+    private let player = AVAudioPlayerNode()
+    private var running = false
+    private var observers: [NSObjectProtocol] = []
+
+    private init() {}
+
+    /// Returns true if the silence is playing.
+    func start() -> Bool {
+        if running { return true }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+
+            let format = engine.mainMixerNode.outputFormat(forBus: 0)
+            if engine.attachedNodes.contains(player) == false {
+                engine.attach(player)
+                engine.connect(player, to: engine.mainMixerNode, format: format)
+            }
+            // One second of zeros, looped.
+            guard let buffer = AVAudioPCMBuffer(
+                pcmFormat: format,
+                frameCapacity: AVAudioFrameCount(max(format.sampleRate, 8017))
+            ) else { return false }
+            buffer.frameLength = buffer.frameCapacity
+            engine.mainMixerNode.outputVolume = 0
+
+            try engine.start()
+            player.scheduleBuffer(buffer, at: nil, options: .loops)
+            player.play()
+            running = true
+            observe()
+            return true
+        } catch {
+            print("SilentKeepAlive: start failed: \(error)")
+            stop()
+            return false
+        }
+    }
+
+    func stop() {
+        for o in observers { NotificationCenter.default.removeObserver(o) }
+        observers.removeAll()
+        player.stop()
+        engine.stop()
+        running = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    }
+
+    /// A phone call or a route change stops the engine; start it again
+    /// afterwards.
+    private func observe() {
+        let center = NotificationCenter.default
+        let restart: (Notification) -> Void = { [weak self] _ in
+            guard let self = self, self.running else { return }
+            self.running = false
+            self.player.stop()
+            self.engine.stop()
+            _ = self.start()
+        }
+        observers.append(center.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            if raw == AVAudioSession.InterruptionType.ended.rawValue { restart(note) }
+        })
+        observers.append(center.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main,
+            using: restart
+        ))
     }
 }

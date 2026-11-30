@@ -77,4 +77,20 @@ class PlatformChannel {
       }
     }
   }
+
+  static bool? _keepAlive;
+
+  /// iOS "keep the Live Activity fresh": plays silence so iOS doesn't
+  /// suspend Tinta while the card runs (AppDelegate.swift SilentKeepAlive).
+  /// Calls the platform only when the wanted state changes.
+  static Future<void> setKeepAlive(bool on) async {
+    if (!Platform.isIOS || _keepAlive == on) return;
+    _keepAlive = on;
+    try {
+      await _channel.invokeMethod(on ? 'keepAliveStart' : 'keepAliveStop');
+    } on PlatformException catch (e) {
+      debugPrint("keepAlive hiba: ${e.message}");
+      _keepAlive = null;
+    }
+  }
 }

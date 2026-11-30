@@ -119,6 +119,12 @@ extension SettingsLocalization on String {
               "The Live Activity runs on your phone: it shows the current lesson from your timetable on the Lock Screen and in the Dynamic Island.\n\nNothing is sent to any server: no device identifier, no timetable.\n\nYou can turn it off at any time in Settings.",
           "live_activity_accept": "Turn on",
           "live_activity_decline": "Not now",
+          "la_keep_alive": "Keep it up to date",
+          "la_keep_alive_sub": "Updates on its own, uses more battery",
+          "la_keep_alive_title": "Uses more battery",
+          "la_keep_alive_body":
+              "Tinta stays awake in the background while the card is on, so it moves to the next lesson on its own. To do this it plays silence (you won't hear anything, your music keeps playing). This drains the battery noticeably faster during school hours. It stops after the last lesson.",
+          "la_keep_alive_ok": "Turn on",
           // Live Activity consent screen
           "la_consent_subtitle":
               "Your current lesson on the Lock Screen and in the Dynamic Island",
@@ -330,6 +336,12 @@ extension SettingsLocalization on String {
               "A Live Activity a telefonodon fut: az órarendedből mutatja az aktuális órát a zárolt képernyőn és a Dynamic Islandben.\n\nSemmit nem küld szerverre: se eszközazonosítót, se órarendet.\n\nBármikor kikapcsolhatod a Beállításokban.",
           "live_activity_accept": "Bekapcsolom",
           "live_activity_decline": "Most nem",
+          "la_keep_alive": "Folyamatos frissítés",
+          "la_keep_alive_sub": "Magától lép tovább, de jobban meríti az akkumulátort",
+          "la_keep_alive_title": "Jobban meríti az akkumulátort",
+          "la_keep_alive_body":
+              "A Tinta ébren marad, amíg a kártya fut, így a következő órára magától vált. Ehhez a háttérben csendet játszik le (nem hallasz semmit, a zenéd szól tovább). Ez tanítási időben észrevehetően gyorsabban meríti az akkumulátort. Az utolsó óra után leáll.",
+          "la_keep_alive_ok": "Bekapcsolom",
           // Live Activity consent screen
           "la_consent_subtitle":
               "Az aktuális órád a zárolt képernyőn és a Dynamic Islandben",
@@ -543,6 +555,12 @@ extension SettingsLocalization on String {
               "Die Live Activity läuft auf deinem Telefon: Sie zeigt die aktuelle Stunde aus deinem Stundenplan auf dem Sperrbildschirm und in der Dynamic Island.\n\nEs wird nichts an einen Server gesendet: keine Gerätekennung, kein Stundenplan.\n\nDu kannst sie jederzeit in den Einstellungen ausschalten.",
           "live_activity_accept": "Einschalten",
           "live_activity_decline": "Nicht jetzt",
+          "la_keep_alive": "Laufend aktualisieren",
+          "la_keep_alive_sub": "Aktualisiert sich selbst, braucht mehr Akku",
+          "la_keep_alive_title": "Braucht mehr Akku",
+          "la_keep_alive_body":
+              "Tinta bleibt im Hintergrund wach, solange die Karte läuft, und wechselt so selbst zur nächsten Stunde. Dafür spielt es Stille ab (du hörst nichts, deine Musik läuft weiter). Das leert den Akku während der Schulzeit spürbar schneller. Nach der letzten Stunde hört es auf.",
+          "la_keep_alive_ok": "Einschalten",
           // Live Activity consent screen
           "la_consent_subtitle":
               "Deine aktuelle Stunde auf dem Sperrbildschirm und in der Dynamic Island",

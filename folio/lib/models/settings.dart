@@ -125,6 +125,7 @@ class SettingsProvider extends ChangeNotifier {
   bool _qSubjectsSubTiles;
   // android live activity
   bool _androidLiveActivityEnabled;
+  bool _liveActivityKeepAlive;
   String _androidLiveNotificationType; // 'native' (= automatikus) | 'wavy' | 'android16' | 'hyper_os'
   // countdown settings
   bool _liveCountdownEnabled;
@@ -218,6 +219,7 @@ class SettingsProvider extends ChangeNotifier {
     required bool qTimetableSubTiles,
     required bool qSubjectsSubTiles,
     required bool androidLiveActivityEnabled,
+    bool liveActivityKeepAlive = false,
     required String androidLiveNotificationType,
     required bool liveCountdownEnabled,
     required bool liveCountdownBeforeLesson,
@@ -305,6 +307,7 @@ class SettingsProvider extends ChangeNotifier {
         _qTimetableSubTiles = qTimetableSubTiles,
         _qSubjectsSubTiles = qSubjectsSubTiles,
         _androidLiveActivityEnabled = androidLiveActivityEnabled,
+        _liveActivityKeepAlive = liveActivityKeepAlive,
         _androidLiveNotificationType = androidLiveNotificationType,
         _liveCountdownEnabled = liveCountdownEnabled,
         _liveCountdownBeforeLesson = liveCountdownBeforeLesson,
@@ -415,6 +418,7 @@ class SettingsProvider extends ChangeNotifier {
       qTimetableSubTiles: map['q_timetable_sub_tiles'] == 1,
       qSubjectsSubTiles: map['q_subjects_sub_tiles'] == 1,
       androidLiveActivityEnabled: map['android_live_activity_enabled'] == 1,
+      liveActivityKeepAlive: map['live_activity_keep_alive'] == 1,
       androidLiveNotificationType:
           map['android_live_notification_type'] ?? 'native',
       liveCountdownEnabled: map['live_countdown_enabled'] == 1,
@@ -511,6 +515,7 @@ class SettingsProvider extends ChangeNotifier {
       "q_timetable_sub_tiles": _qTimetableSubTiles ? 1 : 0,
       "q_subjects_sub_tiles": _qSubjectsSubTiles ? 1 : 0,
       "android_live_activity_enabled": _androidLiveActivityEnabled ? 1 : 0,
+      "live_activity_keep_alive": _liveActivityKeepAlive ? 1 : 0,
       "android_live_notification_type": _androidLiveNotificationType,
       "live_countdown_enabled": _liveCountdownEnabled ? 1 : 0,
       "live_countdown_before_lesson": _liveCountdownBeforeLesson ? 1 : 0,
@@ -698,6 +703,11 @@ class SettingsProvider extends ChangeNotifier {
   bool get qTimetableSubTiles => _qTimetableSubTiles;
   bool get qSubjectsSubTiles => _qSubjectsSubTiles;
   bool get androidLiveActivityEnabled => _androidLiveActivityEnabled;
+
+  /// iOS: keep Tinta awake in the background (silent audio) while the Live
+  /// Activity runs, so the card advances on its own. Off by default: it
+  /// costs battery.
+  bool get liveActivityKeepAlive => _liveActivityKeepAlive;
   String get androidLiveNotificationType => _androidLiveNotificationType;
   bool get liveCountdownEnabled => _liveCountdownEnabled;
   bool get liveCountdownBeforeLesson => _liveCountdownBeforeLesson;
@@ -792,6 +802,7 @@ class SettingsProvider extends ChangeNotifier {
     bool? qTimetableSubTiles,
     bool? qSubjectsSubTiles,
     bool? androidLiveActivityEnabled,
+    bool? liveActivityKeepAlive,
     String? androidLiveNotificationType,
     bool? liveCountdownEnabled,
     bool? liveCountdownBeforeLesson,
@@ -1027,6 +1038,10 @@ class SettingsProvider extends ChangeNotifier {
     if (androidLiveActivityEnabled != null &&
         androidLiveActivityEnabled != _androidLiveActivityEnabled) {
       _androidLiveActivityEnabled = androidLiveActivityEnabled;
+    }
+    if (liveActivityKeepAlive != null &&
+        liveActivityKeepAlive != _liveActivityKeepAlive) {
+      _liveActivityKeepAlive = liveActivityKeepAlive;
     }
     if (androidLiveNotificationType != null &&
         androidLiveNotificationType != _androidLiveNotificationType) {

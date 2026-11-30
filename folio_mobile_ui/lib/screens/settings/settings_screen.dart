@@ -554,6 +554,36 @@ class SettingsScreenState extends State<SettingsScreen>
     );
   }
 
+  /// "Folyamatos frissítés": turning it on asks first, because it costs
+  /// battery. Turning it off needs no question.
+  Future<void> _setKeepAlive(bool on) async {
+    if (on) {
+      final ok = await showTintaConfirm(
+        context,
+        title: "la_keep_alive_title".i18n,
+        message: "la_keep_alive_body".i18n,
+        confirmLabel: "la_keep_alive_ok".i18n,
+        cancelLabel: "live_activity_decline".i18n,
+        fallback: (c) => AlertDialog(
+          title: Text("la_keep_alive_title".i18n),
+          content: Text("la_keep_alive_body".i18n),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(c).pop(false),
+                child: Text("live_activity_decline".i18n)),
+            TextButton(
+                onPressed: () => Navigator.of(c).pop(true),
+                child: Text("la_keep_alive_ok".i18n)),
+          ],
+        ),
+      );
+      if (!ok || !mounted) return;
+    }
+    _haptic();
+    settings.update(liveActivityKeepAlive: on);
+    setState(() {});
+  }
+
   void _haptic() {
     switch (settings.vibrate) {
       case VibrationStrength.off:
@@ -1255,10 +1285,48 @@ class SettingsScreenState extends State<SettingsScreen>
                     value: settings.liveActivityEnabled,
                     activeColor: Theme.of(context).colorScheme.secondary,
                   ),
-                  borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(12.0),
-                      bottom: Radius.circular(12.0)),
+                  borderRadius: BorderRadius.vertical(
+                      top: const Radius.circular(12.0),
+                      bottom: Radius.circular(
+                          settings.liveActivityEnabled ? 4.0 : 12.0)),
                 ),
+                if (settings.liveActivityEnabled)
+                  PanelButton(
+                    padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                    onPressed: () =>
+                        _setKeepAlive(!settings.liveActivityKeepAlive),
+                    title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text("la_keep_alive".i18n,
+                            style: TextStyle(
+                                color: AppColors.of(context).text.withValues(
+                                    alpha: settings.liveActivityKeepAlive
+                                        ? .95
+                                        : .25))),
+                        Text("la_keep_alive_sub".i18n,
+                            style: TextStyle(
+                                fontSize: 12.0,
+                                color: AppColors.of(context)
+                                    .text
+                                    .withValues(alpha: .5))),
+                      ],
+                    ),
+                    leading: Icon(Icons.bolt_rounded,
+                        size: 22.0,
+                        color: AppColors.of(context).text.withValues(
+                            alpha:
+                                settings.liveActivityKeepAlive ? .95 : .25)),
+                    trailing: TintaSwitch(
+                      onChanged: _setKeepAlive,
+                      value: settings.liveActivityKeepAlive,
+                      activeColor: Theme.of(context).colorScheme.secondary,
+                    ),
+                    borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(4.0),
+                        bottom: Radius.circular(12.0)),
+                  ),
               ],
             ),
           ),
