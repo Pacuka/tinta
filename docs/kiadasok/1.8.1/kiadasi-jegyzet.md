@@ -3,7 +3,7 @@
 ## Javítások
 - **Lejárt belépés:** ha a KRÉTA már nem fogadja el a belépésedet, a Tinta szól („Lejárt a belépésed – koppints ide”), és nem mutat csendben üres vagy régi adatokat. Koppintásra újra be tudsz lépni.
 - **Újrabelépéskor megmaradnak a beállításaid:** a becenév, a profilkép, az átnevezések és a célok nem vesznek el. Kikapcsolható: Profil → Fiókok → „Adataim megtartása újrabelépéskor”.
-- Ha a háttérfrissítés közben új belépési kulcsot kapott a Tinta, az app már azzal próbálkozik, és nem kér feleslegesen újra belépést.
+- **Ritkábban kell újra belépni (tesztelés alatt):** ha a háttérfrissítés közben új belépési kulcsot kapott a Tinta, az app már azzal próbálkozik, és nem dob ki feleslegesen. Ez volt a kidobások egyik lehetséges oka; ha mégis előfordul, a Tinta szól, a beállításaid megmaradnak, és a **Hiba bejelentése** gombbal sokat segítesz kideríteni a többit.
 - iPhone: újra van telepítő (az 1.8.0-hoz a GitHub hibája miatt nem készült el).
 
 ## Új
