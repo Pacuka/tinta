@@ -17,8 +17,10 @@ void main() {
 
   test('időszakok és határaik', () {
     expect(on(2026, 11, 30), kDefaultIcon);
-    expect(on(2026, 12, 1), 'karacsony');
-    expect(on(2026, 12, 26), 'karacsony');
+    expect(on(2026, 12, 1), 'karacsony'); // Mikulás-sapka
+    expect(on(2026, 12, 6), 'karacsony');
+    expect(on(2026, 12, 7), 'fenyo');
+    expect(on(2026, 12, 26), 'fenyo');
     expect(on(2026, 12, 27), 'szilveszter');
     expect(on(2027, 1, 2), 'szilveszter');
     expect(on(2027, 1, 3), 'tel');

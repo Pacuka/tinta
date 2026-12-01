@@ -10,6 +10,7 @@ const List<String> kPickerIcons = [
   kDefaultIcon,
   'szulinap',
   'karacsony',
+  'fenyo',
   'szilveszter',
   'tel',
   'valentin',

@@ -18,6 +18,7 @@ const List<String> kSeasonalIcons = [
   'froccs',
   'halloween',
   'karacsony',
+  'fenyo',
 ];
 
 /// Húsvétvasárnap (Meeus/Jones/Butcher), helyi éjfél.
@@ -118,7 +119,9 @@ String seasonalIconFor(DateTime now,
   if (inSpan(d(10, 25), d(10, 31))) return 'halloween';
 
   // 3: hosszú időszakok
-  if (inSpan(d(12, 1), d(12, 26))) return 'karacsony';
+  // Mikulás-sapka dec. 6-ig, utána fenyő (2026-12-01)
+  if (inSpan(d(12, 1), d(12, 6))) return 'karacsony';
+  if (inSpan(d(12, 7), d(12, 26))) return 'fenyo';
   if (inSpan(d(1, 3), DateTime(y, 3, 0))) return 'tel'; // febr. utolsó napja
 
   return kDefaultIcon;

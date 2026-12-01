@@ -18,7 +18,8 @@ extension AppIconLocalization on String {
           "icon_ballagas": "Graduation",
           "icon_froccs": "Aug 20 · Oct 23",
           "icon_halloween": "Halloween",
-          "icon_karacsony": "Christmas",
+          "icon_karacsony": "Santa hat",
+          "icon_fenyo": "Christmas tree",
         },
         "hu-HU": {
           "app_icon": "Appikon",
@@ -35,7 +36,8 @@ extension AppIconLocalization on String {
           "icon_ballagas": "Ballagás",
           "icon_froccs": "Aug. 20. · okt. 23.",
           "icon_halloween": "Halloween",
-          "icon_karacsony": "Karácsony",
+          "icon_karacsony": "Mikulás",
+          "icon_fenyo": "Karácsonyfa",
         },
         "de-DE": {
           "app_icon": "App-Symbol",
@@ -52,7 +54,8 @@ extension AppIconLocalization on String {
           "icon_ballagas": "Abschluss",
           "icon_froccs": "20. Aug. · 23. Okt.",
           "icon_halloween": "Halloween",
-          "icon_karacsony": "Weihnachten",
+          "icon_karacsony": "Nikolaus",
+          "icon_fenyo": "Weihnachtsbaum",
         },
       };
 

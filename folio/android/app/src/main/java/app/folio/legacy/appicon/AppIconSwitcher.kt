@@ -9,7 +9,7 @@ import android.content.pm.PackageManager
 object AppIconSwitcher {
     val NAMES = listOf(
         "alap", "szulinap", "szilveszter", "tel", "valentin", "kokarda", "husvet",
-        "ballagas", "froccs", "halloween", "karacsony"
+        "ballagas", "froccs", "halloween", "karacsony", "fenyo"
     )
 
     private fun component(context: Context, name: String) =
