@@ -5,6 +5,11 @@ name: iOS (unsigned IPA)
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Attach the IPA to this existing release (e.g. v1.8.1); empty = don't attach"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
 
@@ -66,3 +71,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: folio/Tinta.ipa
+
+      - name: Attach to an existing release (manual run)
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$TAG" Tinta.ipa --clobber -R "$GITHUB_REPOSITORY"
