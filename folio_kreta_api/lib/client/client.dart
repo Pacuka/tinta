@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/api/providers/status_provider.dart';
+import 'package:folio/database/token_vault.dart';
+import 'package:folio/helpers/token_log.dart';
 import 'package:folio/models/kreta_auth_app.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/models/user.dart';
@@ -44,6 +46,25 @@ AuthRetry unauthorizedRetry({
     return AuthRetry.resend;
   }
   return AuthRetry.refresh;
+}
+
+/// Outcome of a token refresh response: 'success' only with a new access
+/// token, 'refresh_token_expired' when KRÉTA rejected the refresh token (the
+/// user has to log in again), null when unknown (offline, other error).
+String? refreshResult(Map? res) {
+  if (res == null) return null;
+  if (res["error"] == "invalid_grant") return 'refresh_token_expired';
+  if (res.containsKey("error")) return null;
+  return res["access_token"] is String ? 'success' : null;
+}
+
+/// After KRÉTA rejected [sent]: the refresh token a background run (own
+/// client, same secure storage) stored in the meantime, if any. KRÉTA rotates
+/// refresh tokens, so the app's copy goes stale when the background refreshes
+/// first; without this the user would have to log in again.
+String? newerRefreshToken({required String sent, required String? stored}) {
+  if (stored == null || stored.isEmpty || stored == sent) return null;
+  return stored;
 }
 
 class KretaClient {
@@ -243,9 +264,11 @@ class KretaClient {
         return res.body;
       }
     } on http.ClientException catch (error) {
+      _lastPostError = "ClientException";
       print(
           "ERROR: KretaClient.postAPI ($url) ClientException: ${error.message}");
     } catch (error) {
+      _lastPostError = "${error.runtimeType}";
       print("ERROR: KretaClient.postAPI ($url) ${error.runtimeType}: $error");
     }
   }
@@ -435,6 +458,44 @@ class KretaClient {
     return future;
   }
 
+  /// One refresh request to the IDP, logged in [TokenLog] (fingerprints
+  /// only). null = no usable answer.
+  Future<Map?> _postRefresh(
+      User user, String token, Map<String, String> headers, String why) async {
+    final watch = Stopwatch()..start();
+    _lastPostError = null;
+    final raw = await postAPI(KretaAPI.login,
+        headers: headers,
+        rawResponse: true,
+        body: User.refreshBody(
+          refreshToken: token,
+          instituteCode: user.instituteCode,
+        ));
+    Map? res;
+    String status;
+    if (raw is http.Response) {
+      status = "${raw.statusCode}";
+      try {
+        final decoded = jsonDecode(raw.body);
+        if (decoded is Map) res = decoded;
+      } catch (_) {}
+    } else {
+      status = "nincs-valasz(${_lastPostError ?? '?'})";
+    }
+    TokenLog.add("frissites", {
+      "miert": why,
+      "kuldott": TokenLog.fingerprint(token),
+      "http": status,
+      "hiba": res?["error"] ?? "-",
+      "uj": TokenLog.fingerprint(res?["refresh_token"]?.toString()),
+      "lejar": res?["expires_in"] ?? "-",
+      "ms": watch.elapsedMilliseconds,
+    });
+    return res;
+  }
+
+  String? _lastPostError;
+
   Future<String?> _refreshLogin({bool force = false}) async {
     User? loginUser = _user.user;
     if (loginUser == null) return null;
@@ -458,42 +519,45 @@ class KretaClient {
     }
 
     if (refreshToken != null) {
-      // print("REFRESHING LOGIN");
-      Map? res = await postAPI(KretaAPI.login,
-          headers: headers,
-          body: User.refreshBody(
-            refreshToken: loginUser.refreshToken,
-            instituteCode: loginUser.instituteCode,
-          ));
-      if (res != null) {
-        if (res.containsKey("error")) {
-          // remove user if refresh token expired
-          if (res["error"] == "invalid_grant") {
-            // remove user from app
-            // _user.removeUser(loginUser.id);
-            // await _database.store.removeUser(loginUser.id);
-
-            print("invalid refresh token (invalid_grant)");
-
-            // return error
-            return "refresh_token_expired";
-          }
+      Map? res = await _postRefresh(
+          loginUser, loginUser.refreshToken, headers, force ? "401" : "lejart");
+      var result = refreshResult(res);
+      if (result == 'refresh_token_expired') {
+        final stored = await TokenVault.restore(loginUser.id, {});
+        final newer = newerRefreshToken(
+            sent: loginUser.refreshToken,
+            stored: stored.row["refresh_token"]?.toString());
+        if (newer != null) {
+          print("refresh token rotated by a background run, retrying");
+          refreshToken = newer;
+          loginUser.refreshToken = newer;
+          res = await _postRefresh(loginUser, newer, headers, "ujraprobal");
+          result = refreshResult(res);
         }
-
-        if (res.containsKey("access_token")) {
-          accessToken = res["access_token"];
-          loginUser.accessToken = res["access_token"];
-          loginUser.accessTokenExpire =
-              DateTime.now().add(Duration(seconds: (res["expires_in"] - 30)));
-          _database.store.storeUser(loginUser);
-          _user.refresh();
-        }
+      }
+      if (result == 'refresh_token_expired') {
+        print("invalid refresh token (invalid_grant)");
+        // The account stays (the user may want its stored data); the status
+        // bar asks them to log in again.
+        _status.markSessionExpired(loginUser.id);
+        return result;
+      }
+      if (result == 'success' && res != null) {
+        _status.clearSessionExpired(loginUser.id);
+        accessToken = res["access_token"];
+        loginUser.accessToken = res["access_token"];
+        loginUser.accessTokenExpire =
+            DateTime.now().add(Duration(seconds: (res["expires_in"] - 30)));
         if (res.containsKey("refresh_token")) {
           refreshToken = res["refresh_token"];
           loginUser.refreshToken = res["refresh_token"];
-          _database.store.storeUser(loginUser);
-          _user.refresh();
         }
+        final stored = TokenLog.fingerprint(loginUser.refreshToken);
+        _database.store.storeUser(loginUser).then(
+            (_) => TokenLog.add("mentve", {"rt": stored}),
+            onError: (Object e) => TokenLog.add(
+                "mentes-hiba", {"rt": stored, "hiba": e.runtimeType}));
+        _user.refresh();
         if (res.containsKey("id_token")) {
           idToken = res["id_token"];
         }

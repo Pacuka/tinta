@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:folio/helpers/token_log.dart';
 
 /// Login secrets kept out of the SQLite database, in the platform's secure
 /// storage (Android Keystore, iOS Keychain).
@@ -33,6 +34,7 @@ class TokenVault {
       await store.write(_key(userId), jsonEncode(secrets));
     } catch (e) {
       debugPrint("TokenVault: secure storage write failed (${e.runtimeType})");
+      TokenLog.add("tar-iras-hiba", {"hiba": e.runtimeType});
       return row;
     }
     return {...row, for (final c in secretColumns) c: ""};
@@ -56,6 +58,7 @@ class TokenVault {
       );
     } catch (e) {
       debugPrint("TokenVault: secure storage read failed (${e.runtimeType})");
+      TokenLog.add("tar-olvasas-hiba", {"hiba": e.runtimeType});
       return (row: row, needsMigration: false);
     }
   }

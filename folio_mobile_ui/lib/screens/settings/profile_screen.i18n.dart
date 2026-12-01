@@ -40,6 +40,9 @@ extension ProfileLocalization on String {
           "grade_streak": "Grade Streak",
           "grade_streak_subtitle": "days of consecutive 5-grade",
           "account": "Account",
+          "keep_data": "Keep my data when logging in again",
+          "keep_data_sub":
+              "Nickname, picture, renamed subjects and goals stay after an expired login",
           "parent_account": "Parent account",
           "remove_account": "Remove Account",
           "email": "Email",
@@ -96,6 +99,9 @@ extension ProfileLocalization on String {
           "grade_streak": "Jegy sorozat",
           "grade_streak_subtitle": "egymást követő napja van ötösöd",
           "account": "Fiók",
+          "keep_data": "Adataim megtartása újrabelépéskor",
+          "keep_data_sub":
+              "Ha lejár a belépés, a becenév, a profilkép, az átnevezések és a célok megmaradnak",
           "parent_account": "Szülői fiók",
           "remove_account": "Fiók eltávolítása",
           "email": "E-mail cím",
@@ -152,6 +158,9 @@ extension ProfileLocalization on String {
           "grade_streak": "Notensträhne",
           "grade_streak_subtitle": "aufeinanderfolgende Tage mit 5er-Note",
           "account": "Konto",
+          "keep_data": "Daten bei erneuter Anmeldung behalten",
+          "keep_data_sub":
+              "Spitzname, Bild, Umbenennungen und Ziele bleiben erhalten",
           "parent_account": "Elternkonto",
           "remove_account": "Konto entfernen",
           "email": "E-Mail",

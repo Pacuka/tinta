@@ -126,6 +126,8 @@ class SettingsProvider extends ChangeNotifier {
   // android live activity
   bool _androidLiveActivityEnabled;
   bool _liveActivityKeepAlive;
+  // Re-login of an account already on the phone keeps its data (default on).
+  bool _keepDataOnRelogin;
   String _androidLiveNotificationType; // 'native' (= automatikus) | 'wavy' | 'android16' | 'hyper_os'
   // countdown settings
   bool _liveCountdownEnabled;
@@ -220,6 +222,7 @@ class SettingsProvider extends ChangeNotifier {
     required bool qSubjectsSubTiles,
     required bool androidLiveActivityEnabled,
     bool liveActivityKeepAlive = false,
+    bool keepDataOnRelogin = true,
     required String androidLiveNotificationType,
     required bool liveCountdownEnabled,
     required bool liveCountdownBeforeLesson,
@@ -308,6 +311,7 @@ class SettingsProvider extends ChangeNotifier {
         _qSubjectsSubTiles = qSubjectsSubTiles,
         _androidLiveActivityEnabled = androidLiveActivityEnabled,
         _liveActivityKeepAlive = liveActivityKeepAlive,
+        _keepDataOnRelogin = keepDataOnRelogin,
         _androidLiveNotificationType = androidLiveNotificationType,
         _liveCountdownEnabled = liveCountdownEnabled,
         _liveCountdownBeforeLesson = liveCountdownBeforeLesson,
@@ -419,6 +423,8 @@ class SettingsProvider extends ChangeNotifier {
       qSubjectsSubTiles: map['q_subjects_sub_tiles'] == 1,
       androidLiveActivityEnabled: map['android_live_activity_enabled'] == 1,
       liveActivityKeepAlive: map['live_activity_keep_alive'] == 1,
+      // Missing column (older database) = on.
+      keepDataOnRelogin: map['keep_data_on_relogin'] != 0,
       androidLiveNotificationType:
           map['android_live_notification_type'] ?? 'native',
       liveCountdownEnabled: map['live_countdown_enabled'] == 1,
@@ -516,6 +522,7 @@ class SettingsProvider extends ChangeNotifier {
       "q_subjects_sub_tiles": _qSubjectsSubTiles ? 1 : 0,
       "android_live_activity_enabled": _androidLiveActivityEnabled ? 1 : 0,
       "live_activity_keep_alive": _liveActivityKeepAlive ? 1 : 0,
+      "keep_data_on_relogin": _keepDataOnRelogin ? 1 : 0,
       "android_live_notification_type": _androidLiveNotificationType,
       "live_countdown_enabled": _liveCountdownEnabled ? 1 : 0,
       "live_countdown_before_lesson": _liveCountdownBeforeLesson ? 1 : 0,
@@ -708,6 +715,7 @@ class SettingsProvider extends ChangeNotifier {
   /// Activity runs, so the card advances on its own. Off by default: it
   /// costs battery.
   bool get liveActivityKeepAlive => _liveActivityKeepAlive;
+  bool get keepDataOnRelogin => _keepDataOnRelogin;
   String get androidLiveNotificationType => _androidLiveNotificationType;
   bool get liveCountdownEnabled => _liveCountdownEnabled;
   bool get liveCountdownBeforeLesson => _liveCountdownBeforeLesson;
@@ -803,6 +811,7 @@ class SettingsProvider extends ChangeNotifier {
     bool? qSubjectsSubTiles,
     bool? androidLiveActivityEnabled,
     bool? liveActivityKeepAlive,
+    bool? keepDataOnRelogin,
     String? androidLiveNotificationType,
     bool? liveCountdownEnabled,
     bool? liveCountdownBeforeLesson,
@@ -1042,6 +1051,9 @@ class SettingsProvider extends ChangeNotifier {
     if (liveActivityKeepAlive != null &&
         liveActivityKeepAlive != _liveActivityKeepAlive) {
       _liveActivityKeepAlive = liveActivityKeepAlive;
+    }
+    if (keepDataOnRelogin != null && keepDataOnRelogin != _keepDataOnRelogin) {
+      _keepDataOnRelogin = keepDataOnRelogin;
     }
     if (androidLiveNotificationType != null &&
         androidLiveNotificationType != _androidLiveNotificationType) {

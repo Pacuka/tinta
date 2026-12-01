@@ -40,6 +40,7 @@ import 'package:folio_mobile_ui/common/splitted_panel/splitted_panel.dart';
 import 'package:folio_mobile_ui/screens/settings/accounts/account_tile.dart';
 import 'profile_screen.i18n.dart';
 import 'package:folio_mobile_ui/common/tinta_confirm.dart';
+import 'package:folio_mobile_ui/common/tinta_switch.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -306,6 +307,11 @@ class ProfileScreenState extends State<ProfileScreen>
         ),
       );
       if (!ok || !mounted) return;
+      if (settings.keepDataOnRelogin) {
+        // The account stays; the new login takes over its id.
+        Navigator.of(context).pushNamed("login_back");
+        return;
+      }
       // The dialog is already closed here, so only the next screen is pushed.
       String? userId = user.id;
       if (userId == null) return;
@@ -1021,6 +1027,46 @@ Container(
                   ),
                   onTapMenu: () => _showAccountRemoveSheet(currentUser),
                 ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 4.0),
+          SplittedPanel(
+            padding: const EdgeInsets.only(
+                bottom: 0.0, left: 24.0, right: 24.0),
+            cardPadding: const EdgeInsets.all(4.0),
+            children: [
+              PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                onPressed: () => setState(() => settings.update(
+                    keepDataOnRelogin: !settings.keepDataOnRelogin)),
+                leading: Icon(
+                  Icons.inventory_2_rounded,
+                  size: 22.0,
+                  color: AppColors.of(context).text.withValues(
+                      alpha: settings.keepDataOnRelogin ? .95 : .25),
+                ),
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text("keep_data".i18n),
+                    Text("keep_data_sub".i18n,
+                        style: TextStyle(
+                            fontSize: 12.0,
+                            color: AppColors.of(context)
+                                .text
+                                .withValues(alpha: .5))),
+                  ],
+                ),
+                trailing: TintaSwitch(
+                  onChanged: (v) => setState(
+                      () => settings.update(keepDataOnRelogin: v)),
+                  value: settings.keepDataOnRelogin,
+                  activeColor: Theme.of(context).colorScheme.secondary,
+                ),
+                borderRadius: const BorderRadius.all(Radius.circular(12.0)),
               ),
             ],
           ),

@@ -5,7 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
-enum Status { network, maintenance, syncing, apiError }
+enum Status { network, maintenance, syncing, apiError, sessionExpired }
 
 class StatusProvider extends ChangeNotifier {
   final List<Status> _stack = [];
@@ -29,6 +29,25 @@ class StatusProvider extends ChangeNotifier {
   }
 
   Status? getStatus() => _stack.isNotEmpty ? _stack[0] : null;
+
+  // Account whose refresh token KRÉTA rejected (invalid_grant). Stored per
+  // account, so switching to another account or logging in again (new id)
+  // hides the "log in again" bar on its own.
+  String? _expiredUserId;
+  String? get expiredUserId => _expiredUserId;
+
+  void markSessionExpired(String userId) {
+    if (_expiredUserId == userId) return;
+    _expiredUserId = userId;
+    notifyListeners();
+  }
+
+  void clearSessionExpired(String userId) {
+    if (_expiredUserId != userId) return;
+    _expiredUserId = null;
+    notifyListeners();
+  }
+
   double get progress => _progress;
 
   void _handleNetworkChanges() {

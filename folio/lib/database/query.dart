@@ -1,3 +1,4 @@
+import 'package:folio/helpers/token_log.dart';
 import 'package:folio/database/token_vault.dart';
 import 'dart:convert';
 import 'package:folio/api/providers/database_provider.dart';
@@ -60,7 +61,12 @@ class DatabaseQuery {
         final row = await TokenVault.stash(id, restored.row);
         await db.update("users", row, where: "id = ?", whereArgs: [id]);
       }
-      userProvider.addUser(User.fromMap(restored.row));
+      final loaded = User.fromMap(restored.row);
+      TokenLog.add("betoltes", {
+        "rt": TokenLog.fingerprint(loaded.refreshToken),
+        "honnan": restored.needsMigration ? "adatbazis" : "tarolo",
+      });
+      userProvider.addUser(loaded);
     }
     if (userProvider
         .getUsers()

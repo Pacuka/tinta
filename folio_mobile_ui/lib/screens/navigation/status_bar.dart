@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/status_provider.dart';
+import 'package:folio/api/providers/user_provider.dart';
+import 'package:folio/models/settings.dart';
+import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'status_bar.i18n.dart';
 
 class StatusBar extends StatefulWidget {
@@ -18,7 +22,15 @@ class StatusBarState extends State<StatusBar> {
     statusProvider = Provider.of<StatusProvider>(context);
     final colorScheme = Theme.of(context).colorScheme;
 
+    final String? userId = Provider.of<UserProvider>(context).id;
     Status? currentStatus = statusProvider.getStatus();
+    // KRÉTA rejected this account's login: say so (unless offline), instead
+    // of silently showing empty or stale data.
+    if (currentStatus != Status.network &&
+        userId != null &&
+        statusProvider.expiredUserId == userId) {
+      currentStatus = Status.sessionExpired;
+    }
     final bool visible = currentStatus != null;
 
     Color barColor;
@@ -28,6 +40,7 @@ class StatusBarState extends State<StatusBar> {
     switch (currentStatus) {
       case Status.maintenance:
       case Status.apiError:
+      case Status.sessionExpired:
         barColor = colorScheme.errorContainer;
         textColor = colorScheme.onErrorContainer;
         progressColor = colorScheme.error;
@@ -51,7 +64,11 @@ class StatusBarState extends State<StatusBar> {
       height: visible ? 40.0 : 0.0,
       margin: const EdgeInsets.fromLTRB(20.0, 0, 20.0, 4.0),
       child: visible
-          ? Container(
+          ? GestureDetector(
+              onTap: currentStatus == Status.sessionExpired
+                  ? () => _askToLogInAgain(context)
+                  : null,
+              child: Container(
               decoration: BoxDecoration(
                 color: barColor,
                 borderRadius: BorderRadius.circular(36.0),
@@ -102,6 +119,10 @@ class StatusBarState extends State<StatusBar> {
                           Icon(Icons.warning_rounded,
                               size: 14.0, color: textColor),
                           const SizedBox(width: 6.0),
+                        ] else if (currentStatus == Status.sessionExpired) ...[
+                          Icon(Icons.lock_clock_rounded,
+                              size: 14.0, color: textColor),
+                          const SizedBox(width: 6.0),
                         ] else if (currentStatus == Status.network) ...[
                           Icon(Icons.wifi_off_rounded,
                               size: 14.0, color: textColor),
@@ -131,9 +152,58 @@ class StatusBarState extends State<StatusBar> {
                   ),
                 ],
               ),
-            )
+            ))
           : null,
     );
+  }
+
+  /// Opens the login screen. With "keep my data" on (default) the account
+  /// stays and the new login takes over its id; otherwise it is removed
+  /// first, as on the profile screen.
+  Future<void> _askToLogInAgain(BuildContext context) async {
+    final ok = await showTintaConfirm(
+      context,
+      title: "Session expired title".i18n,
+      message: "Session expired body".i18n,
+      confirmLabel: "Log in".i18n,
+      cancelLabel: "Cancel".i18n,
+      fallback: (dialogContext) => AlertDialog(
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        title: Text("Session expired title".i18n),
+        content: Text("Session expired body".i18n),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text("Cancel".i18n),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text("Log in".i18n),
+          ),
+        ],
+      ),
+    );
+    if (!ok || !context.mounted) return;
+    // Keep the account: the new login replaces its tokens (same id).
+    if (Provider.of<SettingsProvider>(context, listen: false)
+        .keepDataOnRelogin) {
+      Navigator.of(context).pushNamed("login_back");
+      return;
+    }
+    final user = Provider.of<UserProvider>(context, listen: false);
+    final String? userId = user.id;
+    if (userId == null) return;
+    user.removeUser(userId);
+    await Provider.of<DatabaseProvider>(context, listen: false)
+        .store
+        .removeUser(userId);
+    if (!context.mounted) return;
+    if (user.getUsers().isNotEmpty) {
+      Navigator.of(context).pushNamed("login_back");
+    } else {
+      Navigator.of(context).pushNamedAndRemoveUntil("login", (_) => false);
+    }
   }
 
   String _statusString(Status? status) {
@@ -146,6 +216,8 @@ class StatusBarState extends State<StatusBar> {
         return "KRETA API error".i18n;
       case Status.network:
         return "No connection".i18n;
+      case Status.sessionExpired:
+        return "Session expired".i18n;
       default:
         return "";
     }

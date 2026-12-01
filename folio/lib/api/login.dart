@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print, use_build_context_synchronously
 
+import 'package:folio/helpers/token_log.dart';
 import 'package:folio/models/kreta_auth_app.dart';
 import 'package:folio/utils/jwt.dart';
 import 'package:folio_kreta_api/providers/absence_provider.dart';
@@ -11,6 +12,7 @@ import 'package:folio_kreta_api/providers/message_provider.dart';
 import 'package:folio_kreta_api/providers/note_provider.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
+import 'package:folio/api/providers/status_provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/models/user.dart';
@@ -108,6 +110,19 @@ Future newLoginAPI({
           user.idpApplication = idpApplication ?? '';
           user.idpRememberBrowser = idpRememberBrowser ?? '';
 
+          // Re-login of an account already on the phone (expired session):
+          // keep its id and profile instead of starting a second, empty one.
+          final users = Provider.of<UserProvider>(context, listen: false);
+          if (Provider.of<SettingsProvider>(context, listen: false)
+              .keepDataOnRelogin) {
+            for (final old in users.getUsers()) {
+              if (isSameAccount(old, user)) {
+                keepAccountData(user, old);
+                break;
+              }
+            }
+          }
+
           if (onLogin != null) onLogin(user);
 
           // Store User in the database
@@ -116,6 +131,13 @@ Future newLoginAPI({
           await dbProvider.store.storeUser(user);
           Provider.of<UserProvider>(context, listen: false).addUser(user);
           Provider.of<UserProvider>(context, listen: false).setUser(user.id);
+          TokenLog.add("belepes", {
+            "rt": TokenLog.fingerprint(user.refreshToken),
+            "lejar": res["expires_in"],
+          });
+          // A kept account (same id) must lose its "log in again" bar.
+          Provider.of<StatusProvider>(context, listen: false)
+              .clearSessionExpired(user.id);
 
           // Get user data
           try {

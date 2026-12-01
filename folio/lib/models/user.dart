@@ -232,3 +232,20 @@ class User {
     };
   }
 }
+
+/// The same KRÉTA account (same student or parent login in the same school).
+bool isSameAccount(User a, User b) =>
+    a.username == b.username &&
+    a.instituteCode == b.instituteCode &&
+    a.role == b.role;
+
+/// A fresh login of an account that is already on the phone (e.g. after its
+/// session expired): keeps the old account's id, so everything stored under
+/// it (renamed subjects, goals, notes …) stays linked, and its profile
+/// (nickname, picture, grade streak). The new tokens are kept.
+void keepAccountData(User fresh, User old) {
+  fresh.id = old.id;
+  fresh.nickname = old.nickname;
+  fresh.picture = old.picture;
+  fresh.gradeStreak = old.gradeStreak;
+}

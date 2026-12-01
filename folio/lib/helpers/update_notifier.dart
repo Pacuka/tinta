@@ -1,3 +1,4 @@
+import 'package:folio/helpers/token_log.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
@@ -114,6 +115,7 @@ class UpdateNotifier {
   /// from the database. Only used when no app instance holds the tokens.
   static Future<void> runHeadless() async {
     DartPluginRegistrant.ensureInitialized();
+    TokenLog.origin = "hatter";
     await Config.initDeviceUserAgent();
     await FakeKreta.load(); // test builds: stay on the fake server
     final database = DatabaseProvider();
