@@ -50,6 +50,7 @@ import 'package:folio_mobile_ui/common/widgets/update/update_viewable.dart';
 import 'package:folio_mobile_ui/screens/settings/live_activity_consent_dialog.dart';
 import 'package:folio_mobile_ui/screens/settings/navbar_order_screen.dart';
 import 'package:folio_mobile_ui/screens/settings/privacy_view.dart';
+import 'package:folio/helpers/bug_report.dart';
 import 'package:folio_mobile_ui/screens/settings/settings_helper.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
@@ -2625,6 +2626,9 @@ class SettingsScreenState extends State<SettingsScreen>
       _SettingsSection(
         category: 'about',
         searchTerms: [
+          'hiba',
+          'hibabejelentés',
+          'bug',
           'adatvédelem',
           'privacy',
           'github',
@@ -2640,13 +2644,34 @@ class SettingsScreenState extends State<SettingsScreen>
           cardPadding: const EdgeInsets.all(4.0),
           children: [
             PanelButton(
+              leading: Icon(Icons.bug_report_rounded,
+                  size: 22.0,
+                  color: AppColors.of(context).text.withValues(alpha: 0.95)),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text("bug_report".i18n),
+                  Text("bug_report_sub".i18n,
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color: AppColors.of(context)
+                              .text
+                              .withValues(alpha: .5))),
+                ],
+              ),
+              onPressed: () => shareBugReport(),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+            ),
+            PanelButton(
               leading: Icon(Icons.lock_outline_rounded,
                   size: 22.0,
                   color: AppColors.of(context).text.withValues(alpha: 0.95)),
               title: Text("privacy".i18n),
               onPressed: () => _openPrivacy(context),
               borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+                  top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
             ),
             PanelButton(
               leading: Icon(Icons.language_rounded,

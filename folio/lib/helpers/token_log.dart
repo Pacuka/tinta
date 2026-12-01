@@ -34,12 +34,25 @@ class TokenLog {
         for (final e in fields.entries) "${e.key}=${e.value}",
       ].join(" ");
 
+  /// The log file (it may not exist yet); null if no folder is available.
+  static Future<File?> file() async {
+    try {
+      // Android: app-specific external folder (readable with adb). iOS has
+      // none (it throws), so the app's own support folder.
+      Directory? dir;
+      if (Platform.isAndroid) dir = await getExternalStorageDirectory();
+      dir ??= await getApplicationSupportDirectory();
+      return File("${dir.path}/$fileName");
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<void> add(String event,
       [Map<String, Object?> fields = const {}]) async {
     try {
-      final dir = await getExternalStorageDirectory() ??
-          await getApplicationSupportDirectory();
-      final file = File("${dir.path}/$fileName");
+      final file = await TokenLog.file();
+      if (file == null) return;
       if (await file.exists() && await file.length() > _maxBytes) {
         final text = await file.readAsString();
         await file.writeAsString(text.substring(text.length ~/ 2));
