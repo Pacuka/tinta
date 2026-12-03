@@ -3,7 +3,6 @@ import 'package:animations/animations.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/models/settings.dart';
-import 'package:folio/utils/format.dart';
 import 'package:folio_kreta_api/client/client.dart';
 import 'package:folio_kreta_api/models/week.dart';
 import 'package:folio_kreta_api/providers/school_calendar_provider.dart';
@@ -28,6 +27,7 @@ import 'package:flutter/services.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:folio/helpers/timetable_labels.dart';
 import 'package:folio/helpers/timetable_insights.dart';
 import 'package:folio_mobile_ui/pages/timetable/break_card.dart';
 import 'dart:async';
@@ -239,9 +239,7 @@ class TimetablePageState extends State<TimetablePage>
     final dayLabels = _controller.days != null
         ? List<String>.generate(
             _controller.days!.length,
-            (i) => DateFormat("EEEE", locale)
-                .format(_controller.days![i].first.date)
-                .capital(),
+            (i) => dayTabLabel(_controller.days![i].first.date, locale),
           )
         : <String>[];
     final swapDescPerDay = _controller.days != null
@@ -478,12 +476,17 @@ Container(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
-                                  label.substring(0, 1),
-                                  style: const TextStyle(
-                                    fontSize: 20.0,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.1,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    label,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: const TextStyle(
+                                      fontSize: 20.0,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.1,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 2.0),

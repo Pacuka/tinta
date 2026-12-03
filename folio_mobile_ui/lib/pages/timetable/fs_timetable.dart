@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:folio/helpers/subject.dart';
+import 'package:folio/helpers/timetable_labels.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/controllers/timetable_controller.dart';
@@ -10,7 +11,6 @@ import 'package:folio_mobile_ui/common/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/utils/format.dart';
-import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:provider/provider.dart';
@@ -56,10 +56,7 @@ class _FSTimetableState extends State<FSTimetable> {
     final everyLesson = days.expand((x) => x).toList();
     everyLesson.sort((a, b) => a.start.compareTo(b.start));
 
-    final int maxLessonCount = days.fold(
-        0,
-        (a, b) => math.max(
-            a, b.where((l) => l.subject.id != "" || l.isEmpty).length));
+    final int lessonRows = lessonRowCount(days);
 
     const prefixw = 45;
     const padding = prefixw + 6 * 2;
@@ -74,7 +71,7 @@ class _FSTimetableState extends State<FSTimetable> {
       body: ListView.builder(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 24.0),
-        itemCount: maxLessonCount + 2,
+        itemCount: lessonRows + 2,
         itemBuilder: (context, index) {
           List<Widget> columns = [];
           for (int dayIndex = -1; dayIndex < days.length; dayIndex++) {
