@@ -161,7 +161,7 @@ struct LockScreenCardView: View {
                         Text(text.nextLessonLine)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .lineLimit(state.description.isEmpty ? 2 : 1)
                     }
                 } else {
                     Text("Ez az utolsó óra! Kitartást!")
@@ -267,7 +267,7 @@ struct ExpandedCenterView: View {
     }
 
     private var detail: String {
-        if text.isBeforeFirstLesson { return "" }
+        if text.isBeforeFirstLesson { return state.nextSubject }
         if text.isBreak { return state.description }
         return state.subtitle
     }
@@ -296,13 +296,24 @@ struct ExpandedBottomView: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            if text.hasNextLesson {
+            if text.isBeforeFirstLesson {
+                // The subject is already in the centre; only the room here.
+                if !state.nextRoom.trimmingCharacters(in: .whitespaces).isEmpty {
+                    HStack(spacing: 4) {
+                        Text("Terem:")
+                            .foregroundStyle(.secondary)
+                        Text(state.nextRoom)
+                            .fontWeight(.semibold)
+                    }
+                    .font(.subheadline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                }
+            } else if text.hasNextLesson {
                 HStack(spacing: 4) {
-                    Text(text.isBeforeFirstLesson ? "Terem:" : "Következő:")
+                    Text("Következő:")
                         .foregroundStyle(.secondary)
-                    Text(text.isBeforeFirstLesson
-                         ? (state.nextRoom.isEmpty ? state.nextSubject : "\(state.nextSubject) - \(state.nextRoom)")
-                         : text.nextLessonLine)
+                    Text(text.nextLessonLine)
                         .fontWeight(.semibold)
                 }
                 .font(.subheadline)
@@ -321,6 +332,7 @@ struct ExpandedBottomView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .padding(.horizontal, 10)
     }
 }
 
