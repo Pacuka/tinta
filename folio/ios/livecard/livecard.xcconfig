@@ -1,0 +1,3 @@
+// Gives the Live Activity extension the app's version (pubspec.yaml), so
+// CFBundleVersion / CFBundleShortVersionString match the Runner app.
+#include "../Flutter/Generated.xcconfig"

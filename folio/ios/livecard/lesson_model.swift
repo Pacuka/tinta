@@ -12,7 +12,8 @@ public struct LessonData {
     var date: ClosedRange<Date>
     var nextSubject: String
     var nextRoom: String
-    
+    var remaining: String
+
     init(from dictionary: [String: Any]) {
         self.color = dictionary["color"] as? String ?? ""
         self.icon = dictionary["icon"] as? String ?? ""
@@ -22,6 +23,7 @@ public struct LessonData {
         self.description = dictionary["description"] as? String ?? ""
         self.nextSubject = dictionary["nextSubject"] as? String ?? ""
         self.nextRoom = dictionary["nextRoom"] as? String ?? ""
+        self.remaining = dictionary["remaining"] as? String ?? ""
         
         if let startDateStr = dictionary["startDate"] as? String, let startDateInt = Int(startDateStr) {
             self.startDate = Date(timeIntervalSince1970: TimeInterval(startDateInt) / 1000)

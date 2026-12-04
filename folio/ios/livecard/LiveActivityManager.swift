@@ -16,6 +16,8 @@ public struct LiveActivitiesAppAttributes: ActivityAttributes, Identifiable {
         var date: ClosedRange<Date>
         var nextSubject: String
         var nextRoom: String
+        /// "Ezután még 3 óra" style line; optional so older states decode.
+        var remaining: String? = nil
     }
 
     public var id = UUID()
@@ -47,7 +49,8 @@ final class LiveActivityManager {
                     endDate: globalLessonData.endDate,
                     date: globalLessonData.date,
                     nextSubject: globalLessonData.nextSubject,
-                    nextRoom: globalLessonData.nextRoom
+                    nextRoom: globalLessonData.nextRoom,
+                    remaining: globalLessonData.remaining
                 )
 
                 let activityContent = ActivityContent(
@@ -115,7 +118,8 @@ final class LiveActivityManager {
                     endDate: globalLessonData.endDate,
                     date: globalLessonData.date,
                     nextSubject: globalLessonData.nextSubject,
-                    nextRoom: globalLessonData.nextRoom
+                    nextRoom: globalLessonData.nextRoom,
+                    remaining: globalLessonData.remaining
                 )
 
                 let activityContent = ActivityContent(
@@ -146,7 +150,8 @@ final class LiveActivityManager {
                         endDate: globalLessonData.endDate,
                         date: globalLessonData.date,
                         nextSubject: globalLessonData.nextSubject,
-                        nextRoom: globalLessonData.nextRoom
+                        nextRoom: globalLessonData.nextRoom,
+                        remaining: globalLessonData.remaining
                     )
 
                     await activity.end(

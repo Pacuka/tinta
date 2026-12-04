@@ -66,78 +66,115 @@ extension Color {
     }
 }
 
-struct LockScreenLiveActivityView: View {
-    let context: ActivityViewContext<LiveActivitiesAppAttributes>
+typealias LiveState = LiveActivitiesAppAttributes.ContentState
 
-    private var isExpired: Bool {
-        context.state.endDate <= Date()
+/// What the card shows, derived once from the state so the Lock Screen and
+/// the Dynamic Island word things the same way.
+struct LiveCardText {
+    let state: LiveState
+
+    var isBeforeFirstLesson: Bool { state.title.contains("Az első órádig") }
+    var isBreak: Bool { state.title == "Szünet" }
+
+    var hasNextLesson: Bool {
+        !state.nextSubject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    private var hasNextLesson: Bool {
-        !context.state.nextSubject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    var remaining: String {
+        (state.remaining ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var nextLessonLine: String {
-        if context.state.nextRoom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return context.state.nextSubject
+    /// "Fizika - 122", or just the subject when there is no room.
+    var nextLessonLine: String {
+        if state.nextRoom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return state.nextSubject
         }
-
-        return "\(context.state.nextSubject) - \(context.state.nextRoom)"
+        return "\(state.nextSubject) - \(state.nextRoom)"
     }
+
+    /// "2. Matematika" (the index from Dart already ends with ". ").
+    var lessonTitle: String {
+        let index = state.index.trimmingCharacters(in: .whitespaces)
+        return index.isEmpty ? state.title : "\(index) \(state.title)"
+    }
+
+    func isEnded(stale: Bool) -> Bool {
+        stale || state.endDate <= Date()
+    }
+}
+
+/// The Lock Screen / notification banner card. Takes the plain state (not the
+/// ActivityKit context) so a test app can render it in a normal window.
+struct LockScreenCardView: View {
+    let state: LiveState
+    let isStale: Bool
+
+    private var text: LiveCardText { LiveCardText(state: state) }
 
     private var countdownFont: Font {
         // h:mm:ss needs more space than mm:ss
-        let remaining = max(0, context.state.endDate.timeIntervalSinceNow)
+        let remaining = max(0, state.endDate.timeIntervalSinceNow)
         return remaining >= 3600 ? .title3 : .title2
     }
 
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
             // Ikon
-            Image(systemName: context.state.icon)
+            Image(systemName: state.icon)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 28, height: 28)
-                .foregroundStyle(Color.lockScreenAccent(hex: context.state.color))
+                .foregroundStyle(Color.lockScreenAccent(hex: state.color))
                 .padding(.leading, 16)
 
             VStack(alignment: .leading, spacing: 3) {
                 // Jelenlegi óra
-                if context.state.title.contains("Az első órádig") {
-                    Text(context.state.title)
+                if text.isBeforeFirstLesson {
+                    Text(state.title)
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(2)
-                } else if context.state.title == "Szünet" {
-                    Text(context.state.title)
+                } else if text.isBreak {
+                    Text(state.title)
                         .font(.system(size: 15, weight: .bold))
                 } else {
-                    Text("\(context.state.index) \(context.state.title) - \(context.state.subtitle)")
+                    Text(state.subtitle.isEmpty
+                         ? text.lessonTitle
+                         : "\(text.lessonTitle) - \(state.subtitle)")
                         .font(.system(size: 15, weight: .bold))
                         .lineLimit(2)
                 }
 
                 // Leírás
-                if !context.state.description.isEmpty {
-                    Text(context.state.description)
+                if !state.description.isEmpty {
+                    Text(state.description)
                         .font(.system(size: 13))
-                        .lineLimit(2)
+                        .lineLimit(text.remaining.isEmpty ? 2 : 1)
                         .foregroundStyle(.secondary)
                 }
 
                 // Következő óra
-                if hasNextLesson {
+                if text.hasNextLesson {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.right")
                             .font(.system(size: 8, weight: .semibold))
                             .foregroundStyle(.secondary)
-                        Text(nextLessonLine)
+                        Text(text.nextLessonLine)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
                 } else {
                     Text("Ez az utolsó óra! Kitartást!")
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
+                }
+
+                // Hány óra van még hátra
+                if !text.remaining.isEmpty {
+                    Text(text.remaining)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
             .padding(.horizontal, 12)
@@ -147,7 +184,7 @@ struct LockScreenLiveActivityView: View {
             Spacer(minLength: 4)
 
             // Visszaszámláló
-            if isExpired || context.isStale {
+            if text.isEnded(stale: isStale) {
                 // Without push nothing advances the card while the app is
                 // closed: tapping it opens Tinta, which updates it.
                 VStack(alignment: .trailing, spacing: 2) {
@@ -165,7 +202,7 @@ struct LockScreenLiveActivityView: View {
                 .layoutPriority(1)
                 .padding(.trailing, 16)
             } else {
-                Text(timerInterval: context.state.date, countsDown: true)
+                Text(timerInterval: state.date, countsDown: true)
                     .multilineTextAlignment(.trailing)
                     .frame(minWidth: 86, maxWidth: 100, alignment: .trailing)
                     .font(countdownFont)
@@ -176,19 +213,137 @@ struct LockScreenLiveActivityView: View {
                     .padding(.trailing, 16)
             }
         }
-//        .activityBackgroundTint(
-//            context.state.color != "#676767"
-//            ? Color(hex: context.state.color)
-//            : Color.clear
-//        )
-        .activityBackgroundTint(
-          Color.clear
-        )
         // Text uses the system styles: iOS keeps .primary/.secondary
         // readable on the Lock Screen glass in light and dark, whatever the
         // wallpaper. The theme colour (often very dark, e.g. dark green) made
         // the text vanish on a dark wallpaper, so it is only on the icon now.
         .foregroundStyle(.primary)
+    }
+}
+
+struct LockScreenLiveActivityView: View {
+    let context: ActivityViewContext<LiveActivitiesAppAttributes>
+
+    var body: some View {
+        LockScreenCardView(state: context.state, isStale: context.isStale)
+            .activityBackgroundTint(Color.clear)
+    }
+}
+
+/// Progress ring with the subject icon in the middle.
+struct LessonRing: View {
+    let state: LiveState
+    let size: CGFloat
+    let iconSize: CGFloat
+
+    var body: some View {
+        ProgressView(
+            timerInterval: state.date,
+            countsDown: true,
+            label: { EmptyView() },
+            currentValueLabel: {
+                Image(systemName: state.icon)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: iconSize, height: iconSize)
+            }
+        )
+        .progressViewStyle(.circular)
+        .frame(width: size, height: size)
+    }
+}
+
+// MARK: Dynamic Island, expanded
+
+struct ExpandedCenterView: View {
+    let state: LiveState
+
+    private var text: LiveCardText { LiveCardText(state: state) }
+
+    private var headline: String {
+        if text.isBeforeFirstLesson { return "Az első órád" }
+        if text.isBreak { return "Szünet" }
+        return text.lessonTitle
+    }
+
+    private var detail: String {
+        if text.isBeforeFirstLesson { return "" }
+        if text.isBreak { return state.description }
+        return state.subtitle
+    }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(headline)
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            if !detail.isEmpty {
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+struct ExpandedBottomView: View {
+    let state: LiveState
+
+    private var text: LiveCardText { LiveCardText(state: state) }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            if text.hasNextLesson {
+                HStack(spacing: 4) {
+                    Text(text.isBeforeFirstLesson ? "Terem:" : "Következő:")
+                        .foregroundStyle(.secondary)
+                    Text(text.isBeforeFirstLesson
+                         ? (state.nextRoom.isEmpty ? state.nextSubject : "\(state.nextSubject) - \(state.nextRoom)")
+                         : text.nextLessonLine)
+                        .fontWeight(.semibold)
+                }
+                .font(.subheadline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            } else {
+                Text("Ez az utolsó óra! Kitartást!")
+                    .font(.subheadline)
+                    .lineLimit(1)
+            }
+            if !text.remaining.isEmpty {
+                Text(text.remaining)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+struct CountdownOrEnded: View {
+    let state: LiveState
+    let isStale: Bool
+    let font: Font
+    let width: CGFloat
+
+    var body: some View {
+        Group {
+            if LiveCardText(state: state).isEnded(stale: isStale) {
+                Text("Vége")
+            } else {
+                Text(timerInterval: state.date, countsDown: true)
+                    .monospacedDigit()
+            }
+        }
+        .font(font)
+        .multilineTextAlignment(.center)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(width: width)
     }
 }
 
@@ -200,266 +355,36 @@ struct LiveCardWidget: Widget {
             LockScreenLiveActivityView(context: context)
             /// Dynamic Island
         } dynamicIsland: { context in
-
-            /// Expanded
-            return DynamicIsland {
+            DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack {
-                        Spacer()
-                        ProgressView(
-                            timerInterval: context.state.date,
-                            countsDown: true,
-                            label: {
-                                Image(systemName: context.state.icon)
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: CGFloat(32), height: CGFloat(32))
-                            },
-                            currentValueLabel: {
-                                Image(systemName: context.state.icon)
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: CGFloat(32), height: CGFloat(32))
-                            }
-                        ).progressViewStyle(.circular)
-                    }
+                    LessonRing(state: context.state, size: 44, iconSize: 20)
+                        .padding(.leading, 4)
                 }
-              DynamicIslandExpandedRegion(.center) {
-                VStack(alignment: .center) {
-                  // Első óra előtti expanded DynamicIsland
-                  if(context.state.title.contains("Az első órádig")) {
-                    Text("Az első órád:")
-                      .font(.body)
-                      .bold()
-                      .padding(.trailing, -15)
-                    MultilineTextView(text: "\(context.state.nextSubject)", limit: 25)
-                      .font(.body)
-                      .padding(.trailing, -25)
-                    
-                    Text("Ebben a teremben:")
-                      .font(.body)
-                      .bold()
-                      .padding(.leading, 15)
-                    Text(context.state.nextRoom)
-                      .font(.body)
-                      .padding(.leading, 15)
-                  } else if(context.state.title == "Szünet") {
-                    // Amikor szünet van, expanded DynamicIsland
-                    Text(context.state.title)
-                      .lineLimit(1)
-                      .font(.body)
-                      .bold()
-                      .padding(.leading, 15)
-                    
-                    Spacer(minLength: 5)
-                    Text("Következő óra és terem:")
-                      .font(.system(size: 13))
-                      .padding(.leading, 25)
-                    Text(context.state.nextSubject)
-                      .font(.caption)
-                      .padding(.leading, 15)
-                    Text(context.state.nextRoom)
-                      .font(.caption2)
-                      .padding(.leading, 15)
-                    
-                  } else {
-                    // Amikor óra van, expanded DynamicIsland
-                    MultilineTextView(text: "\(context.state.index) \(context.state.title) - \(context.state.subtitle)", limit: 25)
-                      .lineLimit(1)
-                      .font(.body)
-                      .bold()
-                      .padding(.trailing, -35)
-                    
-                    Spacer(minLength: 2)
-                    
-                    if(!context.state.nextSubject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
-                      Text("Következő óra és terem:")
-                        .font(.system(size: 14))
-                        .padding(.trailing, -45)
-                      Spacer(minLength: 2)
-
-                      let nextLessonLine = context.state.nextRoom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        ? context.state.nextSubject
-                        : "\(context.state.nextSubject) - \(context.state.nextRoom)"
-
-                      Text(nextLessonLine)
-                        .modifier(DynamicFontSizeModifier(text: nextLessonLine))
-                        .padding(.trailing, 35)
-                    } else {
-                      Text("Ez az utolsó óra! Kitartást!")
-                        .font(.system(size: 14))
-                        .padding(.trailing, -30)
-                    }
-                  }
-                  
-                  
-                }.padding(EdgeInsets(top: 0.0, leading: 5.0, bottom: 0.0, trailing: 0.0))
-                
-              }
-
-                /// Compact
-        } compactLeading: {
-                  Image(systemName: context.state.icon)
+                DynamicIslandExpandedRegion(.trailing) {
+                    CountdownOrEnded(state: context.state, isStale: context.isStale,
+                                     font: .title3, width: 72)
+                        .frame(height: 44)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    ExpandedCenterView(state: context.state)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    ExpandedBottomView(state: context.state)
+                        .padding(.top, 4)
+                }
+            } compactLeading: {
+                Image(systemName: context.state.icon)
+            } compactTrailing: {
+                CountdownOrEnded(state: context.state, isStale: context.isStale,
+                                 font: .caption2, width: 52)
+            } minimal: {
+                LessonRing(state: context.state, size: 22, iconSize: 12)
             }
-        compactTrailing: {
-            if context.state.endDate <= Date() {
-                Text("Vége")
-                    .multilineTextAlignment(.center)
-                    .frame(width: 52)
-                    .font(.caption2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            } else {
-                Text(timerInterval: context.state.date, countsDown: true)
-                    .multilineTextAlignment(.center)
-                    .frame(width: 52)
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-
-            /// Collapsed
-        } minimal: {
-            VStack(alignment: .center, content: {
-                ProgressView(
-                    timerInterval: context.state.date,
-                    countsDown: true,
-                    label: {
-                        Image(systemName: context.state.icon)
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: CGFloat(12), height: CGFloat(12))
-                    },
-                    currentValueLabel: {
-                        Image(systemName: context.state.icon)
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: CGFloat(12), height: CGFloat(12))
-                    }
-                ).progressViewStyle(.circular)
-            })
-        }
-        .keylineTint(
-            context.state.color != "#676767"
-            ? Color(hex: context.state.color)
-            : Color.clear
-           )
+            .keylineTint(
+                context.state.color != "#676767"
+                ? Color(hex: context.state.color)
+                : Color.clear
+            )
         }
     }
-}
-
-struct MultilineTextView: View {
-    var text: String
-    var limit: Int = 20 // default is 20 character
-
-    var body: some View {
-        let words = text.split(separator: " ")
-        var currentLine = ""
-        var lines: [String] = []
-
-        for word in words {
-            if (currentLine.count + word.count + 1) > limit {
-                lines.append(currentLine)
-                currentLine = ""
-            }
-            if !currentLine.isEmpty {
-                currentLine += " "
-            }
-            currentLine += word
-        }
-        if !currentLine.isEmpty {
-            lines.append(currentLine)
-        }
-
-        return VStack(alignment: .center) {
-            ForEach(lines, id: \.self) { line in
-                Text(line)
-            }
-          Spacer(minLength: 1)
-        }
-    }
-}
-
-struct DynamicFontSizeModifier: ViewModifier {
-    var text: String
-
-    func body(content: Content) -> some View {
-        content
-            .font(.system(size: fontSize(for: text)))
-    }
-
-    private func fontSize(for text: String) -> CGFloat {
-        let length = text.count
-        if length < 10 {
-            return 12
-        } else if length < 20 {
-            return 12
-        } else {
-            return 11
-        }
-    }
-}
-
-struct LiveCardWidget_Previews: PreviewProvider {
-
-    static let attributes = LiveActivitiesAppAttributes()
-    
-    static let duringLessonExmaple = LiveActivitiesAppAttributes.ContentState(
-      color: "#FF5733",
-      icon: "bell",
-      index: "1.",
-      title: "Math Class",
-      subtitle: "101",
-      description: "Algebra lesson",
-      startDate: Date(),
-      endDate: Date().addingTimeInterval(3000),
-      date: Date()...Date().addingTimeInterval(3000), // 50 minutes later
-      nextSubject: "Physics",
-      nextRoom: "102"
-    )
-  
-    static let inBreak = LiveActivitiesAppAttributes.ContentState(
-      color: "#FF5733",
-      icon: "house",
-      index: "",
-      title: "Szünet",
-      subtitle: "Menj a(z) 122 terembe.",
-      description: "",
-      startDate: Date(),
-      endDate: Date().addingTimeInterval(3000),
-      date: Date()...Date().addingTimeInterval(3000), // 50 minutes later
-      nextSubject: "Physics",
-      nextRoom: "122"
-    )
-  
-    static let lastLesson = LiveActivitiesAppAttributes.ContentState(
-      color: "#00ff00",
-      icon: "bell",
-      index: "6.",
-      title: "Math Class",
-      subtitle: "",
-      description: "Lorem Ipsum",
-      startDate: Date(),
-      endDate: Date().addingTimeInterval(3000),
-      date: Date()...Date().addingTimeInterval(3000), // 50 minutes later
-      nextSubject: "",
-      nextRoom: ""
-    )
-
-    static var previews: some View {
-      // Dynamic Island Compact
-      Group {
-        attributes
-          .previewContext(duringLessonExmaple, viewKind: .dynamicIsland(.compact))
-          .previewDisplayName("During Lesson")
-        attributes
-          .previewContext(inBreak, viewKind: .dynamicIsland(.compact))
-          .previewDisplayName("In Break")
-        attributes
-          .previewContext(lastLesson, viewKind: .dynamicIsland(.compact))
-          .previewDisplayName("During Last Lesson")
-      }
-    }
-    
 }

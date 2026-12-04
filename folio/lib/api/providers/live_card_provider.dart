@@ -116,8 +116,29 @@ class LiveCardProvider extends ChangeNotifier {
     }
   }
 
+  /// The "how many lessons are left today" line for the Live Activity.
+  /// [lessonsAfterNow] counts the lessons of today that have not started yet.
+  /// Empty when the next-lesson line already says everything (0 or 1 left).
+  static String remainingText(LiveCardState state, int lessonsAfterNow) {
+    switch (state) {
+      case LiveCardState.morning:
+      case LiveCardState.afternoon:
+      case LiveCardState.night:
+        return lessonsAfterNow >= 1 ? "Ma $lessonsAfterNow órád lesz" : "";
+      case LiveCardState.duringLesson:
+        return lessonsAfterNow >= 2 ? "Ezután még $lessonsAfterNow óra" : "";
+      case LiveCardState.duringBreak:
+        return lessonsAfterNow >= 2
+            ? "Még $lessonsAfterNow óra van hátra"
+            : "";
+      default:
+        return "";
+    }
+  }
+
   Map<String, String> toMap() {
     String color = '#${_settings.liveActivityColor.toHexString().substring(2)}';
+    final remaining = remainingText(currentState, nextLessons?.length ?? 0);
 
     switch (currentState) {
       case LiveCardState.morning:
@@ -142,6 +163,7 @@ class LiveCardProvider extends ChangeNotifier {
                   ShortSubject.resolve(subject: nextLesson?.subject).capital()
               : "",
           "nextRoom": nextLesson?.room.replaceAll("_", " ") ?? "",
+          "remaining": remaining,
         };
 
       case LiveCardState.afternoon:
@@ -166,6 +188,7 @@ class LiveCardProvider extends ChangeNotifier {
                   ShortSubject.resolve(subject: nextLesson?.subject).capital()
               : "",
           "nextRoom": nextLesson?.room.replaceAll("_", " ") ?? "",
+          "remaining": remaining,
         };
 
       case LiveCardState.night:
@@ -190,6 +213,7 @@ class LiveCardProvider extends ChangeNotifier {
                   ShortSubject.resolve(subject: nextLesson?.subject).capital()
               : "",
           "nextRoom": nextLesson?.room.replaceAll("_", " ") ?? "",
+          "remaining": remaining,
         };
 
       case LiveCardState.duringLesson:
@@ -219,6 +243,7 @@ class LiveCardProvider extends ChangeNotifier {
                   ShortSubject.resolve(subject: nextLesson?.subject).capital()
               : "",
           "nextRoom": nextLesson?.room.replaceAll("_", " ") ?? "",
+          "remaining": remaining,
         };
       case LiveCardState.duringBreak:
         final iconFloorMap = {
@@ -250,6 +275,7 @@ class LiveCardProvider extends ChangeNotifier {
                   : "")
               .capital(),
           "nextRoom": nextLesson?.room.replaceAll("_", " ") ?? "",
+          "remaining": remaining,
           "index": "",
           "subtitle": "",
         };
