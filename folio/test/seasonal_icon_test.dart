@@ -17,13 +17,19 @@ void main() {
 
   test('időszakok és határaik', () {
     expect(on(2026, 11, 30), kDefaultIcon);
-    expect(on(2026, 12, 1), 'karacsony'); // Mikulás-sapka
+    expect(on(2026, 12, 1), 'tel'); // tél december 1-jétől
+    expect(on(2026, 12, 3), 'tel');
+    expect(on(2026, 12, 4), 'karacsony'); // Mikulás-sapka dec. 4–6.
     expect(on(2026, 12, 6), 'karacsony');
-    expect(on(2026, 12, 7), 'fenyo');
+    expect(on(2026, 12, 7), 'tel');
+    expect(on(2026, 12, 23), 'tel');
+    expect(on(2026, 12, 24), 'fenyo'); // karácsonyfa dec. 24–26.
     expect(on(2026, 12, 26), 'fenyo');
-    expect(on(2026, 12, 27), 'szilveszter');
-    expect(on(2027, 1, 2), 'szilveszter');
-    expect(on(2027, 1, 3), 'tel');
+    expect(on(2026, 12, 27), 'tel');
+    expect(on(2026, 12, 30), 'tel');
+    expect(on(2026, 12, 31), 'szilveszter'); // újév dec. 31. – jan. 1.
+    expect(on(2027, 1, 1), 'szilveszter');
+    expect(on(2027, 1, 2), 'tel');
     expect(on(2027, 2, 14), 'valentin');
     expect(on(2027, 2, 28), 'tel');
     expect(on(2028, 2, 29), 'tel'); // szökőév

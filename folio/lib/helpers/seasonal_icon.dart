@@ -104,9 +104,8 @@ String seasonalIconFor(DateTime now,
   if (day == d(8, 20) || day == d(10, 23)) return 'froccs';
 
   // 2: rövid időszakok
-  if (inSpan(d(12, 27), d(12, 31)) || inSpan(d(1, 1), d(1, 2))) {
-    return 'szilveszter';
-  }
+  // újév: dec. 31. – jan. 1.
+  if (day == d(12, 31) || day == d(1, 1)) return 'szilveszter';
   if (day == d(2, 14)) return 'valentin';
   final easter = easterSunday(y);
   if (inSpan(DateTime(y, easter.month, easter.day - 7),
@@ -119,10 +118,12 @@ String seasonalIconFor(DateTime now,
   if (inSpan(d(10, 25), d(10, 31))) return 'halloween';
 
   // 3: hosszú időszakok
-  // Mikulás-sapka dec. 6-ig, utána fenyő (2026-12-01)
-  if (inSpan(d(12, 1), d(12, 6))) return 'karacsony';
-  if (inSpan(d(12, 7), d(12, 26))) return 'fenyo';
-  if (inSpan(d(1, 3), DateTime(y, 3, 0))) return 'tel'; // febr. utolsó napja
+  // Mikulás-sapka dec. 4–6., karácsonyfa dec. 24–26., közben és utána tél
+  // (2026-12-10)
+  if (inSpan(d(12, 4), d(12, 6))) return 'karacsony';
+  if (inSpan(d(12, 24), d(12, 26))) return 'fenyo';
+  if (inSpan(d(12, 1), d(12, 31))) return 'tel';
+  if (inSpan(d(1, 2), DateTime(y, 3, 0))) return 'tel'; // febr. utolsó napja
 
   return kDefaultIcon;
 }
