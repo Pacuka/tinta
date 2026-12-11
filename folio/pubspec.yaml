@@ -3,7 +3,7 @@ description: "Egy nem hivatalos e-KRÉTA kliens, diákoktól diákoknak."
 homepage: https://github.com/Pacuka/tinta
 publish_to: "none"
 
-version: 1.8.1+15
+version: 1.8.2+16
 
 environment:
   sdk: ^3.6.0
