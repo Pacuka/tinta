@@ -35,6 +35,18 @@ void main() {
     expect(parseNotificationPayload(notificationPayload("timetable")),
         ("timetable", null));
   });
+  test('continuous checks: every 5 minutes in the daytime only', () {
+    final n = UpdateNotifier.nextContinuous;
+    expect(n(DateTime(2026, 12, 14, 10, 0)), DateTime(2026, 12, 14, 10, 5));
+    expect(n(DateTime(2026, 12, 14, 20, 50)), DateTime(2026, 12, 14, 20, 55));
+    // 20:58 + 5 = 21:03, too late: tomorrow 06:00
+    expect(n(DateTime(2026, 12, 14, 20, 58)), DateTime(2026, 12, 15, 6, 0));
+    expect(n(DateTime(2026, 12, 14, 23, 30)), DateTime(2026, 12, 15, 6, 0));
+    // after midnight: the same day 06:00
+    expect(n(DateTime(2026, 12, 15, 2, 0)), DateTime(2026, 12, 15, 6, 0));
+    expect(n(DateTime(2026, 12, 15, 5, 57)), DateTime(2026, 12, 15, 6, 2));
+  });
+
   test('payload of another account', () {
     final p = withAccount(notificationPayload("grade", "a:b"), "u-1");
     expect(p, "user=u-1;grade:a:b");

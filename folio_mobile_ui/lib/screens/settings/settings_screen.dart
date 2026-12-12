@@ -585,6 +585,48 @@ class SettingsScreenState extends State<SettingsScreen>
     setState(() {});
   }
 
+  /// "Folyamatos figyelés": turning it on warns first, then asks Android
+  /// not to put the app to sleep (battery optimisation).
+  Future<void> _setContinuous(bool on) async {
+    _haptic();
+    if (on) {
+      final ok = await showTintaConfirm(
+        context,
+        title: "Folyamatos figyelés",
+        message:
+            "A Tinta napközben (6 és 21 óra között) 5 percenként megnézi, "
+            "van-e új jegy, üzenet vagy órarend-változás. Így hamarabb "
+            "kapsz értesítést.\n\n"
+            "Cserébe kicsit többet fogy az akkumulátor és a mobilnet. "
+            "A következő ablakban engedd meg, hogy az Android ne altassa "
+            "el a Tintát, különben nem tud ilyen sűrűn ránézni.",
+        confirmLabel: "Bekapcsolom",
+        cancelLabel: "Mégse",
+        fallback: (c) => AlertDialog(
+          title: const Text("Folyamatos figyelés"),
+          content: const Text(
+              "A Tinta napközben 5 percenként megnézi az újdonságokat. "
+              "Kicsit többet fogy az akkumulátor."),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(c).pop(false),
+                child: const Text("Mégse")),
+            TextButton(
+                onPressed: () => Navigator.of(c).pop(true),
+                child: const Text("Bekapcsolom")),
+          ],
+        ),
+      );
+      if (!ok || !mounted) return;
+      await UpdateNotifier.askNoSleep();
+    }
+    if (!mounted) return;
+    final settings = Provider.of<SettingsProvider>(context, listen: false);
+    await settings.update(notificationsContinuous: on);
+    await UpdateNotifier.scheduleContinuous(settings);
+    if (mounted) setState(() {});
+  }
+
   void _haptic() {
     switch (settings.vibrate) {
       case VibrationStrength.off:
@@ -1542,9 +1584,54 @@ class SettingsScreenState extends State<SettingsScreen>
                     value: settings.notificationsLessonsEnabled,
                     activeColor: Theme.of(context).colorScheme.secondary,
                   ),
-                  borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(4.0), bottom: Radius.circular(12.0)),
+                  borderRadius: BorderRadius.vertical(
+                      top: const Radius.circular(4.0),
+                      bottom: Radius.circular(Platform.isAndroid ? 4.0 : 12.0)),
                 )),
+                // Android: check every few minutes instead of the usual ~15+
+                if (Platform.isAndroid)
+                  _subSetting(PanelButton(
+                    padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                    onPressed: () =>
+                        _setContinuous(!settings.notificationsContinuous),
+                    title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                    Text(
+                      "Folyamatos figyelés",
+                      style: TextStyle(
+                          color: AppColors.of(context).text.withValues(
+                              alpha:
+                                  settings.notificationsContinuous ? .95 : .25)),
+                    ),
+                    Text(
+                      settings.notificationsContinuous
+                          ? "5 percenként, 6 és 21 óra között"
+                          : "Kb. 15 percenként, amikor az Android engedi",
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color: AppColors.of(context)
+                              .text
+                              .withValues(alpha: .5)),
+                    ),
+                      ],
+                    ),
+                    leading: Icon(
+                      Icons.bolt_rounded,
+                      size: 22.0,
+                      color: AppColors.of(context).text.withValues(
+                          alpha: settings.notificationsContinuous ? .95 : .25),
+                    ),
+                    trailing: TintaSwitch(
+                      onChanged: _setContinuous,
+                      value: settings.notificationsContinuous,
+                      activeColor: Theme.of(context).colorScheme.secondary,
+                    ),
+                    borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(4.0),
+                        bottom: Radius.circular(12.0)),
+                  )),
               ],
             ],
           ),

@@ -27,6 +27,7 @@ import 'package:folio_kreta_api/models/lesson.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 /// Local notifications for new KRÉTA data, without any push server.
 ///
@@ -36,6 +37,51 @@ import 'package:path_provider/path_provider.dart';
 /// records the current state, so old data never triggers notifications.
 class UpdateNotifier {
   static const lessonCheckTaskId = "hu.pacuka.tinta.lessoncheck";
+  static const continuousTaskId = "hu.pacuka.tinta.continuous";
+
+  /// "Folyamatos figyelés" (Android): how often, and only in the daytime.
+  static const continuousEvery = Duration(minutes: 5);
+  static const continuousFrom = 6; // 06:00
+  static const continuousUntil = 21; // 21:00
+
+  /// When the next continuous check should run after [now]: [continuousEvery]
+  /// later in the daytime, otherwise at 06:00.
+  @visibleForTesting
+  static DateTime nextContinuous(DateTime now) {
+    final at = now.add(continuousEvery);
+    if (at.hour >= continuousFrom && at.hour < continuousUntil) return at;
+    final day = at.hour >= continuousUntil ? at.add(const Duration(days: 1)) : at;
+    return DateTime(day.year, day.month, day.day, continuousFrom);
+  }
+
+  /// Asks Android not to put the app to sleep (battery optimisation), so
+  /// the continuous checks really run every few minutes.
+  static Future<void> askNoSleep() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await Permission.ignoreBatteryOptimizations.request();
+    } catch (_) {}
+  }
+
+  /// Schedules (or cancels) the next continuous check.
+  static Future<void> scheduleContinuous(SettingsProvider settings) async {
+    if (!Platform.isAndroid) return;
+    try {
+      if (!settings.notificationsContinuous || !settings.notificationsEnabled) {
+        await BackgroundFetch.stop(continuousTaskId);
+        return;
+      }
+      final now = DateTime.now();
+      await BackgroundFetch.scheduleTask(TaskConfig(
+        taskId: continuousTaskId,
+        delay: nextContinuous(now).difference(now).inMilliseconds,
+        periodic: false,
+        stopOnTerminate: false,
+        enableHeadless: true,
+        forceAlarmManager: true,
+      ));
+    } catch (_) {}
+  }
   static const _channelId = "tinta_updates";
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _pluginReady = false;
@@ -101,6 +147,8 @@ class UpdateNotifier {
     _appKreta = kreta;
     _appUser = user;
     _appSettings = settings;
+    // after a reboot or an update the one-off chain may be gone
+    scheduleContinuous(settings);
   }
 
   /// Entry point for background_fetch events.
@@ -150,6 +198,8 @@ class UpdateNotifier {
       print("ERROR UpdateNotifier: $e");
     } finally {
       _running = false;
+      // keep the chain going even after an error
+      await scheduleContinuous(settings);
     }
   }
 

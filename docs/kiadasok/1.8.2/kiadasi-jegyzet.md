@@ -13,6 +13,9 @@ Ha több fiókkal vagy belépve (például szülőként több gyerekkel), mostan
 - Ha rákoppintasz, a Tinta átvált arra a gyerekre, és megnyitja a jegyet, dolgozatot vagy üzenetet.
 - A háttérben kíméletesen kérdez: egyszerre csak egy-egy fiókot néz meg, rövid szünetekkel.
 
+## Folyamatos figyelés (Android)
+Új kapcsoló a Beállítások › Értesítések alatt. Ha bekapcsolod, a Tinta napközben (6 és 21 óra között) **5 percenként** megnézi, van-e új jegy, üzenet vagy órarend-változás, így hamarabb kapsz értesítést. Alapból ki van kapcsolva, mert kicsit többet fogyaszt. Bekapcsoláskor az app megkér, hogy engedd meg: az Android ne altassa el.
+
 ## iPhone: Live Activity és Dynamic Island
 - Látod, hány óra van még hátra aznap.
 - Rendezettebb a kibontott Dynamic Island, és a kis nézetben is megjelenik, ha vége a napnak.
