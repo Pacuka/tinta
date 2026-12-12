@@ -397,7 +397,17 @@ class NavigationScreenState extends State<NavigationScreen>
                 NavItem(
                   sfSymbol: 'person.crop.circle',
                   title: "more".i18n,
-                  icon: ProfileImage(
+                  // several accounts: the picture is in the home header
+                  // (swipe to switch), so here a plain menu icon
+                  icon: user.getUsers().length > 1
+                      ? Badge(
+                          isLabelVisible: navUpdateProvider.available,
+                          smallSize: 8,
+                          child: Icon(Icons.menu_rounded,
+                              color: Theme.of(context).colorScheme.secondary,
+                              size: 24),
+                        )
+                      : ProfileImage(
                     name: navFirstName,
                     backgroundColor: Theme.of(context).colorScheme.tertiary,
                     badge: navUpdateProvider.available,
@@ -406,7 +416,15 @@ class NavigationScreenState extends State<NavigationScreen>
                     gradeStreak: (user.gradeStreak ?? 0) > 1,
                     radius: 14.0,
                   ),
-                  activeIcon: ProfileImage(
+                  activeIcon: user.getUsers().length > 1
+                      ? Badge(
+                          isLabelVisible: navUpdateProvider.available,
+                          smallSize: 8,
+                          child: Icon(Icons.menu_rounded,
+                              color: Theme.of(context).colorScheme.secondary,
+                              size: 24),
+                        )
+                      : ProfileImage(
                     name: navFirstName,
                     backgroundColor: Theme.of(context).colorScheme.tertiary,
                     badge: navUpdateProvider.available,
