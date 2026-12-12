@@ -5,6 +5,13 @@ Kisebb javítások és csinosítások az elmúlt hetekből.
 ## Javítások
 - **Órarend – napok rövidítése:** a napfüleken a szerda és a csütörtök mostantól „Sze” és „Cs”, így nem lehet összekeverni őket.
 - **Órarend – teljes képernyő:** ha egy nap később kezdődik, a teljes képernyős nézetben már nem tűnik el az utolsó óra.
+- **Kezdőlap – dolgozatos dobozok:** a „Számonkérések”, a „Következő dolgozat” és a visszaszámláló doboz mostantól a dolgozat napját nézi, nem azt, amikor beírták. Eddig ezért gyakran üresek maradtak.
+
+## Több gyerek egy telefonon
+Ha több fiókkal vagy belépve (például szülőként több gyerekkel), mostantól **mindegyikről jön értesítés**, nem csak arról, amelyik épp ki van választva.
+- Az értesítés elején ott a gyerek neve, például: „Bence · Új jegy: 5 – Matematika”.
+- Ha rákoppintasz, a Tinta átvált arra a gyerekre, és megnyitja a jegyet, dolgozatot vagy üzenetet.
+- A háttérben kíméletesen kérdez: egyszerre csak egy-egy fiókot néz meg, rövid szünetekkel.
 
 ## iPhone: Live Activity és Dynamic Island
 - Látod, hány óra van még hátra aznap.
