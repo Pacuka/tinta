@@ -33,6 +33,10 @@ class UserProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Selects [userId] in this provider only, without saving it as the
+  /// last used account (background checks of the other accounts).
+  void selectQuietly(String userId) => _selectedUserId = userId;
+
   void addUser(User user) {
     _users[user.id] = user;
     if (kDebugMode) {

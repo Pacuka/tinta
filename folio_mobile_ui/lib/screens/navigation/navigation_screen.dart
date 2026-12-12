@@ -37,6 +37,7 @@ import 'package:folio_mobile_ui/common/screens.i18n.dart';
 import 'package:folio/api/providers/news_provider.dart';
 import 'package:folio/api/providers/sync.dart';
 import 'package:folio/helpers/update_notifier.dart';
+import 'package:folio_mobile_ui/common/account_switch.dart';
 import 'package:folio/helpers/home_widget_helper.dart';
 import 'package:background_fetch/background_fetch.dart';
 import 'package:folio/providers/goal_provider.dart';
@@ -196,11 +197,19 @@ class NavigationScreenState extends State<NavigationScreen>
     final payload = UpdateNotifier.tapped.value;
     if (payload == null) return;
     UpdateNotifier.tapped.value = null;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        openFromNotification(context, payload,
-            setPage: navigateToPage, openLesson: _openLesson);
+    // several accounts: the notification may be about another child
+    final (accountId, target) = splitAccount(payload);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final users = Provider.of<UserProvider>(context, listen: false);
+      final account =
+          users.getUsers().where((u) => u.id == accountId).firstOrNull;
+      if (account != null && account.id != users.id) {
+        await switchToAccount(context, account);
+        if (!mounted) return;
       }
+      openFromNotification(context, target,
+          setPage: navigateToPage, openLesson: _openLesson);
     });
   }
 

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folio/helpers/update_notifier.dart';
+import 'package:folio/models/user.dart';
+import 'package:folio_kreta_api/models/student.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
 import 'package:folio_kreta_api/models/consulting_hour.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -32,6 +34,23 @@ void main() {
     expect(parseNotificationPayload("grade:a:b"), ("grade", "a:b"));
     expect(parseNotificationPayload(notificationPayload("timetable")),
         ("timetable", null));
+  });
+  test('payload of another account', () {
+    final p = withAccount(notificationPayload("grade", "a:b"), "u-1");
+    expect(p, "user=u-1;grade:a:b");
+    expect(splitAccount(p), ("u-1", "grade:a:b"));
+    expect(splitAccount("grade:a:b"), (null, "grade:a:b"));
+    expect(splitAccount("timetable"), (null, "timetable"));
+  });
+
+  test('short name in front of a notification', () {
+    User u(String name, [String nick = ""]) => User(
+        id: "x", username: "", password: "", instituteCode: "", name: name,
+        student: Student.fromJson(const {}), role: Role.parent, nickname: nick,
+        accessToken: "", accessTokenExpire: DateTime(2000), refreshToken: "");
+    expect(UpdateNotifier.shortName(u("Kovács Bence")), "Bence");
+    expect(UpdateNotifier.shortName(u("Bence")), "Bence");
+    expect(UpdateNotifier.shortName(u("Kovács Bence", "Benci")), "Benci");
   });
   final file = File('${Directory.systemTemp.path}/tinta_notify_test.json');
 

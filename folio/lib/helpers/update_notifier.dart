@@ -1,6 +1,7 @@
 import 'package:folio/helpers/token_log.dart';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:background_fetch/background_fetch.dart';
@@ -143,7 +144,7 @@ class UpdateNotifier {
       // A headless run (app process dead) has no MaterialApp, so the
       // Hungarian date names behind _day() are not loaded yet.
       await initializeDateFormatting("hu");
-      await _check(kreta, user, settings);
+      await _checkAll(kreta, user, settings);
     } catch (e) {
       // ignore: avoid_print
       print("ERROR UpdateNotifier: $e");
@@ -152,14 +153,87 @@ class UpdateNotifier {
     }
   }
 
-  static Future<void> _check(KretaClient kreta, UserProvider userProvider,
+  /// Every account on the device, not only the selected one: a parent with
+  /// several children gets the news of all of them. The selected account
+  /// uses the app's own client; the others get a client of their own that
+  /// shares the same [User] objects, so a token refresh is seen everywhere.
+  static Future<void> _checkAll(KretaClient kreta, UserProvider userProvider,
       SettingsProvider settings) async {
-    final user = userProvider.user;
-    if (user == null || user.accessToken.trim().isEmpty) return;
     if (!settings.notificationsEnabled) return;
+    final users = userProvider.getUsers();
+    final multi = users.length > 1;
+    final lessons = <Lesson>[];
+
+    Future<void> one(KretaClient k, UserProvider p) async {
+      try {
+        lessons.addAll(await _check(k, p, settings, multi: multi));
+      } catch (e) {
+        // one child's error must not stop the others
+        // ignore: avoid_print
+        print("ERROR UpdateNotifier (${p.id}): $e");
+      }
+    }
+
+    await one(kreta, userProvider);
+    // Gently: besides the selected account only ONE other per run, in turn,
+    // after a short random pause. Not more traffic than a parent switching
+    // between the children by hand.
+    final others = users
+        .where((u) => u.id != userProvider.id && !u.isDemo)
+        .toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
+    if (others.isNotEmpty) {
+      final turn = await _nextTurn(others.length);
+      await Future.delayed(
+          Duration(milliseconds: 2000 + Random().nextInt(4000)));
+      final u = others[turn];
+      final p = UserProvider(settings: settings)
+        ..addUser(u)
+        ..selectQuietly(u.id);
+      final k = KretaClient(
+          settings: settings,
+          user: p,
+          database: kreta.database,
+          status: StatusProvider());
+      k.userAgent = settings.config.userAgent;
+      await one(k, p);
+    }
+    await _scheduleNextCheck(lessons);
+  }
+
+  /// Whose turn it is among [count] other accounts (kept in a small file).
+  static Future<int> _nextTurn(int count) async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final f = File('${dir.path}/notify_turn.txt');
+      final last = f.existsSync() ? int.tryParse(f.readAsStringSync()) ?? -1 : -1;
+      final turn = (last + 1) % count;
+      await f.writeAsString("$turn");
+      return turn;
+    } catch (_) {
+      return Random().nextInt(count);
+    }
+  }
+
+  /// Name shown in front of a notification when there are several accounts:
+  /// the nickname, or the given name ("Kovács Bence" -> "Bence").
+  @visibleForTesting
+  static String shortName(User u) {
+    final nick = u.nickname.trim();
+    if (nick.isNotEmpty) return nick;
+    final parts = u.name.trim().split(RegExp(r"\s+"));
+    return parts.length > 1 ? parts[1] : parts.first;
+  }
+
+  /// Checks one account; returns its lessons for [_scheduleNextCheck].
+  static Future<List<Lesson>> _check(KretaClient kreta,
+      UserProvider userProvider, SettingsProvider settings,
+      {bool multi = false}) async {
+    final user = userProvider.user;
+    if (user == null || user.accessToken.trim().isEmpty) return const [];
 
     if (user.accessTokenExpire.isBefore(DateTime.now())) {
-      if (await kreta.refreshLogin() != 'success') return;
+      if (await kreta.refreshLogin() != 'success') return const [];
     }
 
     final iss = user.instituteCode;
@@ -301,9 +375,16 @@ class UpdateNotifier {
       }
     }
 
-    if (!state.firstRun) await _show(notes);
+    if (!state.firstRun) {
+      await _show(multi
+          ? notes
+              .map((n) => _Note("${shortName(user)} · ${n.title}", n.body,
+                  withAccount(n.payload ?? "", user.id)))
+              .toList()
+          : notes);
+    }
     await state.save();
-    await _scheduleNextCheck(lessons);
+    return lessons;
   }
 
   /// One-off exact run at the next moment KRÉTA data is likely to change,
@@ -424,6 +505,18 @@ void recordSeenInApp(
 /// targets that are a whole page ("timetable", "consulting").
 String notificationPayload(String type, [String? id]) =>
     id == null ? type : "$type:$id";
+
+/// A payload that belongs to one account (several accounts on the device):
+/// tapping it switches to that account first. "user=<id>;grade:123".
+String withAccount(String payload, String userId) => "user=$userId;$payload";
+
+/// Splits off the account of a [withAccount] payload: (userId, payload).
+(String?, String) splitAccount(String payload) {
+  if (!payload.startsWith("user=")) return (null, payload);
+  final i = payload.indexOf(";");
+  if (i < 0) return (null, payload);
+  return (payload.substring(5, i), payload.substring(i + 1));
+}
 
 /// Splits a payload made by [notificationPayload] into (type, id).
 (String, String?) parseNotificationPayload(String payload) {

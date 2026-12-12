@@ -420,8 +420,8 @@ class KretaClient {
   // In-flight token refresh, per user. Account switching and screens can call
   // refreshLogin() several times at once; KRÉTA rotates the refresh token, so
   // parallel calls with the same token could be rejected (invalid_grant).
-  Future<String?>? _refreshing;
-  String? _refreshingUserId;
+  // Static: the background check of the other accounts uses its own clients.
+  static final Map<String, Future<String?>> _refreshing = {};
 
   /// Drops the rejected token from [headerMap] (the next attempt adds the
   /// current one) and refreshes if needed. false = don't retry.
@@ -445,16 +445,12 @@ class KretaClient {
   Future<String?> refreshLogin({bool force = false}) {
     final userId = _user.user?.id;
     if (userId == null) return Future.value(null);
-    final running = _refreshing;
-    if (running != null && _refreshingUserId == userId) return running;
+    final running = _refreshing[userId];
+    if (running != null) return running;
     final future = _refreshLogin(force: force).whenComplete(() {
-      if (_refreshingUserId == userId) {
-        _refreshing = null;
-        _refreshingUserId = null;
-      }
+      _refreshing.remove(userId);
     });
-    _refreshing = future;
-    _refreshingUserId = userId;
+    _refreshing[userId] = future;
     return future;
   }
 
