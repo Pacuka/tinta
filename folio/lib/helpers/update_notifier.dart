@@ -215,15 +215,9 @@ class UpdateNotifier {
     }
   }
 
-  /// Name shown in front of a notification when there are several accounts:
-  /// the nickname, or the given name ("Kovács Bence" -> "Bence").
+  /// Name shown in front of a notification when there are several accounts.
   @visibleForTesting
-  static String shortName(User u) {
-    final nick = u.nickname.trim();
-    if (nick.isNotEmpty) return nick;
-    final parts = u.name.trim().split(RegExp(r"\s+"));
-    return parts.length > 1 ? parts[1] : parts.first;
-  }
+  static String shortName(User u) => u.shortName;
 
   /// Checks one account; returns its lessons for [_scheduleNextCheck].
   static Future<List<Lesson>> _check(KretaClient kreta,

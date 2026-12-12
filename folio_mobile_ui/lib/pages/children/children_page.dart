@@ -322,12 +322,6 @@ class _UpcomingPanel extends StatelessWidget {
   final List<User> accounts;
   final Map<String, ChildSummary> data;
 
-  static String firstName(User u) {
-    if (u.nickname.trim().isNotEmpty) return u.nickname.trim();
-    final parts = u.name.trim().split(RegExp(r"\s+"));
-    return parts.length > 1 ? parts[1] : parts.first;
-  }
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -375,7 +369,7 @@ class _UpcomingPanel extends StatelessWidget {
                       color: cs.secondaryContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(firstName(u),
+                    child: Text(u.shortName,
                         style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

@@ -34,6 +34,7 @@ import 'package:folio_mobile_ui/common/widgets/update/update_tile.dart';
 import 'package:folio_mobile_ui/pages/home/live_card/live_card.dart';
 import 'package:folio_mobile_ui/screens/navigation/navigation_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/account_swipe_avatar.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
@@ -349,6 +350,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             shape: const RoundedRectangleBorder(),
                             centerTitle: false,
                             titleSpacing: 0.0,
+                            // several accounts: swipe the picture to switch
+                            actions: const [AccountSwipeAvatar()],
                             // Welcome text
                             title: Padding(
                               padding:
