@@ -134,6 +134,8 @@ class _ChildrenPageState extends State<ChildrenPage> {
                 style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
               ),
               const SizedBox(height: 16),
+              _UpcomingPanel(accounts: accounts, data: _data),
+              const SizedBox(height: 12),
               if (wide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,6 +308,107 @@ class _ChildCard extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Közelgő": every child's exams and homework of the next two weeks in one
+/// list, soonest first, each with the child's name.
+class _UpcomingPanel extends StatelessWidget {
+  const _UpcomingPanel({required this.accounts, required this.data});
+
+  final List<User> accounts;
+  final Map<String, ChildSummary> data;
+
+  static String firstName(User u) {
+    if (u.nickname.trim().isNotEmpty) return u.nickname.trim();
+    final parts = u.name.trim().split(RegExp(r"\s+"));
+    return parts.length > 1 ? parts[1] : parts.first;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final rows = <(User, UpcomingItem)>[
+      for (final u in accounts)
+        for (final i in data[u.id]?.upcoming ?? const <UpcomingItem>[])
+          (u, i),
+    ]..sort((a, b) => a.$2.date.compareTo(b.$2.date));
+    final muted = TextStyle(color: cs.onSurfaceVariant, fontSize: 13);
+
+    return Material(
+      color: cs.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: glassHairline(context),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text("Közelgő",
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text("Dolgozatok és házik a következő két hétben", style: muted),
+            const SizedBox(height: 8),
+            if (rows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text("Nincs semmi a következő két hétben.",
+                    style: muted),
+              ),
+            for (final (u, i) in rows.take(10))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(children: [
+                  SizedBox(
+                    width: 64,
+                    child: Text(DateFormat("MMM d.", "hu").format(i.date),
+                        style: muted),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: cs.secondaryContainer,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(firstName(u),
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSecondaryContainer)),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                      i.exam
+                          ? Icons.edit_note_rounded
+                          : Icons.home_work_outlined,
+                      size: 18,
+                      color: i.exam ? Colors.deepOrange : cs.onSurfaceVariant),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                            text: i.subject.capital(),
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                        TextSpan(
+                            text: i.exam
+                                ? " – ${i.what.isNotEmpty ? i.what : "dolgozat"}"
+                                : " – házi",
+                            style: muted),
+                      ]),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ]),
+              ),
+            if (rows.length > 10)
+              Text("…és még ${rows.length - 10}", style: muted),
+          ],
         ),
       ),
     );

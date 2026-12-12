@@ -32,6 +32,9 @@ class ChildSummary {
   /// Homework not yet due.
   final int homework;
 
+  /// Exams and homework of the next two weeks, soonest first.
+  final List<UpcomingItem> upcoming;
+
   final int unexcused;
   final int pending;
   final int unreadMessages;
@@ -42,6 +45,7 @@ class ChildSummary {
     required this.newGrades,
     required this.exams,
     required this.homework,
+    this.upcoming = const [],
     required this.unexcused,
     required this.pending,
     required this.unreadMessages,
@@ -81,7 +85,28 @@ class ChildSummary {
     final upcoming = exams.where((e) => !e.writeDate.isBefore(day)).toList()
       ..sort((a, b) => a.writeDate.compareTo(b.writeDate));
 
+    final horizon = day.add(const Duration(days: 14));
+    final soon = <UpcomingItem>[
+      for (final e in upcoming)
+        if (e.writeDate.isBefore(horizon))
+          UpcomingItem(
+              date: e.writeDate,
+              subject: e.subject.renamedTo ?? e.subject.name,
+              exam: true,
+              what: e.description.isNotEmpty
+                  ? e.description
+                  : (e.mode?.description ?? "")),
+      for (final h in homework)
+        if (!h.deadline.isBefore(day) && h.deadline.isBefore(horizon))
+          UpcomingItem(
+              date: h.deadline,
+              subject: h.subject.renamedTo ?? h.subject.name,
+              exam: false,
+              what: ""),
+    ]..sort((a, b) => a.date.compareTo(b.date));
+
     return ChildSummary(
+      upcoming: soon,
       today: today,
       recentGrades: real.take(3).toList(),
       newGrades: real.where((g) => !g.date.isBefore(weekAgo)).length,
@@ -111,6 +136,23 @@ class ChildSummary {
       messages: await q.getMessages(userId: userId),
     );
   }
+}
+
+/// One exam or homework deadline on the overview's "Közelgő" panel.
+class UpcomingItem {
+  final DateTime date;
+  final String subject;
+  final bool exam;
+
+  /// The exam's topic or kind ("Témazáró dolgozat"); empty for homework.
+  final String what;
+
+  const UpcomingItem({
+    required this.date,
+    required this.subject,
+    required this.exam,
+    required this.what,
+  });
 }
 
 /// Fetches the overview's data for the accounts that are NOT selected (the
