@@ -595,11 +595,11 @@ class SettingsScreenState extends State<SettingsScreen>
         title: "Folyamatos figyelés",
         message:
             "A Tinta napközben (6 és 21 óra között) 5 percenként megnézi, "
-            "van-e új jegy, üzenet vagy órarend-változás. Így hamarabb "
+            "van-e új jegy, üzenet vagy órarendváltozás. Így hamarabb "
             "kapsz értesítést.\n\n"
             "Cserébe kicsit többet fogy az akkumulátor és a mobilnet. "
             "A következő ablakban engedd meg, hogy az Android ne altassa "
-            "el a Tintát, különben nem tud ilyen sűrűn ránézni.",
+            "el a Tintát. Ha nem engeded, ritkábban tud ránézni.",
         confirmLabel: "Bekapcsolom",
         cancelLabel: "Mégse",
         fallback: (c) => AlertDialog(
@@ -1407,6 +1407,7 @@ class SettingsScreenState extends State<SettingsScreen>
                   if (settings.notificationsEnabled) {
                     UpdateNotifier.requestPermission();
                   }
+                  UpdateNotifier.scheduleContinuous(settings);
                   setState(() {});
                 },
                 title: Text(
@@ -1428,6 +1429,7 @@ class SettingsScreenState extends State<SettingsScreen>
                     _haptic();
                     settings.update(notificationsEnabled: v);
                     if (v) UpdateNotifier.requestPermission();
+                    UpdateNotifier.scheduleContinuous(settings);
                     setState(() {});
                   },
                   value: settings.notificationsEnabled,

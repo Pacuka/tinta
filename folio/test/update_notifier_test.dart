@@ -45,6 +45,8 @@ void main() {
     // after midnight: the same day 06:00
     expect(n(DateTime(2026, 12, 15, 2, 0)), DateTime(2026, 12, 15, 6, 0));
     expect(n(DateTime(2026, 12, 15, 5, 57)), DateTime(2026, 12, 15, 6, 2));
+    // evening before the spring DST change: next morning, not two days on
+    expect(n(DateTime(2027, 3, 27, 23, 40)), DateTime(2027, 3, 28, 6, 0));
   });
 
   test('payload of another account', () {

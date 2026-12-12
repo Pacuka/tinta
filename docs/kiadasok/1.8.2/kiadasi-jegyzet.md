@@ -11,13 +11,13 @@ Kisebb javítások és csinosítások az elmúlt hetekből.
 Ha több fiókkal vagy belépve (például szülőként több gyerekkel), mostantól **mindegyikről jön értesítés**, nem csak arról, amelyik épp ki van választva.
 - Az értesítés elején ott a gyerek neve, például: „Bence · Új jegy: 5 – Matematika”.
 - Ha rákoppintasz, a Tinta átvált arra a gyerekre, és megnyitja a jegyet, dolgozatot vagy üzenetet.
-- A háttérben kíméletesen kérdez: egyszerre csak egy-egy fiókot néz meg, rövid szünetekkel.
+- A háttérben kíméletesen kérdez: a kiválasztott gyerek mellett minden alkalommal csak egy másikat néz meg, felváltva, rövid szünettel. Három vagy több gyereknél így a többiekről kicsit később jön a hír.
 
 ## Folyamatos figyelés (Android)
-Új kapcsoló a Beállítások › Értesítések alatt. Ha bekapcsolod, a Tinta napközben (6 és 21 óra között) **5 percenként** megnézi, van-e új jegy, üzenet vagy órarend-változás, így hamarabb kapsz értesítést. Alapból ki van kapcsolva, mert kicsit többet fogyaszt. Bekapcsoláskor az app megkér, hogy engedd meg: az Android ne altassa el.
+Új kapcsoló a Beállítások › Értesítések alatt. Ha bekapcsolod, a Tinta napközben (6 és 21 óra között) **5 percenként** megnézi, van-e új jegy, üzenet vagy órarendváltozás, így hamarabb kapsz értesítést. Alapból ki van kapcsolva, mert kicsit többet fogyaszt. Bekapcsoláskor az app megkér, hogy engedd meg: az Android ne altassa el. Ha ezt nem engeded, ritkábban tud ránézni.
 
 ## iPhone: Live Activity és Dynamic Island
-- Látod, hány óra van még hátra aznap.
+- Látod, hány tanóra van még hátra aznap.
 - Rendezettebb a kibontott Dynamic Island, és a kis nézetben is megjelenik, ha vége a napnak.
 - Az első óra előtt középen a tantárgy áll, alatta csak a terem. Reggel két sorban látod a következő órát.
 - A hosszú tantárgy- és teremnevek nem lógnak ki a szélére.

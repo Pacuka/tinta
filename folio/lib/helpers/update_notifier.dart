@@ -50,8 +50,9 @@ class UpdateNotifier {
   static DateTime nextContinuous(DateTime now) {
     final at = now.add(continuousEvery);
     if (at.hour >= continuousFrom && at.hour < continuousUntil) return at;
-    final day = at.hour >= continuousUntil ? at.add(const Duration(days: 1)) : at;
-    return DateTime(day.year, day.month, day.day, continuousFrom);
+    // calendar day + 1 (not +24 h), so a DST change cannot skip a morning
+    final plus = at.hour >= continuousUntil ? 1 : 0;
+    return DateTime(at.year, at.month, at.day + plus, continuousFrom);
   }
 
   /// Asks Android not to put the app to sleep (battery optimisation), so
@@ -188,6 +189,9 @@ class UpdateNotifier {
   }) async {
     if (_running) return;
     _running = true;
+    // schedule the next one first: if this run times out and the isolate
+    // is killed, the "finally" below never runs
+    await scheduleContinuous(settings);
     try {
       // A headless run (app process dead) has no MaterialApp, so the
       // Hungarian date names behind _day() are not loaded yet.
@@ -211,7 +215,7 @@ class UpdateNotifier {
       SettingsProvider settings) async {
     if (!settings.notificationsEnabled) return;
     final users = userProvider.getUsers();
-    final multi = users.length > 1;
+    final multi = users.where((u) => !u.isDemo).length > 1;
     final lessons = <Lesson>[];
 
     Future<void> one(KretaClient k, UserProvider p) async {
@@ -237,18 +241,54 @@ class UpdateNotifier {
       await Future.delayed(
           Duration(milliseconds: 2000 + Random().nextInt(4000)));
       final u = others[turn];
-      final p = UserProvider(settings: settings)
-        ..addUser(u)
-        ..selectQuietly(u.id);
-      final k = KretaClient(
-          settings: settings,
-          user: p,
-          database: kreta.database,
-          status: StatusProvider());
-      k.userAgent = settings.config.userAgent;
-      await one(k, p);
+      if (!await _loginBroken(u.id)) {
+        final p = UserProvider(settings: settings)
+          ..addUser(u)
+          ..selectQuietly(u.id);
+        final k = KretaClient(
+            settings: settings,
+            user: p,
+            database: kreta.database,
+            status: StatusProvider());
+        k.userAgent = settings.config.userAgent;
+        // An expired login (e.g. the password changed) is not retried on
+        // every run: that would be a failed KRÉTA login every few minutes.
+        // It is tried again after [_brokenPause], or when the parent
+        // switches to this child in the app.
+        if (u.accessTokenExpire.isBefore(DateTime.now()) &&
+            await k.refreshLogin() != 'success') {
+          await _markLoginBroken(u.id);
+        } else {
+          await one(k, p);
+        }
+      }
     }
     await _scheduleNextCheck(lessons);
+  }
+
+  static const _brokenPause = Duration(hours: 6);
+
+  static Future<File> _brokenFile(String userId) async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}/notify_login_failed_$userId');
+  }
+
+  static Future<bool> _loginBroken(String userId) async {
+    try {
+      final f = await _brokenFile(userId);
+      if (!f.existsSync()) return false;
+      if (DateTime.now().difference(f.lastModifiedSync()) < _brokenPause) {
+        return true;
+      }
+      f.deleteSync();
+    } catch (_) {}
+    return false;
+  }
+
+  static Future<void> _markLoginBroken(String userId) async {
+    try {
+      await (await _brokenFile(userId)).writeAsString("1");
+    } catch (_) {}
   }
 
   /// Whose turn it is among [count] other accounts (kept in a small file).
@@ -462,7 +502,7 @@ class UpdateNotifier {
       android: AndroidNotificationDetails(
         _channelId,
         "KRÉTA frissítések",
-        channelDescription: "Új jegyek, üzenetek, órarend-változások",
+        channelDescription: "Új jegyek, üzenetek, órarendváltozások",
         importance: Importance.high,
         priority: Priority.high,
         styleInformation: BigTextStyleInformation(''),
@@ -667,6 +707,10 @@ class NotifyState {
     final dir = await getApplicationSupportDirectory();
     final file = File('${dir.path}/notify_state_$userId.json');
     if (!await file.exists()) return NotifyState(file, {}, {}, {}, true);
+    // A child not looked at for weeks (e.g. only now checked in the
+    // background): record what is there instead of a flood of old news.
+    final stale = DateTime.now().difference(await file.lastModified()) >
+        const Duration(days: 14);
     try {
       final j = jsonDecode(await file.readAsString()) as Map;
       return NotifyState(
@@ -675,7 +719,7 @@ class NotifyState {
             .map((k, v) => MapEntry(k as String, Set<String>.from(v as List))),
         Map<String, String>.from(j["lessons"] as Map),
         Set<String>.from(j["days"] as List),
-        false,
+        stale,
         homework: Map<String, String>.from((j["homework"] ?? {}) as Map),
       );
     } catch (_) {
