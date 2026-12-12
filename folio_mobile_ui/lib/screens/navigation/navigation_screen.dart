@@ -38,6 +38,7 @@ import 'package:folio/api/providers/news_provider.dart';
 import 'package:folio/api/providers/sync.dart';
 import 'package:folio/helpers/update_notifier.dart';
 import 'package:folio_mobile_ui/common/account_switch.dart';
+import 'package:folio_mobile_ui/pages/children/children_page.dart';
 import 'package:folio/helpers/home_widget_helper.dart';
 import 'package:background_fetch/background_fetch.dart';
 import 'package:folio/providers/goal_provider.dart';
@@ -129,7 +130,7 @@ class NavigationScreenState extends State<NavigationScreen>
     super.initState();
 
     settings = Provider.of<SettingsProvider>(context, listen: false);
-    final navbarOrder = settings.navbarOrder;
+    final navbarOrder = _navOrder();
     selected = NavigationRoute(pageMap: navbarOrder);
     // Find start page in navbar order, default to 0
     int startIndex = navbarOrder.indexOf(settings.startPage.name);
@@ -273,7 +274,7 @@ class NavigationScreenState extends State<NavigationScreen>
     final user = Provider.of<UserProvider>(context);
 
     // Sync selected route with current navbar order
-    final navbarOrder = settings.navbarOrder;
+    final navbarOrder = _navOrder();
     selected.updatePageMap(navbarOrder);
     final navUpdateProvider = Provider.of<UpdateProvider>(context);
     final navNameParts = user.displayName?.split(" ") ?? ["?"];
@@ -494,6 +495,13 @@ class NavigationScreenState extends State<NavigationScreen>
             height: 22,
           ),
         );
+      case "children":
+        return NavItem(
+          sfSymbol: 'person.2',
+          title: "children".i18n,
+          icon: Icon(Icons.family_restroom_outlined, color: color, size: 24),
+          activeIcon: Icon(Icons.family_restroom, color: color, size: 24),
+        );
       case "timetable":
         return NavItem(
           sfSymbol: 'calendar',
@@ -564,8 +572,17 @@ class NavigationScreenState extends State<NavigationScreen>
     }
   }
 
+  /// The bar's pages: the user's order, plus "Gyermekek" right after the
+  /// first page when two or more parent accounts are logged in.
+  List<String> _navOrder() {
+    final order = settings.navbarOrder;
+    final users = Provider.of<UserProvider>(context, listen: false);
+    if (!ChildrenPage.shown(users) || order.contains("children")) return order;
+    return [order.first, "children", ...order.skip(1)];
+  }
+
   void onPageSelected(int index) {
-    final navbarOrder = settings.navbarOrder;
+    final navbarOrder = _navOrder();
     // "Több" button is always the last item
     if (index == navbarOrder.length) {
       switch (settings.vibrate) {
