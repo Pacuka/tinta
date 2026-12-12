@@ -13,6 +13,9 @@ Ha több fiókkal vagy belépve (például szülőként több gyerekkel), mostan
 - Ha rákoppintasz, a Tinta átvált arra a gyerekre, és megnyitja a jegyet, dolgozatot vagy üzenetet.
 - A háttérben kíméletesen kérdez: a kiválasztott gyerek mellett minden alkalommal csak egy másikat néz meg, felváltva, rövid szünettel. Három vagy több gyereknél így a többiekről kicsit később jön a hír.
 
+## Változatosabb köszönések
+A kezdőlap teteje mostantól sokféleképpen köszön: másképp reggel, délután, este és éjjel, hétfőn, pénteken és hétvégén, és a szülőknek is van saját köszönésük. Mindenki mást kap, de egy napon belül nem változik.
+
 ## Folyamatos figyelés (Android)
 Új kapcsoló a Beállítások › Értesítések alatt. Ha bekapcsolod, a Tinta napközben (6 és 21 óra között) **5 percenként** megnézi, van-e új jegy, üzenet vagy órarendváltozás, így hamarabb kapsz értesítést. Alapból ki van kapcsolva, mert kicsit többet fogyaszt. Bekapcsoláskor az app megkér, hogy engedd meg: az Android ne altassa el. Ha ezt nem engeded, ritkábban tud ránézni.
 

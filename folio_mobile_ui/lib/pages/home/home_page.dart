@@ -126,6 +126,11 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
   int _dayNumber(DateTime d) =>
       DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000;
 
+  /// A stable number per account (String.hashCode is not promised to be
+  /// the same between runs).
+  int _seed(String s) =>
+      s.codeUnits.fold(7, (h, c) => (h * 31 + c) & 0x3fffffff);
+
   /// On birthdays/name days with lessons, replaces the date line.
   String? greetingSub;
 
@@ -197,19 +202,13 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
       );
 
       customWelcome = true;
-    } else if (!isParent &&
-        _dayNumber(now) % 2 == 0 &&
-        now.hour >= 6 &&
-        now.hour < 21) {
-      greeting = "fun_${(_dayNumber(now) ~/ 2) % 8}";
-    } else if (now.hour >= 21 || now.hour < 4) {
-      greeting = "goodnight";
-    } else if (now.hour >= 18) {
-      greeting = "goodevening";
-    } else if (now.hour >= 12) {
-      greeting = "goodafternoon";
     } else {
-      greeting = "goodmorning";
+      greeting = pickGreeting(
+        now: now,
+        seed: _seed(user.user?.id ?? firstName),
+        parent: isParent,
+        lessonsToday: _hasLessonsToday(now),
+      );
     }
 
     greeting = customWelcome
@@ -682,4 +681,48 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// The everyday greeting key: different for each account (by [seed]), the
+/// same all day long for one account. Time of day, Monday, Friday, a
+/// lesson-free weekend and parents each add their own variants.
+@visibleForTesting
+String pickGreeting({
+  required DateTime now,
+  required int seed,
+  required bool parent,
+  required bool lessonsToday,
+}) {
+  final h = now.hour;
+  final pool = <String>[];
+  if (h >= 21 || h < 4) {
+    pool.addAll(["goodnight", "gn_1", "gn_2"]);
+  } else if (h >= 18) {
+    pool.addAll(["goodevening", "ge_1", "ge_2", "ge_3"]);
+  } else if (h >= 12) {
+    pool.addAll(["goodafternoon", "ga_1", "ga_2", "ga_3"]);
+  } else {
+    pool.addAll(["goodmorning", "gm_1", "gm_2", "gm_3"]);
+  }
+  if (h >= 6 && h < 21) {
+    final weekend = now.weekday >= DateTime.saturday;
+    if (weekend && !lessonsToday) {
+      pool.addAll(["gwe_0", "gwe_1", if (!parent) "gwe_2"]);
+    } else if (now.weekday == DateTime.monday && h < 18) {
+      pool.addAll(["gmon_0", "gmon_1"]);
+    } else if (now.weekday == DateTime.friday) {
+      pool.addAll(["gfri_0", "gfri_1"]);
+    }
+    if (parent) {
+      pool.addAll(["gpar_0", "gpar_1", "gpar_2"]);
+    } else if (!weekend || lessonsToday) {
+      pool.addAll(List.generate(8, (i) => "fun_$i"));
+    }
+  }
+  final day = DateTime.utc(now.year, now.month, now.day)
+          .millisecondsSinceEpoch ~/
+      86400000;
+  // mix day and account so neighbours get different texts
+  final mixed = ((day * 2654435761) ^ (seed * 40503)) & 0x7fffffff;
+  return pool[mixed % pool.length];
 }
