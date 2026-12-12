@@ -11,6 +11,7 @@ extension Localization on String {
           "Draft": "Draft",
           "empty": "You have no messages.",
           "Send": "Send",
+          "new_message_blocked": "Your school doesn't let you start a new message in KRÉTA, only reply to your teachers' messages.",
           "recipients_failed": "Couldn't load the recipients. You may be offline, or your school may have turned off messaging.",
         },
         "hu-HU": {
@@ -21,6 +22,7 @@ extension Localization on String {
           "Draft": "Piszkozat",
           "empty": "Nincsenek üzeneteid.",
           "Send": "Küldés",
+          "new_message_blocked": "Az iskolád a KRÉTÁban nem enged új üzenetet írni, csak a tanárok üzeneteire válaszolni.",
           "recipients_failed": "Nem sikerült betölteni a címzetteket. Lehet, hogy nincs net, vagy az iskolád kikapcsolta az üzenetküldést.",
         },
         "de-DE": {
@@ -31,6 +33,7 @@ extension Localization on String {
           "Draft": "Entwurf",
           "empty": "Sie haben keine Nachrichten.",
           "Send": "Senden",
+          "new_message_blocked": "Deine Schule erlaubt in KRÉTA keine neuen Nachrichten, nur Antworten auf Nachrichten deiner Lehrer.",
           "recipients_failed": "Die Empfänger konnten nicht geladen werden. Vielleicht bist du offline, oder deine Schule hat Nachrichten deaktiviert.",
         },
       };

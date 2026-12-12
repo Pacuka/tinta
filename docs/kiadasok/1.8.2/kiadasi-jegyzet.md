@@ -5,6 +5,7 @@ Kisebb javítások és csinosítások az elmúlt hetekből.
 ## Javítások
 - **Órarend – napok rövidítése:** a napfüleken a szerda és a csütörtök mostantól „Sze” és „Cs”, így nem lehet összekeverni őket.
 - **Órarend – teljes képernyő:** ha egy nap később kezdődik, a teljes képernyős nézetben már nem tűnik el az utolsó óra.
+- **Üzenetek – diákként:** ha az iskola a KRÉTÁban nem enged a diákoknak új üzenetet írni (csak a tanárok üzeneteire válaszolni), a Tinta ezt most érthetően kiírja. Eddig csak annyit jelzett, hogy nem sikerült betölteni a címzetteket.
 - **Kezdőlap – dolgozatos dobozok:** a „Számonkérések”, a „Következő dolgozat” és a visszaszámláló doboz mostantól a dolgozat napját nézi, nem azt, amikor beírták. Eddig ezért gyakran üresek maradtak.
 
 ## Több gyerek egy telefonon

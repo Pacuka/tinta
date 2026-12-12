@@ -234,6 +234,10 @@ class MessageProvider with ChangeNotifier {
     }
   }
 
+  /// True if the school does not let this user start a new message
+  /// (KRÉTA lists no addressable recipient type).
+  bool newMessagesBlocked = false;
+
   // Fetches all recipient types in a single round-trip (3 parallel requests).
   // Previously this called fetchRecipients() once per AddresseeType, which
   // duplicated the same 3 API calls for each type.
@@ -244,6 +248,18 @@ class MessageProvider with ChangeNotifier {
     if (DemoData.isDemo(user.id)) return;
 
     final kreta = Provider.of<KretaClient>(_context, listen: false);
+
+    // What this user may address at all. Many schools let students only
+    // reply to a teacher's message: then this list is empty and the
+    // teacher/directorate lists answer 403 ("Címzett konfiguráció nem
+    // engedélyezett"). Seen live on a student account, 2026-12-12.
+    final allowed = await kreta.getAPI(KretaAPI.availableCategories);
+    newMessagesBlocked = allowed is List && allowed.isEmpty;
+    if (newMessagesBlocked) {
+      _recipients = [];
+      notifyListeners();
+      return;
+    }
 
     // Fetch categories, teachers and directorate in parallel
     final results = await Future.wait([

@@ -333,6 +333,11 @@ Container(
     _openingCompose = false;
     if (!context.mounted) return;
 
+    if (messageProvider.newMessagesBlocked) {
+      ScaffoldMessenger.of(context).showSnackBar(CustomSnackBar(
+          content: Text("new_message_blocked".i18n), context: context));
+      return;
+    }
     if (rs == null) {
       ScaffoldMessenger.of(context).showSnackBar(CustomSnackBar(
           content: Text("recipients_failed".i18n), context: context));
