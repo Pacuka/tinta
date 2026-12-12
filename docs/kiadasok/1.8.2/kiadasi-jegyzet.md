@@ -1,6 +1,6 @@
-# Tinta 1.8.2 – decemberi javítócsomag
+# Tinta 1.8.2 – decemberi frissítés
 
-Kisebb javítások és csinosítások az elmúlt hetekből.
+Értesítés minden gyerekről, folyamatos figyelés Androidon, változatosabb köszönések és pár javítás az elmúlt hetekből.
 
 ## Javítások
 - **Órarend – napok rövidítése:** a napfüleken a szerda és a csütörtök mostantól „Sze” és „Cs”, így nem lehet összekeverni őket.
