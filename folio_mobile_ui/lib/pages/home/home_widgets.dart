@@ -371,9 +371,9 @@ class UpcomingExamWidget extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final exams = Provider.of<ExamProvider>(context)
         .exams
-        .where((e) => e.date.isAfter(today))
+        .where((e) => !e.writeDate.isBefore(today))
         .toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+      ..sort((a, b) => a.writeDate.compareTo(b.writeDate));
     final next = exams.isEmpty ? null : exams.first;
 
     return _HomeWidgetCard(
@@ -391,7 +391,7 @@ class UpcomingExamWidget extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                DateFormat('MMM d').format(next.date),
+                DateFormat('MMM d').format(next.writeDate),
                 style: TextStyle(
                   fontSize: 12,
                   color: AppColors.of(context).text.withOpacity(0.6),
@@ -399,7 +399,7 @@ class UpcomingExamWidget extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${next.date.difference(today).inDays} ${_t('days_until')}',
+                '${next.writeDate.difference(today).inDays} ${_t('days_until')}',
                 style: TextStyle(
                   fontSize: 11,
                   color: AppColors.of(context).text.withOpacity(0.4),
@@ -421,9 +421,9 @@ class ExamListWidget extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final exams = Provider.of<ExamProvider>(context)
         .exams
-        .where((e) => e.date.isAfter(today))
+        .where((e) => !e.writeDate.isBefore(today))
         .toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+      ..sort((a, b) => a.writeDate.compareTo(b.writeDate));
     final list = exams.take(5).toList();
 
     return _HomeWidgetCard(
@@ -445,7 +445,7 @@ class ExamListWidget extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      DateFormat('MM.dd').format(e.date),
+                      DateFormat('MM.dd').format(e.writeDate),
                       style: TextStyle(
                         fontSize: 11,
                         color: AppColors.of(context).text.withOpacity(0.5),
@@ -923,9 +923,9 @@ class ExamCountdownWidget extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final exams = Provider.of<ExamProvider>(context)
         .exams
-        .where((e) => e.date.isAfter(today))
+        .where((e) => !e.writeDate.isBefore(today))
         .toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+      ..sort((a, b) => a.writeDate.compareTo(b.writeDate));
     final next = exams.isEmpty ? null : exams.first;
 
     return _HomeWidgetCard(
@@ -942,7 +942,7 @@ class ExamCountdownWidget extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      '${next.date.difference(today).inDays}',
+                      '${next.writeDate.difference(today).inDays}',
                       style: const TextStyle(
                           fontSize: 40, fontWeight: FontWeight.w800),
                     ),
@@ -1105,7 +1105,7 @@ class QuickStatsWidget extends StatelessWidget {
 
     final totalGrades = grades.where((g) => g.type == GradeType.midYear).length;
     final upcomingExams =
-        exams.where((e) => e.date.isAfter(today)).length;
+        exams.where((e) => !e.writeDate.isBefore(today)).length;
     final totalAbsences = absences.length;
     final unreadMsgs = messages
         .where((m) => !m.isSeen && m.type == MessageType.inbox)
