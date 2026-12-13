@@ -87,6 +87,8 @@ ScholarshipOutlook scholarshipOutlook(
   if (!isVocationalSchool(schoolName)) return ScholarshipOutlook.none;
   final year = classYear(className);
   if (year == null) return ScholarshipOutlook.estimate;
+  // "X Általános Iskola és Technikum": grades 1–8 are not vocational.
+  if (year < 9) return ScholarshipOutlook.none;
   final technikum = schoolName.toLowerCase().contains("technikum");
   // A two-year post-érettségi technikum class ends in 2/14.
   final lastYear = technikum ? (_postSecondary(className) ? 14 : 13) : 11;

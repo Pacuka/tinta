@@ -72,4 +72,14 @@ void main() {
     expect(unexcusedLessons(missedLessons: 0, lateMinutes: 7 * 5), 0);
     expect(unexcusedLessons(missedLessons: 6, lateMinutes: 45), 7);
   });
+
+  test('primary classes of a combined school get no card', () {
+    const t = "Kitalált Általános Iskola és Technikum";
+    expect(scholarshipOutlook(schoolName: t, className: "7.A"),
+        ScholarshipOutlook.none);
+    expect(scholarshipOutlook(schoolName: t, className: "1.B"),
+        ScholarshipOutlook.none);
+    expect(scholarshipOutlook(schoolName: t, className: "9.A"),
+        ScholarshipOutlook.flat);
+  });
 }
