@@ -1,5 +1,6 @@
 import 'package:device_calendar_plus/device_calendar_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:folio/helpers/notification_texts.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/utils/format.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
@@ -46,9 +47,9 @@ List<CalendarLesson> calendarLessons(Iterable<Lesson> lessons) {
       end: l.end,
       location: l.room.trim(),
       description: [
-        if (l.lessonIndex.isNotEmpty) "${l.lessonIndex}. óra",
+        if (l.lessonIndex.isNotEmpty) nt("lesson_no", [l.lessonIndex]),
         if (teacher.trim().isNotEmpty) teacher.trim(),
-        if (l.substituteTeacher != null) "helyettesítés",
+        if (l.substituteTeacher != null) nt("substitution"),
       ].join(" · "),
     );
     if (seen.add(e.key)) out.add(e);
@@ -96,6 +97,7 @@ class CalendarSync {
       final status = await _cal.hasPermissions();
       if (status != CalendarPermissionStatus.granted) return;
 
+      notifLang = notifLangOf(settings.language);
       final wanted = calendarLessons(lessons);
       if (wanted.isEmpty) return;
       final calendarId = await _ensureCalendar(settings);

@@ -124,12 +124,12 @@ class LiveCardProvider extends ChangeNotifier {
       case LiveCardState.morning:
       case LiveCardState.afternoon:
       case LiveCardState.night:
-        return lessonsAfterNow >= 1 ? "Ma $lessonsAfterNow órád lesz" : "";
+        return lessonsAfterNow >= 1 ? "left_today".i18n.fill([lessonsAfterNow]) : "";
       case LiveCardState.duringLesson:
-        return lessonsAfterNow >= 2 ? "Ezután még $lessonsAfterNow óra" : "";
+        return lessonsAfterNow >= 2 ? "left_after".i18n.fill([lessonsAfterNow]) : "";
       case LiveCardState.duringBreak:
         return lessonsAfterNow >= 2
-            ? "Még $lessonsAfterNow óra van hátra"
+            ? "left_break".i18n.fill([lessonsAfterNow])
             : "";
       default:
         return "";
@@ -147,7 +147,7 @@ class LiveCardProvider extends ChangeNotifier {
           "icon": nextLesson != null
               ? SubjectIcon.resolveName(subject: nextLesson?.subject)
               : "book",
-          "title": "Jó reggelt! Az első órádig:",
+          "title": "${"good_morning".i18n} ${"until_first_lesson".i18n}",
           "subtitle": "",
           "description": "",
           "startDate": storeFirstRunDate != null
@@ -172,7 +172,7 @@ class LiveCardProvider extends ChangeNotifier {
           "icon": nextLesson != null
               ? SubjectIcon.resolveName(subject: nextLesson?.subject)
               : "book",
-          "title": "Jó napot! Az első órádig:",
+          "title": "${"good_afternoon".i18n} ${"until_first_lesson".i18n}",
           "subtitle": "",
           "description": "",
           "startDate": storeFirstRunDate != null
@@ -197,7 +197,7 @@ class LiveCardProvider extends ChangeNotifier {
           "icon": nextLesson != null
               ? SubjectIcon.resolveName(subject: nextLesson?.subject)
               : "book",
-          "title": "Jó estét! Az első órádig:",
+          "title": "${"good_evening".i18n} ${"until_first_lesson".i18n}",
           "subtitle": "",
           "description": "",
           "startDate": storeFirstRunDate != null
@@ -258,7 +258,7 @@ class LiveCardProvider extends ChangeNotifier {
         return {
           "color": color,
           "icon": iconFloorMap[diff] ?? "cup.and.saucer",
-          "title": "Szünet",
+          "title": "break".i18n,
           "description": "go $diff".i18n.fill([
             diff != "to room" ? (nextLesson!.getFloor() ?? 0) : nextLesson!.room
           ]),

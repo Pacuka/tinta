@@ -4,6 +4,9 @@ extension Localization on String {
   static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
+          "left_today": "%d lessons today",
+          "left_after": "%d more after this",
+          "left_break": "%d lessons left",
           "next": "Next",
           "currently": "Now",
           "until_first_lesson": "Until your first lesson:",
@@ -34,6 +37,9 @@ extension Localization on String {
           "go_home": "You've no more lessons today",
         },
         "hu-HU": {
+          "left_today": "Ma %d órád lesz",
+          "left_after": "Ezután még %d óra",
+          "left_break": "Még %d óra van hátra",
           "next": "Következő",
           "currently": "Jelenleg",
           "until_first_lesson": "Az első órádig:",
@@ -64,6 +70,9 @@ extension Localization on String {
           "go_home": "Ma már nincs több órád",
         },
         "de-DE": {
+          "left_today": "Heute %d Stunden",
+          "left_after": "Danach noch %d Stunden",
+          "left_break": "Noch %d Stunden übrig",
           "next": "Nächste",
           "currently": "Gerade",
           "until_first_lesson": "Bis zur ersten Stunde:",

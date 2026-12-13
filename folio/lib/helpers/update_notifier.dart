@@ -15,6 +15,7 @@ import 'package:folio/helpers/fake_kreta.dart';
 import 'package:folio/models/user.dart';
 import 'package:folio/models/config.dart';
 import 'package:folio/models/settings.dart';
+import 'package:folio/helpers/notification_texts.dart';
 import 'package:folio_kreta_api/client/api.dart';
 import 'package:folio_kreta_api/client/client.dart';
 import 'package:folio_kreta_api/models/absence.dart';
@@ -195,7 +196,8 @@ class UpdateNotifier {
     try {
       // A headless run (app process dead) has no MaterialApp, so the
       // Hungarian date names behind _day() are not loaded yet.
-      await initializeDateFormatting("hu");
+      notifLang = notifLangOf(settings.language);
+      await initializeDateFormatting(notifLang);
       await _checkAll(kreta, user, settings);
     } catch (e) {
       // ignore: avoid_print
@@ -341,7 +343,7 @@ class UpdateNotifier {
         final value =
             g.value.value > 0 ? "${g.value.value}" : g.value.valueName;
         notes.add(_Note(
-          "Új jegy: $value – ${g.subject.name}",
+          nt("grade", [value, g.subject.name]),
           [g.description, g.mode.description]
               .where((s) => s.trim().isNotEmpty)
               .join(" · "),
@@ -358,7 +360,7 @@ class UpdateNotifier {
         if (!settings.notificationsLessonsEnabled) continue;
         if (e.writeDate.isBefore(today)) continue;
         notes.add(_Note(
-          "Új számonkérés: ${e.subject.name}",
+          nt("exam", [e.subject.name]),
           "${_day(e.writeDate)} · ${e.description.isNotEmpty ? e.description : (e.mode?.description ?? '')}",
           notificationPayload("exam", e.id),
         ));
@@ -390,7 +392,7 @@ class UpdateNotifier {
         if (!state.add("absences", a.id)) continue;
         if (!settings.notificationsAbsencesEnabled) continue;
         notes.add(_Note(
-          a.delay > 0 ? "Késés: ${a.delay} perc" : "Új hiányzás",
+          a.delay > 0 ? nt("late", [a.delay]) : nt("absence"),
           "${_day(a.date)} · ${a.subject.name}",
           notificationPayload("absence", a.id),
         ));
@@ -406,7 +408,7 @@ class UpdateNotifier {
         if (!settings.notificationsMessagesEnabled) continue;
         if (m["isElolvasva"] == true) continue;
         notes.add(_Note(
-          "Új üzenet: ${m["uzenetFeladoNev"] ?? ""}".trim(),
+          nt("message", [m["uzenetFeladoNev"] ?? ""]).trim(),
           "${m["uzenetTargy"] ?? ""}",
           notificationPayload("message", id),
         ));
@@ -443,8 +445,8 @@ class UpdateNotifier {
         if (!notify) continue;
         final hw = Homework.fromJson(full is Map ? full : source);
         notes.add(_Note(
-          "${isNew ? "Új" : "Módosult a"} házi: ${hw.subject.name}",
-          "Határidő: ${_day(hw.deadline)} · ${hw.content.replaceAll(RegExp(r'<[^>]*>'), '')}",
+          nt(isNew ? "hw_new" : "hw_changed", [hw.subject.name]),
+          "${nt("deadline", [_day(hw.deadline)])} · ${hw.content.replaceAll(RegExp(r'<[^>]*>'), '')}",
           notificationPayload("homework", id),
         ));
       }
@@ -460,7 +462,7 @@ class UpdateNotifier {
         if (l.end.isBefore(now)) continue;
         final change = state.lessonChange(l);
         if (change == null || !settings.notificationsLessonsEnabled) continue;
-        notes.add(_Note(change, "${_day(l.date)} · ${l.lessonIndex}. óra",
+        notes.add(_Note(change, "${_day(l.date)} · ${nt("lesson_no", [l.lessonIndex])}",
             notificationPayload("timetable")));
       }
     }
@@ -498,16 +500,16 @@ class UpdateNotifier {
   static Future<void> _show(List<_Note> notes) async {
     if (notes.isEmpty) return;
     await _initPlugin();
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
-        "KRÉTA frissítések",
-        channelDescription: "Új jegyek, üzenetek, órarendváltozások",
+        nt("channel"),
+        channelDescription: nt("channel_desc"),
         importance: Importance.high,
         priority: Priority.high,
         styleInformation: BigTextStyleInformation(''),
       ),
-      iOS: DarwinNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
     );
     for (final n in notes.take(8)) {
       await _plugin.show(
@@ -521,8 +523,8 @@ class UpdateNotifier {
     if (notes.length > 8) {
       await _plugin.show(
         id: 1,
-        title: "És még ${notes.length - 8} újdonság",
-        body: "Nyisd meg a Tintát a részletekért.",
+        title: nt("more", [notes.length - 8]),
+        body: nt("more_body"),
         notificationDetails: details,
       );
     }
@@ -564,7 +566,8 @@ class UpdateNotifier {
     await state.save();
   }
 
-  static String _day(DateTime d) => DateFormat("MMM d.", "hu").format(d);
+  static String _day(DateTime d) =>
+      DateFormat(notifDatePattern(), notifLang).format(d);
 }
 
 /// Marks what the app already showed, so it isn't notified later.
@@ -652,7 +655,7 @@ List<(String, String)> consultingNotes(
         h.end.isAfter(now) &&
         h.start.isBefore(soon)) {
       notes.add((
-        "Új fogadóóra: ${h.teacherName}",
+        nt("consult_new", [h.teacherName]),
         "${UpdateNotifier._day(h.start)} · ${hm.format(h.start)}–${hm.format(h.end)}",
       ));
     }
@@ -666,7 +669,7 @@ List<(String, String)> consultingNotes(
         state.add("consultingReminder", slot.id) &&
         enabled) {
       notes.add((
-        "Ma fogadóóra: ${h.teacherName}",
+        nt("consult_today", [h.teacherName]),
         "${hm.format(slot.start)}${h.room.isNotEmpty ? " · ${h.room}" : ""}",
       ));
     }
@@ -754,14 +757,14 @@ class NotifyState {
     final oldParts = (old ?? "||").split("|");
     final subject = l.subject.name;
     if (l.status?.name == "Elmaradt" && oldParts[0] != "Elmaradt") {
-      return "Elmarad: $subject";
+      return nt("cancelled", [subject]);
     }
     final sub = l.substituteTeacher?.name ?? '';
     if (sub.isNotEmpty && sub != oldParts[1]) {
-      return "Helyettesítés: $subject – $sub";
+      return nt("substitute", [subject, sub]);
     }
     if (old != null && l.room.isNotEmpty && l.room != oldParts[2]) {
-      return "Teremcsere: $subject – ${l.room}";
+      return nt("room", [subject, l.room]);
     }
     return null;
   }

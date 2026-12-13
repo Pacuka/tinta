@@ -1,3 +1,4 @@
+import 'package:folio/helpers/notification_texts.dart';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -243,5 +244,15 @@ void nextCheckTests() {
       lessonAt(at(9, 0), subject: ""),
     ];
     expect(nextLessonCheck(odd, at(7, 0)), isNull);
+  });
+
+  test('notification texts follow the app language', () {
+    notifLang = notifLangOf("en");
+    expect(nt("grade", [5, "Math"]), "New grade: 5 – Math");
+    notifLang = notifLangOf("de");
+    expect(nt("late", [4]), "Verspätung: 4 Min.");
+    notifLang = notifLangOf("xx");
+    expect(nt("substitute", ["Matek", "Kiss Anna"]),
+        "Helyettesítés: Matek – Kiss Anna");
   });
 }
