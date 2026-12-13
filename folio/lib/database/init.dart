@@ -104,6 +104,8 @@ const userDataDB = DatabaseStruct("user_data", {
   "renamed_subjects": String,
   // renamed teachers // non kreta data
   "renamed_teachers": String,
+  // own subject icons, subject colours, room names // non kreta data
+  "subject_icons": String, "subject_colors": String, "renamed_rooms": String,
   // "subject_lesson_count": String, // non kreta data
   // notifications and surprise grades // non kreta data
   "last_seen_grade": int,
@@ -190,6 +192,7 @@ Future<Database> initDB(DatabaseProvider database) async {
       "renamed_subjects": "{}",
       // renamed teachers // non kreta data
       "renamed_teachers": "{}",
+      "subject_icons": "{}", "subject_colors": "{}", "renamed_rooms": "{}",
       // "subject_lesson_count": "{}", // non kreta data
       "last_seen_grade": DateTime.now().millisecondsSinceEpoch,
       "last_seen_surprisegrade": 0,

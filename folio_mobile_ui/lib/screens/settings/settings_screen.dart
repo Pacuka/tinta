@@ -310,6 +310,8 @@ class SettingsScreenState extends State<SettingsScreen>
                           : g.teacher.name.capital();
                   final hasTeacher = g.teacher.name.trim().isNotEmpty;
                   final isRenamed = g.subject.isRenamed ||
+                      g.subject.customIcon != null ||
+                      g.subject.customColor != null ||
                       (hasTeacher && g.teacher.isRenamed);
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(
@@ -385,6 +387,59 @@ class SettingsScreenState extends State<SettingsScreen>
     final db = Provider.of<DatabaseProvider>(context, listen: false);
     final userProv = Provider.of<UserProvider>(context, listen: false);
 
+    // Own icon / colour, and every room this subject is held in.
+    String? pickedIcon = grade.subject.customIcon;
+    int? pickedColor = grade.subject.customColor;
+    final roomCtrls = <String, TextEditingController>{};
+    for (final l in Provider.of<TimetableProvider>(context, listen: false)
+        .lessons
+        .values
+        .expand((e) => e)) {
+      if (l.subject.id != grade.subject.id) continue;
+      final original = (l.originalRoom ?? l.room).trim();
+      if (original.isEmpty || roomCtrls.containsKey(original)) continue;
+      roomCtrls[original] = TextEditingController(
+          text: l.room.trim() == original ? '' : l.room.trim());
+    }
+    final rooms = roomCtrls.keys.toList()..sort();
+
+    Widget label(String key) => Padding(
+          padding: const EdgeInsets.only(top: 14.0, bottom: 6.0),
+          child: Text(
+            key.i18n,
+            style: TextStyle(
+                fontSize: 12.0,
+                fontWeight: FontWeight.w600,
+                color: AppColors.of(context).text.withValues(alpha: .55)),
+          ),
+        );
+
+    Future<void> saveExtras({required bool reset}) async {
+      final extras = await db.userQuery.subjectExtras(userId: userProv.id!);
+      final icons = Map<String, String>.of(extras.icons);
+      final colors = Map<String, String>.of(extras.colors);
+      final roomNames = Map<String, String>.of(extras.rooms);
+      if (reset || pickedIcon == null) {
+        icons.remove(grade.subject.id);
+      } else {
+        icons[grade.subject.id] = pickedIcon!;
+      }
+      if (reset || pickedColor == null) {
+        colors.remove(grade.subject.id);
+      } else {
+        colors[grade.subject.id] = pickedColor.toString();
+      }
+      for (final room in rooms) {
+        _setRename(roomNames, room, reset ? '' : roomCtrls[room]!.text);
+      }
+      await db.userStore
+          .storeSubjectExtra("subject_icons", icons, userId: userProv.id!);
+      await db.userStore
+          .storeSubjectExtra("subject_colors", colors, userId: userProv.id!);
+      await db.userStore
+          .storeSubjectExtra("renamed_rooms", roomNames, userId: userProv.id!);
+    }
+
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -395,10 +450,14 @@ class SettingsScreenState extends State<SettingsScreen>
           title: Row(
             children: [
               Icon(
-                SubjectIcon.resolveVariant(
-                    context: context, subject: grade.subject),
+                pickedIcon != null
+                    ? SubjectIcon.choices[pickedIcon]
+                    : SubjectIcon.automaticVariant(
+                        context: context, subject: grade.subject),
                 size: 20.0,
-                color: AppColors.of(context).text.withValues(alpha: .85),
+                color: pickedColor != null
+                    ? Color(pickedColor!)
+                    : AppColors.of(context).text.withValues(alpha: .85),
               ),
               const SizedBox(width: 8.0),
               Expanded(
@@ -415,6 +474,7 @@ class SettingsScreenState extends State<SettingsScreen>
                   subs.remove(grade.subject.id);
                   await db.userStore
                       .storeRenamedSubjects(subs, userId: userProv.id!);
+                  await saveExtras(reset: true);
                   if (hasTeacher) {
                     final teach = await db.userQuery
                         .renamedTeachers(userId: userProv.id!);
@@ -434,7 +494,8 @@ class SettingsScreenState extends State<SettingsScreen>
               ),
             ],
           ),
-          content: Column(
+          content: SingleChildScrollView(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -501,8 +562,85 @@ class SettingsScreenState extends State<SettingsScreen>
                 ),
               ),
               ],
+              label("subject_icon"),
+              SizedBox(
+                height: 44.0,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _pickChip(
+                      selected: pickedIcon == null,
+                      tooltip: "subject_icon_auto".i18n,
+                      onTap: () => setS(() => pickedIcon = null),
+                      child: Icon(
+                          SubjectIcon.automaticVariant(
+                              context: context, subject: grade.subject),
+                          size: 20.0),
+                    ),
+                    for (final e in SubjectIcon.choices.entries)
+                      _pickChip(
+                        selected: pickedIcon == e.key,
+                        onTap: () => setS(() => pickedIcon = e.key),
+                        child: Icon(e.value, size: 20.0),
+                      ),
+                  ],
+                ),
+              ),
+              label("subject_color"),
+              SizedBox(
+                height: 44.0,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _pickChip(
+                      selected: pickedColor == null,
+                      tooltip: "subject_color_none".i18n,
+                      onTap: () => setS(() => pickedColor = null),
+                      child: const Icon(Icons.block_rounded, size: 20.0),
+                    ),
+                    for (final c in SubjectIcon.colorChoices)
+                      _pickChip(
+                        selected: pickedColor == c,
+                        onTap: () => setS(() => pickedColor = c),
+                        child: Container(
+                          width: 22.0,
+                          height: 22.0,
+                          decoration: BoxDecoration(
+                              color: Color(c), shape: BoxShape.circle),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              for (final room in rooms) ...[
+                label("rename_room"),
+                TextField(
+                  controller: roomCtrls[room],
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                      borderSide:
+                          const BorderSide(color: Colors.grey, width: 1.5),
+                      borderRadius: BorderRadius.circular(12.0),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide:
+                          const BorderSide(color: Colors.grey, width: 1.5),
+                      borderRadius: BorderRadius.circular(12.0),
+                    ),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 12.0),
+                    hintText: room,
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.close_rounded,
+                          color: Colors.grey, size: 16.0),
+                      onPressed: () => setS(() => roomCtrls[room]!.text = ''),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 8.0),
             ],
+          ),
           ),
           actions: [
             TextButton(
@@ -519,6 +657,7 @@ class SettingsScreenState extends State<SettingsScreen>
                 _setRename(subs, grade.subject.id, _editSubjectNameCtrl.text);
                 await db.userStore
                     .storeRenamedSubjects(subs, userId: userProv.id!);
+                await saveExtras(reset: false);
                 if (hasTeacher) {
                   final teach =
                       await db.userQuery.renamedTeachers(userId: userProv.id!);
@@ -539,6 +678,39 @@ class SettingsScreenState extends State<SettingsScreen>
       _editSubjectNameCtrl.text = '';
       _editTeacherNameCtrl.text = '';
     });
+  }
+
+  /// One round choice in the icon / colour row of the rename dialog.
+  Widget _pickChip({
+    required bool selected,
+    required VoidCallback onTap,
+    required Widget child,
+    String? tooltip,
+  }) {
+    final accent = Theme.of(context).colorScheme.secondary;
+    final chip = Padding(
+      padding: const EdgeInsets.only(right: 6.0),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 40.0,
+          height: 40.0,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected
+                  ? accent
+                  : AppColors.of(context).text.withValues(alpha: .15),
+              width: selected ? 2.5 : 1.0,
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+    return tooltip == null ? chip : Tooltip(message: tooltip, child: chip);
   }
 
   Widget _buildSectionHeader(String catKey, String label) {

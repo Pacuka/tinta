@@ -55,6 +55,7 @@ class GradeSubjectTile extends StatelessWidget {
             ),
             size: 22.0,
             weight: 2.5,
+            color: SubjectIcon.colorOf(subject),
           ),
           padding: 5.0,
           width: 1.0,

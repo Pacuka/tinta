@@ -58,7 +58,10 @@ class HomeworkProvider with ChangeNotifier {
             ? await _database.userQuery.renamedTeachers(userId: _user.id!)
             : {};
 
+    final extras = await _database.userQuery.subjectExtras(
+        userId: _user.id!);
     for (Homework homework in _homework) {
+      extras.applyToSubject(homework.subject);
       homework.subject.renamedTo = renamedSubjects.isNotEmpty
           ? renamedSubjects[homework.subject.id]
           : null;

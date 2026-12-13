@@ -165,6 +165,15 @@ class UserDatabaseStore {
         where: "id = ?", whereArgs: [userId]);
   }
 
+  /// [column]: subject_icons, subject_colors or renamed_rooms.
+  Future<void> storeSubjectExtra(String column, Map<String, String> values,
+      {required String userId}) async {
+    assert(const {"subject_icons", "subject_colors", "renamed_rooms"}
+        .contains(column));
+    await db.update("user_data", {column: jsonEncode(values)},
+        where: "id = ?", whereArgs: [userId]);
+  }
+
   /// A user_data sor biztosan létezzen (a demó felhasználó nincs elmentve,
   /// így nála a célok mentése üres sorba írt volna).
   Future<void> ensureUserData(String userId) async {

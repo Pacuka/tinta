@@ -115,7 +115,10 @@ Future<void> unseenAll() async {
     Map<String, String> customRoundings =
         await _database.userQuery.getRoundings(userId: _user.user!.id);
 
+    final extras = await _database.userQuery.subjectExtras(
+        userId: _user.user!.id);
     for (Grade grade in _grades) {
+      extras.applyToSubject(grade.subject);
       grade.subject.renamedTo =
           renamedSubjects.isNotEmpty ? renamedSubjects[grade.subject.id] : null;
       grade.teacher.renamedTo =

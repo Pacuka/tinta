@@ -163,7 +163,8 @@ class ExamPopup extends StatelessWidget {
                             SubjectIcon.resolveVariant(
                                 context: context, subject: exam.subject),
                             size: 32.0,
-                            color: ColorsUtils()
+                            color: SubjectIcon.colorOf(exam.subject) ??
+                                ColorsUtils()
                                 .darken(
                                   Theme.of(context).colorScheme.secondary,
                                   amount: 0.1,

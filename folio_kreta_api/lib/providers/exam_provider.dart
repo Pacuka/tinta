@@ -56,7 +56,11 @@ class ExamProvider with ChangeNotifier {
                     Provider.of<UserProvider>(_context, listen: false).user!.id)
             : {};
 
+    final extras = await database.userQuery.subjectExtras(
+        // ignore: use_build_context_synchronously
+        userId: Provider.of<UserProvider>(_context, listen: false).user!.id);
     for (Exam exam in _exams) {
+      extras.applyToSubject(exam.subject);
       exam.subject.renamedTo =
           renamedSubjects.isNotEmpty ? renamedSubjects[exam.subject.id] : null;
       exam.teacher.renamedTo =

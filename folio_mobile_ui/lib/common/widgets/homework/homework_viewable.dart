@@ -171,7 +171,8 @@ class HomeworkPopup extends StatelessWidget {
                             SubjectIcon.resolveVariant(
                                 context: context, subject: homework.subject),
                             size: 32.0,
-                            color: ColorsUtils()
+                            color: SubjectIcon.colorOf(homework.subject) ??
+                                ColorsUtils()
                                 .darken(
                                   Theme.of(context).colorScheme.secondary,
                                   amount: 0.1,

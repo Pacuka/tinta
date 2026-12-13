@@ -21,6 +21,8 @@ class Lesson {
   Category? type;
   String description;
   String room;
+  /// The room name from KRÉTA, kept when [room] shows the user's own name.
+  String? originalRoom;
   String groupName;
   String name;
   bool online;

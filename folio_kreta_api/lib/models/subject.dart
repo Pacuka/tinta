@@ -8,6 +8,10 @@ class GradeSubject {
   String name;
   String? renamedTo;
   double? customRounding;
+  /// Icon picked by the user (a key of SubjectIcon.choices), null = automatic.
+  String? customIcon;
+  /// Colour picked by the user (ARGB), null = no colour.
+  int? customColor;
   Teacher? teacher;
 
   bool get isRenamed => renamedTo != null;

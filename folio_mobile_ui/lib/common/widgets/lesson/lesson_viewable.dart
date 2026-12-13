@@ -233,7 +233,8 @@ class TimetableLessonPopup extends StatelessWidget {
                         SubjectIcon.resolveVariant(
                             context: context, subject: lesson.subject),
                         size: 32.0,
-                        color: ColorsUtils()
+                        color: SubjectIcon.colorOf(lesson.subject) ??
+                            ColorsUtils()
                             .darken(
                               Theme.of(context).colorScheme.secondary,
                               amount: 0.1,

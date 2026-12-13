@@ -3,6 +3,7 @@ import 'package:folio/models/settings.dart';
 import 'package:folio_kreta_api/providers/exam_provider.dart';
 import 'package:folio_kreta_api/providers/homework_provider.dart';
 import 'package:folio/theme/colors/colors.dart';
+import 'package:folio/helpers/subject.dart';
 import 'package:folio_kreta_api/models/exam.dart';
 import 'package:folio_kreta_api/models/homework.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
@@ -87,6 +88,10 @@ class LessonTile extends StatelessWidget {
       accentColor = colorScheme.secondary;
       onCardColor = colorScheme.onSurface;
     }
+
+    // The user's own subject colour: a stripe on the card's left edge.
+    final subjectColor =
+        lesson.isEmpty ? null : SubjectIcon.colorOf(lesson.subject);
 
     // Sidebar colors
     final sidebarIndexColor = isCurrent || isCancelled || isSubstitute
@@ -269,9 +274,19 @@ class LessonTile extends StatelessWidget {
                   onTap: onTap,
                   splashColor: accentColor.withValues(alpha: 0.12),
                   highlightColor: accentColor.withValues(alpha: 0.08),
-                  child: Padding(
+                  child: Container(
+                    decoration: subjectColor == null
+                        ? null
+                        : BoxDecoration(
+                            border: Border(
+                                left: BorderSide(
+                                    color: subjectColor, width: 4.0))),
+                    child: Padding(
                     padding: EdgeInsets.fromLTRB(
-                        14.0, 12.0, 14.0, (subtiles.isNotEmpty && showSubTiles) ? 8.0 : 13.0),
+                        subjectColor == null ? 14.0 : 10.0,
+                        12.0,
+                        14.0,
+                        (subtiles.isNotEmpty && showSubTiles) ? 8.0 : 13.0),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,6 +452,7 @@ class LessonTile extends StatelessWidget {
                           ),
                       ],
                     ),
+                  ),
                   ),
                 ),
               ),

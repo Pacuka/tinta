@@ -62,7 +62,10 @@ class AbsenceProvider with ChangeNotifier {
             userId:
                 Provider.of<UserProvider>(_context, listen: false).user!.id);
 
+    final extras = await _database.userQuery.subjectExtras(
+        userId: Provider.of<UserProvider>(_context, listen: false).user!.id);
     for (Absence absence in _absences) {
+      extras.applyToSubject(absence.subject);
       absence.subject.renamedTo = renamedSubjects.isNotEmpty
           ? renamedSubjects[absence.subject.id]
           : null;

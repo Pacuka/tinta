@@ -202,9 +202,10 @@ class _FSTimetableState extends State<FSTimetable> {
                               subject: lsn.subject,
                             ),
                             size: 18.0,
-                            color: AppColors.of(context)
-                                .text
-                                .withValues(alpha: .7),
+                            color: SubjectIcon.colorOf(lsn.subject) ??
+                                AppColors.of(context)
+                                    .text
+                                    .withValues(alpha: .7),
                           ),
                           const SizedBox(width: 8.0),
                           Expanded(

@@ -73,7 +73,10 @@ class TimetableProvider with ChangeNotifier {
     Map<String, String> customRoundings =
         await _database.userQuery.getRoundings(userId: _user.user!.id);
 
+    final extras = await _database.userQuery.subjectExtras(
+        userId: _user.id!);
     for (Lesson lesson in lessons.values.expand((e) => e)) {
+      extras.applyToLesson(lesson);
       lesson.subject.renamedTo = renamedSubjects.isNotEmpty
           ? renamedSubjects[lesson.subject.id]
           : null;

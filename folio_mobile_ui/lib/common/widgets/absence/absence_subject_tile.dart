@@ -69,7 +69,8 @@ class AbsenceSubjectTile extends StatelessWidget {
                     SubjectIcon.resolveVariant(
                         subject: subject, context: context),
                     size: 20.0,
-                    color: onCardColor.withValues(alpha: 0.8),
+                    color: SubjectIcon.colorOf(subject) ??
+                        onCardColor.withValues(alpha: 0.8),
                   ),
                 ),
                 const SizedBox(width: 12.0),

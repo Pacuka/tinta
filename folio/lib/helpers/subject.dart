@@ -37,9 +37,69 @@ class SubjectIcon {
       _resolve(subject: subject, subjectName: subjectName).data[
           Provider.of<SettingsProvider>(context, listen: false).iconPack]!;
 
+  /// Icons the user can pick for a subject (key = iOS symbol name, so the
+  /// Live Activity shows the same icon). Order = order in the picker.
+  static final Map<String, IconData> choices = {
+    "function": Icons.calculate_outlined,
+    "textformat.alt": Icons.spellcheck_outlined,
+    "book": Icons.menu_book_outlined,
+    "safari": Icons.explore_outlined,
+    "map": Icons.public_outlined,
+    "globe": Icons.translate_outlined,
+    "paintbrush": Icons.palette_outlined,
+    "music.note": Icons.music_note_outlined,
+    "sportscourt": Icons.sports_soccer_outlined,
+    "testtube.2": Icons.science_outlined,
+    "lightbulb": Icons.emoji_objects_outlined,
+    "pawprint": Icons.pets_outlined,
+    "arrow.3.trianglepath": Icons.eco_outlined,
+    "heart": Icons.favorite_border_outlined,
+    "dollarsign": Icons.savings_outlined,
+    "laptopcomputer": Icons.computer_outlined,
+    "chevron.left.forwardslash.chevron.right": Icons.code_outlined,
+    "antenna.radiowaves.left.and.right": Icons.wifi_tethering_outlined,
+    "hifispeaker": Icons.theater_comedy_outlined,
+    "film": Icons.theaters_outlined,
+    "bolt": Icons.electrical_services_outlined,
+    "wrench": Icons.precision_manufacturing_outlined,
+    "hammer": Icons.build_outlined,
+    "music.mic": Icons.speaker_outlined,
+    "bubble.left": Icons.psychology_outlined,
+    "person.3": Icons.groups_outlined,
+    "chart.pie": Icons.account_balance_outlined,
+    "checkmark.seal": Icons.verified_outlined,
+    "face.smiling": Icons.emoji_people_outlined,
+    "table.badge.more": Icons.table_chart,
+    "macwindow": Icons.desktop_windows_outlined,
+    "square.grid.2x2": Icons.widgets_outlined,
+  };
+
+  /// Colours the user can pick for a subject (shown as dots in the picker).
+  static const List<int> colorChoices = [
+    0xFFE53935, 0xFFFB8C00, 0xFFFDD835, 0xFF7CB342, 0xFF43A047,
+    0xFF00ACC1, 0xFF1E88E5, 0xFF3949AB, 0xFF8E24AA, 0xFFD81B60,
+    0xFF6D4C41, 0xFF757575,
+  ];
+
+  /// The user's colour for [subject], or null if none was picked.
+  static Color? colorOf(GradeSubject? subject) =>
+      subject?.customColor == null ? null : Color(subject!.customColor!);
+
+  /// The automatic icon (from the subject's name), ignoring the user's pick.
+  static IconData automaticVariant(
+          {required GradeSubject subject, required BuildContext context}) =>
+      _resolve(subject: subject, ignoreCustom: true).data[
+          Provider.of<SettingsProvider>(context, listen: false).iconPack]!;
+
   static SubjectIconData _resolve(
-      {GradeSubject? subject, String? subjectName}) {
+      {GradeSubject? subject, String? subjectName, bool ignoreCustom = false}) {
     assert(!(subject == null && subjectName == null));
+
+    final custom = ignoreCustom ? null : subject?.customIcon;
+    if (custom != null && choices.containsKey(custom)) {
+      return SubjectIconData(
+          data: createIcon(material: choices[custom]!), name: custom);
+    }
 
     String name = (subject?.name ?? subjectName ?? "")
         .toLowerCase()

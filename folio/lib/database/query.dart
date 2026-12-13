@@ -7,6 +7,7 @@ import 'package:folio/helpers/notification_helper.dart';
 import 'package:folio/models/self_note.dart';
 import 'package:folio/models/subject_lesson_count.dart';
 import 'package:folio/models/user.dart';
+import 'package:folio/models/subject_extras.dart';
 import 'package:folio_kreta_api/models/week.dart';
 // ignore: depend_on_referenced_packages
 import 'package:sqflite_common/sqlite_api.dart';
@@ -286,6 +287,19 @@ class UserDatabaseQuery {
     String? renamedTeachersJson =
         userData.elementAt(0)["renamed_teachers"] as String?;
     return decodeRenames(renamedTeachersJson);
+  }
+
+  /// Own subject icons / subject colours / room names, see [SubjectExtras].
+  Future<SubjectExtras> subjectExtras({required String userId}) async {
+    List<Map> userData =
+        await db.query("user_data", where: "id = ?", whereArgs: [userId]);
+    if (userData.isEmpty) return SubjectExtras.empty;
+    final row = userData.elementAt(0);
+    return SubjectExtras(
+      icons: decodeRenames(row["subject_icons"] as String?),
+      colors: decodeRenames(row["subject_colors"] as String?),
+      rooms: decodeRenames(row["renamed_rooms"] as String?),
+    );
   }
 
   // goal planner
