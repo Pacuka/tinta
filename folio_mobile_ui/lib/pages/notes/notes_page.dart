@@ -526,9 +526,10 @@ Container(
     //   // Show fab and grades
     //   if (mounted) {}
     // });
+    // No backgroundColor: in Üveg the page colour is transparent, and an
+    // explicit colour skips the glass sheet, leaving the menu with no panel.
     showRoundedModalBottomSheet(
       context,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       child: BottomSheetMenu(items: [
         Container(
           decoration: BoxDecoration(
