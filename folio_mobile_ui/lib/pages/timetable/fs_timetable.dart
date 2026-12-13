@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:folio/helpers/subject.dart';
@@ -68,24 +69,36 @@ class _FSTimetableState extends State<FSTimetable> {
       //   leading: BackButton(color: AppColors.of(context).text),
       //   shadowColor: Colors.transparent,
       // ),
-      body: ListView.builder(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 24.0),
-        itemCount: lessonRows + 2,
-        itemBuilder: (context, index) {
+      // Everything fits on one screen, no scrolling: the rows share the
+      // height, and on a short row the room line is left out.
+      body: SafeArea(
+        child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 8.0),
+        child: LayoutBuilder(builder: (context, box) {
+        const headerH = 32.0;
+        // No row for a 0. lesson if the week has none.
+        final hasZero = everyLesson.any((l) =>
+            l.lessonIndex == "0" && (l.subject.id != "" || l.isEmpty));
+        final rowCount = lessonRows + (hasZero ? 1 : 0);
+        final rowH = (box.maxHeight - headerH) / math.max(rowCount, 1);
+        final showRoom = rowH >= 38.0;
+        final fontSize = (rowH * (showRoom ? 0.34 : 0.5)).clamp(10.0, 14.0);
+        final iconSize = fontSize + 3.0;
+
+        Widget rowAt(int index) {
           List<Widget> columns = [];
           for (int dayIndex = -1; dayIndex < days.length; dayIndex++) {
             if (dayIndex == -1) {
               if (index >= 1) {
                 columns.add(SizedBox(
                   width: prefixw.toDouble(),
-                  height: 40.0,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     child: Text(
                       "${index - 1}.",
                       textAlign: TextAlign.center,
                       style: TextStyle(
+                        fontSize: fontSize,
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.secondary,
                       ),
@@ -120,13 +133,14 @@ class _FSTimetableState extends State<FSTimetable> {
               columns.add(
                 SizedBox(
                   width: colw,
-                  height: 40.0,
                   child: Text(
                     DateFormat("EEEE", I18n.of(context).locale.languageCode)
                         .format(lessons.first.date)
                         .capital(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 24.0,
+                      fontSize: 18.0,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -152,13 +166,14 @@ class _FSTimetableState extends State<FSTimetable> {
                     children: [
                       Icon(
                         Icons.block_rounded,
-                        size: 18.0,
+                        size: iconSize,
                         color: AppColors.of(context).text.withValues(alpha: .3),
                       ),
                       const SizedBox(width: 8.0),
                       Text(
                         "Lyukas óra",
                         style: TextStyle(
+                          fontSize: fontSize,
                           color:
                               AppColors.of(context).text.withValues(alpha: .3),
                         ),
@@ -201,7 +216,7 @@ class _FSTimetableState extends State<FSTimetable> {
                               context: context,
                               subject: lsn.subject,
                             ),
-                            size: 18.0,
+                            size: iconSize,
                             color: SubjectIcon.colorOf(lsn.subject) ??
                                 AppColors.of(context)
                                     .text
@@ -214,6 +229,7 @@ class _FSTimetableState extends State<FSTimetable> {
                                   lsn.subject.name.capital(),
                               maxLines: 1,
                               style: TextStyle(
+                                fontSize: fontSize,
                                 fontStyle: lsn.subject.isRenamed &&
                                         settings.renamedSubjectsItalics
                                     ? FontStyle.italic
@@ -226,11 +242,14 @@ class _FSTimetableState extends State<FSTimetable> {
                           const SizedBox(width: 15),
                         ],
                       ),
+                      if (showRoom)
                       Padding(
-                        padding: const EdgeInsets.only(left: 26.0),
+                        padding: EdgeInsets.only(left: iconSize + 8.0),
                         child: Text(
                           lsn.room,
+                          maxLines: 1,
                           style: TextStyle(
+                            fontSize: fontSize - 1.0,
                             color: AppColors.of(context)
                                 .text
                                 .withValues(alpha: .5),
@@ -249,7 +268,20 @@ class _FSTimetableState extends State<FSTimetable> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: columns,
           );
-        },
+        }
+
+        return Column(
+          children: [
+            for (int index = 0; index < lessonRows + 2; index++)
+              if (index != 1 || hasZero)
+              SizedBox(
+                height: index == 0 ? headerH : rowH,
+                child: ClipRect(child: rowAt(index)),
+              ),
+          ],
+        );
+        }),
+        ),
       ),
     );
   }

@@ -8,7 +8,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_custom_tabs/flutter_custom_tabs.dart' as tabs;
 import 'package:image_crop_plus/image_crop_plus.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -21,6 +20,7 @@ import 'package:folio/models/user.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/client/api.dart';
 import 'package:folio_kreta_api/client/client.dart';
+import 'package:folio_mobile_ui/common/dkt.dart';
 import 'package:folio_kreta_api/models/digital_certification.dart';
 import 'package:folio_kreta_api/models/student.dart';
 import 'package:folio_kreta_api/providers/absence_provider.dart';
@@ -265,18 +265,7 @@ class ProfileScreenState extends State<ProfileScreen>
     ]);
   }
 
-  void _openDKT() => tabs.launchUrl(
-        Uri.parse(
-            "https://dkttanulo.e-kreta.hu/sso?id_token=${kretaClient.idToken}"),
-        customTabsOptions: tabs.CustomTabsOptions(
-          showTitle: true,
-          colorSchemes: tabs.CustomTabsColorSchemes(
-            defaultPrams: tabs.CustomTabsColorSchemeParams(
-              toolbarColor: Theme.of(context).scaffoldBackgroundColor,
-            ),
-          ),
-        ),
-      );
+  void _openDKT() => openDKT(context);
 
   Future<void> _switchAccount(User account) async {
     user.setUser(account.id);
