@@ -871,22 +871,20 @@ class SettingsScreenState extends State<SettingsScreen>
     if (!on) {
       final ok = await showTintaConfirm(
         context,
-        title: "Kikapcsolod?",
-        message: "A „Tinta órarend” naptár az összes órával együtt "
-            "törlődik a telefonodról. A többi naptáradhoz nem nyúlunk.",
-        confirmLabel: "Kikapcsolom",
-        cancelLabel: "Mégse",
+        title: "cal_off_title".i18n,
+        message: "cal_off_msg".i18n,
+        confirmLabel: "cal_off_confirm".i18n,
+        cancelLabel: "cancel_btn".i18n,
         fallback: (c) => AlertDialog(
-          title: const Text("Kikapcsolod?"),
-          content: const Text(
-              "A „Tinta órarend” naptár törlődik a telefonodról."),
+          title: Text("cal_off_title".i18n),
+          content: Text("cal_off_short".i18n),
           actions: [
             TextButton(
                 onPressed: () => Navigator.of(c).pop(false),
-                child: const Text("Mégse")),
+                child: Text("cancel_btn".i18n)),
             TextButton(
                 onPressed: () => Navigator.of(c).pop(true),
-                child: const Text("Kikapcsolom")),
+                child: Text("cal_off_confirm".i18n)),
           ],
         ),
       );
@@ -903,9 +901,8 @@ class SettingsScreenState extends State<SettingsScreen>
     }
     if (!mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text("Nem kaptunk engedélyt a naptárhoz. A telefon "
-              "beállításaiban, a Tintánál tudod megadni.")));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("cal_no_perm".i18n)));
       return;
     }
     setState(() {});
@@ -913,8 +910,8 @@ class SettingsScreenState extends State<SettingsScreen>
     await CalendarSync.sync(
         settings, timetable.lessons.values.expand((e) => e).toList());
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text("Kész, az órák bekerültek a „Tinta órarend” naptárba.")));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text("cal_done".i18n)));
   }
 
   Future<void> _setContinuous(bool on) async {
@@ -922,28 +919,20 @@ class SettingsScreenState extends State<SettingsScreen>
     if (on) {
       final ok = await showTintaConfirm(
         context,
-        title: "Folyamatos figyelés",
-        message:
-            "A Tinta napközben (6 és 21 óra között) 5 percenként megnézi, "
-            "van-e új jegy, üzenet vagy órarendváltozás. Így hamarabb "
-            "kapsz értesítést.\n\n"
-            "Cserébe kicsit többet fogy az akkumulátor és a mobilnet. "
-            "A következő ablakban engedd meg, hogy az Android ne altassa "
-            "el a Tintát. Ha nem engeded, ritkábban tud ránézni.",
-        confirmLabel: "Bekapcsolom",
-        cancelLabel: "Mégse",
+        title: "cont_title".i18n,
+        message: "cont_msg".i18n,
+        confirmLabel: "cont_confirm".i18n,
+        cancelLabel: "cancel_btn".i18n,
         fallback: (c) => AlertDialog(
-          title: const Text("Folyamatos figyelés"),
-          content: const Text(
-              "A Tinta napközben 5 percenként megnézi az újdonságokat. "
-              "Kicsit többet fogy az akkumulátor."),
+          title: Text("cont_title".i18n),
+          content: Text("cont_short".i18n),
           actions: [
             TextButton(
                 onPressed: () => Navigator.of(c).pop(false),
-                child: const Text("Mégse")),
+                child: Text("cancel_btn".i18n)),
             TextButton(
                 onPressed: () => Navigator.of(c).pop(true),
-                child: const Text("Bekapcsolom")),
+                child: Text("cont_confirm".i18n)),
           ],
         ),
       );
@@ -1906,7 +1895,7 @@ class SettingsScreenState extends State<SettingsScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                     Text(
-                      "Folyamatos figyelés",
+                      "cont_title".i18n,
                       style: TextStyle(
                           color: AppColors.of(context).text.withValues(
                               alpha:
@@ -1914,8 +1903,8 @@ class SettingsScreenState extends State<SettingsScreen>
                     ),
                     Text(
                       settings.notificationsContinuous
-                          ? "5 percenként, 6 és 21 óra között"
-                          : "Kb. 15 percenként, amikor az Android engedi",
+                          ? "cont_on_sub".i18n
+                          : "cont_off_sub".i18n,
                       style: TextStyle(
                           fontSize: 12.0,
                           color: AppColors.of(context)
@@ -2728,15 +2717,15 @@ class SettingsScreenState extends State<SettingsScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      "Órarend a telefon naptárában",
+                      "cal_title".i18n,
                       style: TextStyle(
                           color: AppColors.of(context).text.withValues(
                               alpha: settings.calendarSync ? .95 : .25)),
                     ),
                     Text(
                       settings.calendarSync
-                          ? "Külön „Tinta órarend” naptárban, frissül"
-                          : "Az órák megjelennek a naptáradban",
+                          ? "cal_on_sub".i18n
+                          : "cal_off_sub".i18n,
                       style: TextStyle(
                           fontSize: 12.0,
                           color:

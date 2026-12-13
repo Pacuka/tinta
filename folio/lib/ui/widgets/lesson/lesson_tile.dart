@@ -394,7 +394,7 @@ class LessonTile extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Text(
-                              "Helyettesít: ${lesson.substituteTeacher!.renamedTo ?? lesson.substituteTeacher!.name}",
+                              "substitute_by".i18n.replaceFirst("%s", lesson.substituteTeacher!.renamedTo ?? lesson.substituteTeacher!.name),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -415,7 +415,7 @@ class LessonTile extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "${minutesLeft(lesson, now)} perc van hátra",
+                                    "minutes_left".i18n.replaceFirst("%s", "${minutesLeft(lesson, now)}"),
                                     style: TextStyle(
                                       fontSize: 13.0,
                                       fontWeight: FontWeight.w600,

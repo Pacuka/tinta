@@ -122,10 +122,6 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     });
   }
 
-  // Days since epoch, so the picked greeting stays the same all day.
-  int _dayNumber(DateTime d) =>
-      DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000;
-
   /// A stable number per account (String.hashCode is not promised to be
   /// the same between runs).
   int _seed(String s) =>

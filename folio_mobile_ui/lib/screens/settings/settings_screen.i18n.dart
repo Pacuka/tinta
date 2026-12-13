@@ -4,6 +4,22 @@ extension SettingsLocalization on String {
   static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
+          "cal_title": "Timetable in your phone's calendar",
+          "cal_on_sub": "In a separate “Tinta órarend” calendar, kept up to date",
+          "cal_off_sub": "Your lessons show up in your calendar",
+          "cal_off_title": "Turn it off?",
+          "cal_off_msg": "The “Tinta órarend” calendar and all its lessons will be removed from your phone. Your other calendars are not touched.",
+          "cal_off_short": "The “Tinta órarend” calendar will be removed from your phone.",
+          "cal_off_confirm": "Turn off",
+          "cal_no_perm": "We didn't get calendar access. You can allow it in your phone's settings, under Tinta.",
+          "cal_done": "Done, your lessons are in the “Tinta órarend” calendar.",
+          "cancel_btn": "Cancel",
+          "cont_title": "Continuous checking",
+          "cont_msg": "During the day (between 6:00 and 21:00) Tinta checks every 5 minutes for new grades, messages or timetable changes, so you get notified sooner.\n\nIn return it uses a bit more battery and mobile data. In the next window, allow Android not to put Tinta to sleep. If you don't, it can check less often.",
+          "cont_short": "During the day Tinta checks for news every 5 minutes. It uses a bit more battery.",
+          "cont_confirm": "Turn on",
+          "cont_on_sub": "Every 5 minutes, between 6:00 and 21:00",
+          "cont_off_sub": "About every 15 minutes, when Android allows it",
           "heads_up": "Heads up!",
           "export_warning":
               "Exported grades are currently not yet viewable in Tinta, you'll only be able to view them manually in JSON format. In the future, this functionality will be extended and you will be able to view the tickets in the app interface.",
@@ -247,6 +263,22 @@ extension SettingsLocalization on String {
           "legendary": "Legendary"
         },
         "hu-HU": {
+          "cal_title": "Órarend a telefon naptárában",
+          "cal_on_sub": "Külön „Tinta órarend” naptárban, frissül",
+          "cal_off_sub": "Az órák megjelennek a naptáradban",
+          "cal_off_title": "Kikapcsolod?",
+          "cal_off_msg": "A „Tinta órarend” naptár az összes órával együtt törlődik a telefonodról. A többi naptáradhoz nem nyúlunk.",
+          "cal_off_short": "A „Tinta órarend” naptár törlődik a telefonodról.",
+          "cal_off_confirm": "Kikapcsolom",
+          "cal_no_perm": "Nem kaptunk engedélyt a naptárhoz. A telefon beállításaiban, a Tintánál tudod megadni.",
+          "cal_done": "Kész, az órák bekerültek a „Tinta órarend” naptárba.",
+          "cancel_btn": "Mégse",
+          "cont_title": "Folyamatos figyelés",
+          "cont_msg": "A Tinta napközben (6 és 21 óra között) 5 percenként megnézi, van-e új jegy, üzenet vagy órarendváltozás. Így hamarabb kapsz értesítést.\n\nCserébe kicsit többet fogy az akkumulátor és a mobilnet. A következő ablakban engedd meg, hogy az Android ne altassa el a Tintát. Ha nem engeded, ritkábban tud ránézni.",
+          "cont_short": "A Tinta napközben 5 percenként megnézi az újdonságokat. Kicsit többet fogy az akkumulátor.",
+          "cont_confirm": "Bekapcsolom",
+          "cont_on_sub": "5 percenként, 6 és 21 óra között",
+          "cont_off_sub": "Kb. 15 percenként, amikor az Android engedi",
           "heads_up": "Figyelem!",
           "export_warning":
               "Az exportált jegyek jelenleg még nem megtekinthetők a Tintában, csak te magad tudod átnézni őket JSON formátumban. A jövőben ez a funkció bővülni fog, és a jegyeket meg is tekintheted majd a Tinta felületén.",
@@ -492,6 +524,22 @@ extension SettingsLocalization on String {
           "legendary": "Legendás"
         },
         "de-DE": {
+          "cal_title": "Stundenplan im Handykalender",
+          "cal_on_sub": "In einem eigenen Kalender „Tinta órarend“, wird aktualisiert",
+          "cal_off_sub": "Deine Stunden erscheinen in deinem Kalender",
+          "cal_off_title": "Ausschalten?",
+          "cal_off_msg": "Der Kalender „Tinta órarend“ wird mit allen Stunden von deinem Handy gelöscht. Deine anderen Kalender bleiben unberührt.",
+          "cal_off_short": "Der Kalender „Tinta órarend“ wird von deinem Handy gelöscht.",
+          "cal_off_confirm": "Ausschalten",
+          "cal_no_perm": "Wir haben keinen Kalenderzugriff bekommen. Du kannst ihn in den Handy-Einstellungen bei Tinta erlauben.",
+          "cal_done": "Fertig, deine Stunden sind im Kalender „Tinta órarend“.",
+          "cancel_btn": "Abbrechen",
+          "cont_title": "Ständige Prüfung",
+          "cont_msg": "Tagsüber (zwischen 6 und 21 Uhr) schaut Tinta alle 5 Minuten nach neuen Noten, Nachrichten oder Stundenplanänderungen. So wirst du schneller benachrichtigt.\n\nDafür braucht es etwas mehr Akku und mobile Daten. Erlaube im nächsten Fenster, dass Android Tinta nicht schlafen legt. Sonst kann es seltener nachsehen.",
+          "cont_short": "Tagsüber schaut Tinta alle 5 Minuten nach Neuigkeiten. Das braucht etwas mehr Akku.",
+          "cont_confirm": "Einschalten",
+          "cont_on_sub": "Alle 5 Minuten, zwischen 6 und 21 Uhr",
+          "cont_off_sub": "Etwa alle 15 Minuten, wenn Android es erlaubt",
           "heads_up": "Achtung!",
           "export_warning":
               "Exportierte Tickets sind derzeit noch nicht in Tinta einsehbar, Sie können sie nur selbst im JSON- Format überprüfen. In Zukunft wird diese Funktionalität erweitert und Sie werden die Tickets in der Tinta-Oberfläche anzeigen können",

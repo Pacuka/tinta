@@ -14,6 +14,7 @@ import 'package:folio/utils/format.dart';
 import 'package:intl/intl.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:provider/provider.dart';
+import 'package:folio/ui/widgets/lesson/lesson_tile.i18n.dart';
 
 class FSTimetable extends StatefulWidget {
   const FSTimetable({super.key, required this.controller});
@@ -120,7 +121,7 @@ class _FSTimetableState extends State<FSTimetable> {
                     border: Border.all(color: text.withValues(alpha: .08)),
                   ),
                   alignment: Alignment.center,
-                  child: Text("Lyukas óra",
+                  child: Text("empty".i18n,
                       style: TextStyle(
                           fontSize: 11.0, color: text.withValues(alpha: .35))),
                 );
@@ -191,7 +192,7 @@ class _FSTimetableState extends State<FSTimetable> {
                     if (showRoom && lsn.room.trim().isNotEmpty)
                       Text(
                         lsn.substituteTeacher != null
-                            ? "${lsn.room.trim()} · helyettesítés"
+                            ? "${lsn.room.trim()} · ${"substitution".i18n.toLowerCase()}"
                             : lsn.room.trim(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

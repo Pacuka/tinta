@@ -6,6 +6,7 @@ import 'package:folio/theme/glass.dart';
 import 'package:folio_kreta_api/models/absence.dart';
 import 'package:folio_kreta_api/providers/absence_provider.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
+import 'package:folio_mobile_ui/pages/grades/scholarship_card.i18n.dart';
 import 'package:provider/provider.dart';
 
 /// "25 000 Ft" (Hungarian: space between thousands, no-break).
@@ -51,17 +52,16 @@ class ScholarshipCard extends StatelessWidget {
     final String title;
     final String subtitle;
     if (outlook == ScholarshipOutlook.flat) {
-      title = 'Ösztöndíj jövőre: ${_ft(scholarshipBase * 8 ~/ 100)}/hó';
-      subtitle = '10.-ben még mindenki ennyit kap. Utána a 10. év végi '
-          'átlagod számít.';
+      title = 'sch_title'.i18n.fill([_ft(scholarshipBase * 8 ~/ 100)]);
+      subtitle = 'sch_flat_sub'.i18n;
     } else {
       final amount = scholarshipAmount(average);
       final next = nextScholarshipBand(average);
       title = amount > 0
-          ? 'Ösztöndíj jövőre: ${_ft(amount)}/hó'
-          : 'Ösztöndíj jövőre: most nem járna';
-      subtitle = 'Ha az év végi átlagod ${_avg(average)} marad.'
-          '${next == null ? ' Ez a legmagasabb sáv!' : ' ${_avg(next.$1)}-tól ${_ft(next.$2)}.'}';
+          ? 'sch_title'.i18n.fill([_ft(amount)])
+          : 'sch_none'.i18n;
+      subtitle = '${'sch_keep'.i18n.fill([_avg(average)])} '
+          '${next == null ? 'sch_top'.i18n : 'sch_next'.i18n.fill([_avg(next.$1), _ft(next.$2)])}';
     }
 
     return Padding(
@@ -114,8 +114,7 @@ class ScholarshipCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            'Hatnál több igazolatlan órád van: idén már nem '
-                            'jár ösztöndíj.',
+                            'sch_warn'.i18n,
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -150,7 +149,7 @@ class ScholarshipCard extends StatelessWidget {
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(22.0))),
         icon: Icon(Icons.savings_outlined, size: 32, color: cs.secondary),
-        title: const Text('Szakképzési ösztöndíj',
+        title: Text('sch_dialog_title'.i18n,
             textAlign: TextAlign.center,
             style: TextStyle(fontWeight: FontWeight.w700)),
         content: SingleChildScrollView(
@@ -158,12 +157,9 @@ class ScholarshipCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Technikumban és szakképző iskolában havonta jár. Az '
-                'összegét a tavalyi év végi bizonyítványod átlaga határozza '
-                'meg, ezért a mostani jegyeid a jövő évi ösztöndíjat '
-                'döntik el.',
-                style: TextStyle(height: 1.35),
+              Text(
+                'sch_intro'.i18n,
+                style: const TextStyle(height: 1.35),
               ),
               const SizedBox(height: 12),
               for (final (band, pct) in rows)
@@ -177,15 +173,12 @@ class ScholarshipCard extends StatelessWidget {
                 ),
               const SizedBox(height: 12),
               Text(
-                'Technikum 9–10.: mindenki havi ${_ft(scholarshipBase * 8 ~/ 100)}. '
-                'Szakképző iskola 9.: ${_ft(scholarshipBase * 16 ~/ 100)}. '
-                'Ha nincs tavalyi év végi jegyed: ${_ft(scholarshipBase * 16 ~/ 100)}.\n\n'
-                'Nem jár, ha hatnál több igazolatlan órád van (a tanév '
-                'hátralévő részére), ha évet kell ismételned, vagy ha '
-                'duális képzésben munkaszerződéssel tanulsz (ott fizetést '
-                'kapsz).\n\n'
-                'Ez csak becslés: az év végi jegyet a tanár adja, és az '
-                'összeg $scholarshipBaseYear-es, évente változhat.',
+                'sch_rules'.i18n.fill([
+                  _ft(scholarshipBase * 8 ~/ 100),
+                  _ft(scholarshipBase * 16 ~/ 100),
+                  _ft(scholarshipBase * 16 ~/ 100),
+                  scholarshipBaseYear,
+                ]),
                 style: TextStyle(
                     fontSize: 13,
                     height: 1.35,
@@ -197,11 +190,11 @@ class ScholarshipCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => launchUrl(Uri.parse(scholarshipSource)),
-            child: const Text('Jogszabály'),
+            child: Text('sch_law'.i18n),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Rendben'),
+            child: Text('sch_ok'.i18n),
           ),
         ],
       ),
