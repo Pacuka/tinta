@@ -1,5 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/grade.dart';
@@ -39,21 +37,20 @@ class NewGradesSurprise extends StatelessWidget {
             height: 44,
             child: Center(
               child: Container(
-                decoration: BoxDecoration(boxShadow: [
-                  BoxShadow(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .secondary
-                        .withValues(alpha: .5),
-                    blurRadius: 18.0,
-                  )
-                ]),
-                child: Icon(
-                  Icons.backpack,
-                  size: 36.0,
-                  color: Theme.of(context).colorScheme.secondary,
-                )
-              ),
+                  decoration: BoxDecoration(boxShadow: [
+                    BoxShadow(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .secondary
+                          .withValues(alpha: .5),
+                      blurRadius: 18.0,
+                    )
+                  ]),
+                  child: Icon(
+                    Icons.backpack,
+                    size: 36.0,
+                    color: Theme.of(context).colorScheme.secondary,
+                  )),
             ),
           ),
           title: censored
@@ -144,30 +141,36 @@ class NewGradesSurprise extends StatelessWidget {
     );
   }
 
+  static bool _opening = false;
+
   void openingFun(BuildContext context) {
     final settings = Provider.of<SettingsProvider>(context, listen: false);
-    if (!settings.gradeOpeningFun) return;
+    if (!settings.gradeOpeningFun || _opening || grades.isEmpty) return;
+    _opening = true;
 
     final gradeProvider = Provider.of<GradeProvider>(context, listen: false);
+    // Held up front: marking a grade seen rebuilds the feed, which can dispose
+    // this card (and its context) while the next grade is still to come.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final queue = [...grades]..sort((a, b) => a.arrived.compareTo(b.arrived));
 
-    final newGrades = gradeProvider.grades
-        .where((element) => element.date.isAfter(gradeProvider.lastSeenDate))
-        .toList();
-    newGrades.sort((a, b) => a.date.compareTo(b.date));
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Future.delayed(const Duration(milliseconds: 100));
-      for (final grade in newGrades) {
-        await showDialog(
-          context: context,
-          builder: (context) => SurpriseGrade(grade),
-          useRootNavigator: true,
-          barrierDismissible: false,
-          barrierColor: Colors.transparent,
-          useSafeArea: false,
-        );
-        await Future.delayed(const Duration(milliseconds: 300));
+      try {
+        for (final grade in queue) {
+          if (!navigator.mounted) break;
+          await showDialog(
+            context: navigator.context,
+            builder: (context) => SurpriseGrade(grade),
+            barrierDismissible: false,
+            barrierColor: Colors.transparent,
+            useSafeArea: false,
+          );
+          await gradeProvider.seenAll(until: grade.arrived);
+          await Future.delayed(const Duration(milliseconds: 300));
+        }
+      } finally {
+        _opening = false;
       }
-      await gradeProvider.seenAll();
     });
   }
 }

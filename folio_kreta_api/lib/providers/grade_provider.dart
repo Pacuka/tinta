@@ -51,25 +51,30 @@ class GradeProvider with ChangeNotifier {
     if (_grades.isEmpty) restore();
   }
 
-  Future<void> seenAll() async {
+  /// Marks grades as opened. [until]: the arrival time of the last grade the
+  /// user actually opened, so one that came in meanwhile stays a surprise.
+  /// [notify]: false when called during a build (filter list).
+  Future<void> seenAll({DateTime? until, bool notify = true}) async {
     String? userId = _user.id;
     if (userId != null) {
-      final userStore = _database.userStore;
-      userStore.storeLastSeen(DateTime.now(),
+      final seen = until ?? DateTime.now();
+      if (!seen.isAfter(_lastSeen) && until != null) return;
+      _lastSeen = seen;
+      await _database.userStore.storeLastSeen(seen,
           userId: userId, category: LastSeenCategory.surprisegrade);
-      _lastSeen = DateTime.now();
+      if (notify) notifyListeners();
     }
   }
 
-Future<void> unseenAll() async {
-  String? userId = _user.id;
-  if (userId != null) {
-    final userStore = _database.userStore;
-    await userStore.storeLastSeen(DateTime(1969),
-        userId: userId, category: LastSeenCategory.surprisegrade);
-    _lastSeen = DateTime(1969);
+  Future<void> unseenAll() async {
+    String? userId = _user.id;
+    if (userId != null) {
+      final userStore = _database.userStore;
+      await userStore.storeLastSeen(DateTime(1969),
+          userId: userId, category: LastSeenCategory.surprisegrade);
+      _lastSeen = DateTime(1969);
+    }
   }
-}
 
   Future<void> restore() async {
     String? userId = _user.id;
@@ -115,8 +120,8 @@ Future<void> unseenAll() async {
     Map<String, String> customRoundings =
         await _database.userQuery.getRoundings(userId: _user.user!.id);
 
-    final extras = await _database.userQuery.subjectExtras(
-        userId: _user.user!.id);
+    final extras =
+        await _database.userQuery.subjectExtras(userId: _user.user!.id);
     for (Grade grade in _grades) {
       extras.applyToSubject(grade.subject);
       grade.subject.renamedTo =
@@ -217,15 +222,13 @@ Future<void> unseenAll() async {
       throw "Cannot fetch Class Averages for User ${user.id}";
     }
     final groupAvgs =
-        parseEach(groupAvgJson, GroupAverage.fromJson,
-            what: "group average");
+        parseEach(groupAvgJson, GroupAverage.fromJson, what: "group average");
     await storeGroupAvg(groupAvgs);
 
     final List? subjectAvgJson = avgFetched[1];
     if (subjectAvgJson != null) {
-      final subjectAvgs =
-          parseEach(subjectAvgJson, SubjectAverage.fromJson,
-              what: "subject average");
+      final subjectAvgs = parseEach(subjectAvgJson, SubjectAverage.fromJson,
+          what: "subject average");
       await storeSubjectAvg(subjectAvgs);
     }
   }

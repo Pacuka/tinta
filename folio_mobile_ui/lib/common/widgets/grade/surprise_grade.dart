@@ -93,8 +93,18 @@ class _SurpriseGradeState extends State<SurpriseGrade>
   bool subtitle = false;
   late int seed;
 
+  bool revealed = false;
+  bool closing = false;
+
   void reveal() async {
+    if (closing) return;
     if (!subtitle) {
+      // Still fading in: ignore, don't close before the grade was shown.
+      if (!revealed) {
+        if (mounted && hold) setState(() => hold = false);
+        return;
+      }
+      closing = true;
       _revealAnimParticle.animateBack(0.0,
           curve: Curves.fastLinearToSlowEaseIn,
           duration: const Duration(milliseconds: 300));
@@ -107,7 +117,10 @@ class _SurpriseGradeState extends State<SurpriseGrade>
       return;
     }
     subtitle = false;
-    setState(() => hold = false);
+    setState(() {
+      hold = false;
+      revealed = true;
+    });
     if (mounted) {
       _revealAnimGrade.animateTo(1.0, curve: Curves.fastLinearToSlowEaseIn);
     }
@@ -118,320 +131,332 @@ class _SurpriseGradeState extends State<SurpriseGrade>
     }
   }
 
-@override
-Widget build(BuildContext context) {
-  settingsProvider = Provider.of<SettingsProvider>(context);
+  @override
+  Widget build(BuildContext context) {
+    settingsProvider = Provider.of<SettingsProvider>(context);
 
-  return AnimatedBuilder(
-    animation: _revealAnimFade,
-    builder: (context, child) {
-      return FadeTransition(
-        opacity: _revealAnimFade,
-        child: Material(
-          color: Colors.black.withValues(alpha: 0.75),
-          child: Container(
-            color: Theme.of(context)
-                .colorScheme
-                .secondary
-                .withValues(alpha: 0.05),
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: RadialGradient(
-                  colors: [Colors.transparent, Colors.black],
-                  radius: 1.5,
-                  stops: [0.2, 1.0],
-                ),
-              ),
-              child: bg.AnimatedBackground(
-                vsync: this,
-                behaviour: bg.RandomParticleBehaviour(
-                  options: bg.ParticleOptions(
-                    baseColor: Theme.of(context).colorScheme.secondary,
-                    spawnMinSpeed: 5.0,
-                    spawnMaxSpeed: 10.0,
-                    minOpacity: 0.05,
-                    maxOpacity: 0.08,
-                    spawnMinRadius: 30.0,
-                    spawnMaxRadius: 50.0,
+    return AnimatedBuilder(
+      animation: _revealAnimFade,
+      builder: (context, child) {
+        return FadeTransition(
+          opacity: _revealAnimFade,
+          // Once the grade is shown, a tap anywhere moves on (the backpack
+          // slides down and shrinks, so it is a poor target by then).
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: revealed ? reveal : null,
+            child: Material(
+              color: Colors.black.withValues(alpha: 0.75),
+              child: Container(
+                color: Theme.of(context)
+                    .colorScheme
+                    .secondary
+                    .withValues(alpha: 0.05),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: RadialGradient(
+                      colors: [Colors.transparent, Colors.black],
+                      radius: 1.5,
+                      stops: [0.2, 1.0],
+                    ),
                   ),
-                ),
-                child: ScaleTransition(
-                  scale: _revealAnimScale,
-                  child: child,
+                  child: bg.AnimatedBackground(
+                    vsync: this,
+                    behaviour: bg.RandomParticleBehaviour(
+                      options: bg.ParticleOptions(
+                        baseColor: Theme.of(context).colorScheme.secondary,
+                        spawnMinSpeed: 5.0,
+                        spawnMaxSpeed: 10.0,
+                        minOpacity: 0.05,
+                        maxOpacity: 0.08,
+                        spawnMinRadius: 30.0,
+                        spawnMaxRadius: 50.0,
+                      ),
+                    ),
+                    child: ScaleTransition(
+                      scale: _revealAnimScale,
+                      child: child,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-    },
-    child: AnimatedBuilder(
-      animation: _revealAnimGrade,
-      builder: (context, child) {
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SlideTransition(
-                  position: _revealAnimGrade.drive(
-                      Tween(begin: Offset.zero, end: const Offset(0, 0.7))),
-                  child: AnimatedScale(
-                    scale: hold ? 1.1 : 1.0,
-                    curve: Curves.easeOutBack,
-                    duration: const Duration(milliseconds: 200),
-                    child: GestureDetector(
-                      onLongPressDown: (_) => setState(() => hold = true),
-                      onLongPressEnd: (_) => reveal(),
-                      onLongPressCancel: reveal,
-                      child: ScaleTransition(
-                        scale: CurvedAnimation(
-                            curve: Curves.easeInOut,
-                            parent: _revealAnimGrade
-                                .drive(Tween(begin: 1.0, end: 0.8))),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            SizedBox(
-                              width: 300,
-                              height: 300,
-                              child: Icon(
-                                Icons.backpack,
-                                size: 200.0,
-                                color: Theme.of(context).colorScheme.secondary,
+        );
+      },
+      child: AnimatedBuilder(
+        animation: _revealAnimGrade,
+        builder: (context, child) {
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SlideTransition(
+                    position: _revealAnimGrade.drive(
+                        Tween(begin: Offset.zero, end: const Offset(0, 0.7))),
+                    child: AnimatedScale(
+                      scale: hold ? 1.1 : 1.0,
+                      curve: Curves.easeOutBack,
+                      duration: const Duration(milliseconds: 200),
+                      child: GestureDetector(
+                        onLongPressDown: (_) => setState(() => hold = true),
+                        onLongPressEnd: (_) => reveal(),
+                        onLongPressCancel: reveal,
+                        child: ScaleTransition(
+                          scale: CurvedAnimation(
+                              curve: Curves.easeInOut,
+                              parent: _revealAnimGrade
+                                  .drive(Tween(begin: 1.0, end: 0.8))),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              SizedBox(
+                                width: 300,
+                                height: 300,
+                                child: Icon(
+                                  Icons.backpack,
+                                  size: 200.0,
+                                  color:
+                                      Theme.of(context).colorScheme.secondary,
+                                ),
                               ),
-                            ),
-                            SlideTransition(
-                              position: _revealAnimParticle.drive(Tween(
-                                  begin: const Offset(0, 0.3),
-                                  end: const Offset(0, 0.8))),
-                              child: FadeTransition(
-                                opacity: _revealAnimParticle,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(24.0),
-                                  child: BackdropFilter(
-                                    filter: ImageFilter.blur(
-                                        sigmaX: 32.0, sigmaY: 32.0),
-                                    child: Container(
-                                      width: double.infinity,
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 32.0, vertical: 20.0),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.3),
-                                        borderRadius:
-                                            BorderRadius.circular(24.0),
-                                        border: Border.all(
-                                            color: Colors.black.withValues(alpha: 0.3),
-                                            width: 1.0),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                if (widget.grade.description !=
-                                                    "")
+                              SlideTransition(
+                                position: _revealAnimParticle.drive(Tween(
+                                    begin: const Offset(0, 0.3),
+                                    end: const Offset(0, 0.8))),
+                                child: FadeTransition(
+                                  opacity: _revealAnimParticle,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(24.0),
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 32.0, sigmaY: 32.0),
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 32.0, vertical: 20.0),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.3),
+                                          borderRadius:
+                                              BorderRadius.circular(24.0),
+                                          border: Border.all(
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.3),
+                                              width: 1.0),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  if (widget
+                                                          .grade.description !=
+                                                      "")
+                                                    Text(
+                                                      widget.grade.description,
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 26.0,
+                                                      ),
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
                                                   Text(
-                                                    widget.grade.description,
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
+                                                    widget.grade.subject
+                                                            .renamedTo ??
+                                                        widget
+                                                            .grade.subject.name
+                                                            .capital(),
+                                                    style: TextStyle(
+                                                        color: Colors.white
+                                                            .withValues(
+                                                                alpha: 0.8),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 24.0,
+                                                        fontStyle: widget
+                                                                    .grade
+                                                                    .subject
+                                                                    .isRenamed &&
+                                                                settingsProvider
+                                                                    .renamedSubjectsItalics
+                                                            ? FontStyle.italic
+                                                            : null),
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    "${widget.grade.value.weight}%",
+                                                    style: TextStyle(
+                                                      color: Colors.white
+                                                          .withValues(
+                                                              alpha: 0.7),
                                                       fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 26.0,
+                                                          FontWeight.w600,
+                                                      fontSize: 20.0,
                                                     ),
                                                     maxLines: 2,
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                   ),
-                                                Text(
-                                                  widget.grade.subject
-                                                          .renamedTo ??
-                                                      widget.grade.subject.name
-                                                          .capital(),
-                                                  style: TextStyle(
-                                                      color: Colors.white
-                                                          .withValues(alpha: 0.8),
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 24.0,
-                                                      fontStyle: widget
-                                                                  .grade
-                                                                  .subject
-                                                                  .isRenamed &&
-                                                              settingsProvider
-                                                                  .renamedSubjectsItalics
-                                                          ? FontStyle.italic
-                                                          : null),
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  "${widget.grade.value.weight}%",
-                                                  style: TextStyle(
-                                                    color: Colors.white
-                                                        .withValues(alpha: 0.7),
-                                                    fontWeight: FontWeight.w600,
-                                                    fontSize: 20.0,
-                                                  ),
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 20.0),
-                                          Icon(
-                                            SubjectIcon.resolveVariant(
-                                                subject: widget.grade.subject,
-                                                context: context),
-                                            color: Colors.white,
-                                            size: 82.0,
-                                          ),
-                                        ],
+                                            const SizedBox(width: 20.0),
+                                            Icon(
+                                              SubjectIcon.resolveVariant(
+                                                  subject: widget.grade.subject,
+                                                  context: context),
+                                              color: Colors.white,
+                                              size: 82.0,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 42.0),
-                AnimatedOpacity(
-                  opacity: subtitle ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 300),
-                  child: Text(
-                    "open_subtitle".i18n,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 24.0,
+                  const SizedBox(height: 42.0),
+                  AnimatedOpacity(
+                    opacity: subtitle ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 300),
+                    child: Text(
+                      "open_subtitle".i18n,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 24.0,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            if (_revealAnimGrade.value > 0)
-              AnimatedBuilder(
-                animation: _revealAnimParticle,
-                builder: (context, child) {
-                  bool shouldPaint = false;
-                  if (_revealAnimParticle.status ==
-                          AnimationStatus.forward ||
-                      _revealAnimParticle.status ==
-                          AnimationStatus.reverse) {
-                    shouldPaint = true;
-                  }
+                ],
+              ),
+              if (_revealAnimGrade.value > 0)
+                AnimatedBuilder(
+                  animation: _revealAnimParticle,
+                  builder: (context, child) {
+                    bool shouldPaint = false;
+                    if (_revealAnimParticle.status == AnimationStatus.forward ||
+                        _revealAnimParticle.status == AnimationStatus.reverse) {
+                      shouldPaint = true;
+                    }
 
-                  String? rr = rarities[widget.grade.value.value.toString()];
-                  rr ??= '';
+                    String? rr = rarities[widget.grade.value.value.toString()];
+                    rr ??= '';
 
-                  if (rr.replaceAll(' ', '') == '') {
-                    rr = defaultRarities[widget.grade.value.value - 1].i18n;
-                  }
+                    if (rr.replaceAll(' ', '') == '') {
+                      rr = defaultRarities[widget.grade.value.value - 1].i18n;
+                    }
 
-                  return ScaleTransition(
-                    scale: _revealAnimGrade,
-                    child: FadeTransition(
-                      opacity: _revealAnimGrade,
-                      child: SlideTransition(
-                        position: _revealAnimGrade.drive(Tween(
-                            begin: Offset.zero, end: const Offset(0, -0.6))),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SlideTransition(
-                              position: _revealAnimGrade.drive(Tween(
-                                  begin: Offset.zero,
-                                  end: const Offset(0, -0.9))),
-                              child: Text(
-                                rr,
-                                style: TextStyle(
-                                  fontSize: 46.0,
-                                  fontWeight: FontWeight.bold,
-                                  color: gradeColor(
-                                      context: context,
-                                      value: widget.grade.value.value),
-                                  shadows: [
-                                    Shadow(
-                                      color: gradeColor(
-                                              context: context,
-                                              value: widget.grade.value.value)
-                                          .withValues(alpha: 0.5),
-                                      blurRadius: 24.0,
-                                    ),
-                                    Shadow(
-                                      color: gradeColor(
-                                              context: context,
-                                              value: widget.grade.value.value)
-                                          .withValues(alpha: 0.3),
-                                      offset: const Offset(-3, -3),
-                                    ),
-                                  ],
+                    return ScaleTransition(
+                      scale: _revealAnimGrade,
+                      child: FadeTransition(
+                        opacity: _revealAnimGrade,
+                        child: SlideTransition(
+                          position: _revealAnimGrade.drive(Tween(
+                              begin: Offset.zero, end: const Offset(0, -0.6))),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SlideTransition(
+                                position: _revealAnimGrade.drive(Tween(
+                                    begin: Offset.zero,
+                                    end: const Offset(0, -0.9))),
+                                child: Text(
+                                  rr,
+                                  style: TextStyle(
+                                    fontSize: 46.0,
+                                    fontWeight: FontWeight.bold,
+                                    color: gradeColor(
+                                        context: context,
+                                        value: widget.grade.value.value),
+                                    shadows: [
+                                      Shadow(
+                                        color: gradeColor(
+                                                context: context,
+                                                value: widget.grade.value.value)
+                                            .withValues(alpha: 0.5),
+                                        blurRadius: 24.0,
+                                      ),
+                                      Shadow(
+                                        color: gradeColor(
+                                                context: context,
+                                                value: widget.grade.value.value)
+                                            .withValues(alpha: 0.3),
+                                        offset: const Offset(-3, -3),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 32.0),
-                            ScaleTransition(
-                              scale: CurvedAnimation(
-                                  curve: Curves.easeInOutBack,
-                                  parent: _revealAnimParticle
-                                      .drive(Tween(begin: 0.6, end: 1.0))),
-                              child: CustomPaint(
-                                painter: PimpPainter(
-                                  particle: Sprinkles(),
-                                  controller: _revealAnimParticle,
-                                  seed: seed + 1,
-                                  shouldPaint: shouldPaint,
-                                ),
+                              const SizedBox(height: 32.0),
+                              ScaleTransition(
+                                scale: CurvedAnimation(
+                                    curve: Curves.easeInOutBack,
+                                    parent: _revealAnimParticle
+                                        .drive(Tween(begin: 0.6, end: 1.0))),
                                 child: CustomPaint(
                                   painter: PimpPainter(
                                     particle: Sprinkles(),
                                     controller: _revealAnimParticle,
-                                    seed: seed,
+                                    seed: seed + 1,
                                     shouldPaint: shouldPaint,
                                   ),
-                                  child: RotationTransition(
-                                    turns: CurvedAnimation(
-                                            curve: Curves.easeInBack,
-                                            parent: _revealAnimGrade)
-                                        .drive(Tween(begin: 0.95, end: 1.0)),
-                                    child: GradeValueWidget(
-                                      widget.grade.value,
-                                      fill: true,
-                                      contrast: true,
-                                      shadow: true,
-                                      outline: true,
-                                      size: 100.0,
+                                  child: CustomPaint(
+                                    painter: PimpPainter(
+                                      particle: Sprinkles(),
+                                      controller: _revealAnimParticle,
+                                      seed: seed,
+                                      shouldPaint: shouldPaint,
+                                    ),
+                                    child: RotationTransition(
+                                      turns: CurvedAnimation(
+                                              curve: Curves.easeInBack,
+                                              parent: _revealAnimGrade)
+                                          .drive(Tween(begin: 0.95, end: 1.0)),
+                                      child: GradeValueWidget(
+                                        widget.grade.value,
+                                        fill: true,
+                                        contrast: true,
+                                        shadow: true,
+                                        outline: true,
+                                        size: 100.0,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
-          ],
-        );
-      },
-    ),
-  );
-}
+                    );
+                  },
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class PimpPainter extends CustomPainter {

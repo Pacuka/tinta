@@ -97,7 +97,7 @@ Future<List<DateWidget>> getFilterWidgets(FilterType activeData,
     // Grades
     case FilterType.grades:
       if (!settingsProvider.gradeOpeningFun) {
-        gradeProvider.seenAll();
+        gradeProvider.seenAll(notify: false);
       }
       items = grade_filter.getWidgets(
           gradeProvider.grades, gradeProvider.lastSeenDate);

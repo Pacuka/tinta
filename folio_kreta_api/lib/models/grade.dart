@@ -39,6 +39,10 @@ class Grade {
     this.json,
   });
 
+  /// When the grade reached KRÉTA. [date] (KeszitesDatuma) is often backdated
+  /// to the lesson's day; [writeDate] (RogzitesDatuma) is the entry time.
+  DateTime get arrived => writeDate.year > 1970 ? writeDate : date;
+
   factory Grade.fromJson(Map json) {
     return Grade(
       id: json["Uid"] ?? "",
