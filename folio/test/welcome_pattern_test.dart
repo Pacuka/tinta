@@ -1,0 +1,24 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:folio/utils/format.dart';
+import 'package:i18n_extension/i18n_extension.dart';
+
+void main() {
+  test('{név} becomes the first name', () {
+    expect(localizeFill(welcomeToPattern("Hajrá, {név}!"), ["Botond"]),
+        "Hajrá, Botond!");
+  });
+
+  test('a % sign stays a % sign', () {
+    expect(localizeFill(welcomeToPattern("100% {név}"), ["Bo"]), "100% Bo");
+  });
+
+  test('round trip for the edit field', () {
+    expect(welcomeFromPattern(welcomeToPattern("Szia {név} 50%")),
+        "Szia {név} 50%");
+  });
+
+  test('{nev} without accent and {Név} work too', () {
+    expect(localizeFill(welcomeToPattern("Szia {nev}"), ["Bo"]), "Szia Bo");
+    expect(localizeFill(welcomeToPattern("Szia {Név}"), ["Bo"]), "Szia Bo");
+  });
+}

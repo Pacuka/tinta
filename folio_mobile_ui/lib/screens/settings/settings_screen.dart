@@ -787,6 +787,56 @@ class SettingsScreenState extends State<SettingsScreen>
 
   /// "Folyamatos figyelés": turning it on warns first, then asks Android
   /// not to put the app to sleep (battery optimisation).
+  /// The home page greeting; empty = Tinta picks one (the usual variety).
+  Future<void> _editWelcome() async {
+    final ctrl =
+        TextEditingController(text: welcomeFromPattern(settings.welcomeMessage));
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => TintaAlertDialog(
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(18.0))),
+        title: const Text("Saját köszöntés"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              maxLength: 50,
+              decoration: InputDecoration(
+                hintText: "Pl. Hajrá, {név}!",
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.0)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12.0),
+              ),
+            ),
+            Text(
+              "A {név} helyére a keresztneved kerül. Ha üresen hagyod, "
+              "a Tinta köszön, napszaktól függően.",
+              style: TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.of(context).text.withValues(alpha: .6)),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(""),
+              child: const Text("Automatikus")),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(ctrl.text),
+              child: Text("done".i18n)),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (result == null || !mounted) return;
+    await settings.update(welcomeMessage: welcomeToPattern(result));
+    if (mounted) setState(() {});
+  }
+
   Future<void> _setCalendarSync(bool on) async {
     _haptic();
     if (!on) {
@@ -2598,7 +2648,10 @@ class SettingsScreenState extends State<SettingsScreen>
           'tantárgy',
           'subject',
           'tanár',
-          'teacher'
+          'teacher',
+          'köszöntés',
+          'köszönés',
+          'welcome'
         ],
         widget: Padding(
           padding: EdgeInsets.zero,
@@ -2615,7 +2668,35 @@ class SettingsScreenState extends State<SettingsScreen>
                 leading: const Icon(Icons.school_outlined, size: 22.0),
                 trailing: Icon(Icons.chevron_right_rounded,
                     color: AppColors.of(context).text.withValues(alpha: .55)),
-                borderRadius: const BorderRadius.all(Radius.circular(12.0)),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+              ),
+              PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 14.0),
+                onPressed: _editWelcome,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text("Saját köszöntés"),
+                    Text(
+                      settings.welcomeMessage.trim().isEmpty
+                          ? "Automatikus"
+                          : welcomeFromPattern(settings.welcomeMessage),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color:
+                              AppColors.of(context).text.withValues(alpha: .5)),
+                    ),
+                  ],
+                ),
+                leading: const Icon(Icons.waving_hand_outlined, size: 22.0),
+                trailing: Icon(Icons.chevron_right_rounded,
+                    color: AppColors.of(context).text.withValues(alpha: .55)),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4.0), bottom: Radius.circular(12.0)),
               ),
             ],
           ),

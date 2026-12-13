@@ -101,3 +101,15 @@ String dateHeaderLabel(DateTime date, DateTime now, String locale,
   final s = DateFormat(pattern, locale).format(date);
   return s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }
+
+/// The user's own home greeting: they write "{név}" for their first name;
+/// it is stored as a localizeFill pattern ("%s", a literal % doubled).
+String welcomeToPattern(String text) =>
+    text
+        .trim()
+        .replaceAll('%', '%%')
+        .replaceAll(RegExp(r'\{\s*n[eé]v\s*\}', caseSensitive: false), '%s');
+
+/// The stored pattern back to what the user typed.
+String welcomeFromPattern(String pattern) =>
+    pattern.replaceAll('%s', '{név}').replaceAll('%%', '%');
