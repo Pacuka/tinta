@@ -38,6 +38,7 @@ extension Localization on String {
           "welcome_text_4":
               "You can also organise your notes by lesson in the built-in notebook, so you can find everything in one app.",
           "login_w_kreta_acc": "Log in with your e-KRÉTA account",
+          "welcome_parents": "Parents too: everything your child sees.",
           "demo_login": "Try demo mode",
         },
         "hu-HU": {
@@ -76,6 +77,7 @@ extension Localization on String {
           "welcome_text_4":
               "A beépített jegyzetfüzetbe órák szerint is rendezheted a jegyzeteidet, így mindent megtalálsz egy appban.",
           "login_w_kreta_acc": "Bejelentkezés e-KRÉTA fiókkal",
+          "welcome_parents": "Szülőknek is: minden, amit a gyereked lát.",
           "demo_login": "Demo mód kipróbálása",
         },
         "de-DE": {
@@ -112,6 +114,7 @@ extension Localization on String {
           "welcome_text_4":
               "Im eingebauten Notizbuch kannst du deine Notizen nach Fächern ordnen, so findest du alles in einer App.",
           "login_w_kreta_acc": "Mit e-KRÉTA-Konto anmelden",
+          "welcome_parents": "Auch für Eltern: alles, was dein Kind sieht.",
           "demo_login": "Demo-Modus ausprobieren",
         },
       };

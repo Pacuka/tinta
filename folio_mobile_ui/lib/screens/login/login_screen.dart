@@ -203,6 +203,11 @@ class LoginScreenState extends State<LoginScreen> {
                               icon: Icons.flag_rounded,
                               label: 'welcome_title_3'.i18n,
                             ),
+                            const SizedBox(height: 10.0),
+                            _FeatureRow(
+                              icon: Icons.family_restroom_rounded,
+                              label: 'welcome_parents'.i18n,
+                            ),
                           ],
                         ),
                       ),
