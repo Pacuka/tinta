@@ -34,6 +34,7 @@ import 'package:folio_mobile_ui/screens/navigation/navigation_screen.dart';
 import 'package:provider/provider.dart';
 
 import 'grades_page.i18n.dart';
+import 'scholarship_card.dart';
 
 class GradesPage extends StatefulWidget {
   const GradesPage({super.key});
@@ -570,6 +571,8 @@ class _SubjectsTab extends StatelessWidget {
             ),
           // bukás csak az egész évre értelmes, egy 30 napos átlagra nem
           if (periodDays == 0) FailWarning(subjectAvgs: subjectAvgMap),
+          // ösztöndíj-becslés: csak az egész év átlaga számít
+          if (periodDays == 0) ScholarshipCard(average: subjectAvg),
           const SizedBox(height: 8),
           if (subjects.isEmpty)
             Padding(
