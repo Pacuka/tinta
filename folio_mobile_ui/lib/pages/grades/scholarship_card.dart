@@ -41,10 +41,15 @@ class ScholarshipCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final unexcused = Provider.of<AbsenceProvider>(context)
+    final unexcusedList = Provider.of<AbsenceProvider>(context)
         .absences
-        .where((a) => a.state == Justification.unexcused)
-        .length;
+        .where((a) => a.state == Justification.unexcused);
+    final unexcused = unexcusedLessons(
+      missedLessons: unexcusedList.where((a) => a.delay == 0).length,
+      lateMinutes: unexcusedList
+          .where((a) => a.delay > 0)
+          .fold(0, (sum, a) => sum + a.delay),
+    );
 
     final cs = Theme.of(context).colorScheme;
     final accent = cs.secondary;

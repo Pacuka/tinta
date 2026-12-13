@@ -192,10 +192,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
       greeting = "happynewyear";
     } else if (settings.welcomeMessage.replaceAll(' ', '') != '') {
       greeting = settings.welcomeMessage;
-      greeting = localizeFill(
-        settings.welcomeMessage,
-        [firstName],
-      );
+      greeting = fillWelcome(settings.welcomeMessage, firstName);
 
       customWelcome = true;
     } else {

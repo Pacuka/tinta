@@ -786,8 +786,6 @@ class SettingsScreenState extends State<SettingsScreen>
     setState(() {});
   }
 
-  /// "Folyamatos figyelés": turning it on warns first, then asks Android
-  /// not to put the app to sleep (battery optimisation).
   /// All grades to a CSV file (Excel / Sheets), via the share sheet.
   Future<void> _exportGrades() async {
     _haptic();
@@ -800,7 +798,7 @@ class SettingsScreenState extends State<SettingsScreen>
     final csv = gradesCsv(grades, header: {
       for (final k in const [
         "date", "subject", "grade", "weight", "type", "topic", "teacher",
-        "mid", "half", "end"
+        "mid", "half", "end", "quarter", "level"
       ])
         k: "csv_$k".i18n,
     });
@@ -808,12 +806,23 @@ class SettingsScreenState extends State<SettingsScreen>
     final name = "${"export_grades_file".i18n}-${now.year}-"
         "${now.month.toString().padLeft(2, '0')}-"
         "${now.day.toString().padLeft(2, '0')}.csv";
-    final dir = await getTemporaryDirectory();
-    final file = File("${dir.path}/$name");
-    await file.writeAsString(csv);
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile(file.path, mimeType: "text/csv")],
-    ));
+    // iPad needs an anchor for the share popover.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin =
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    try {
+      final dir = await getTemporaryDirectory();
+      final file = File("${dir.path}/$name");
+      await file.writeAsString(csv);
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(file.path, mimeType: "text/csv")],
+        sharePositionOrigin: origin,
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("export_grades_failed".i18n)));
+    }
   }
 
   /// The home page greeting; empty = Tinta picks one (the usual variety).
@@ -860,7 +869,8 @@ class SettingsScreenState extends State<SettingsScreen>
         ],
       ),
     );
-    ctrl.dispose();
+    // The dialog still rebuilds the field while it fades out.
+    Future.delayed(const Duration(milliseconds: 500), ctrl.dispose);
     if (result == null || !mounted) return;
     await settings.update(welcomeMessage: welcomeToPattern(result));
     if (mounted) setState(() {});
@@ -914,6 +924,8 @@ class SettingsScreenState extends State<SettingsScreen>
         .showSnackBar(SnackBar(content: Text("cal_done".i18n)));
   }
 
+  /// "Folyamatos figyelés": turning it on warns first, then asks Android
+  /// not to put the app to sleep (battery optimisation).
   Future<void> _setContinuous(bool on) async {
     _haptic();
     if (on) {

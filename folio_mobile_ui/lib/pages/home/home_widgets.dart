@@ -121,7 +121,7 @@ class GreetingWidget extends StatelessWidget {
     } else if (now.month == DateTime.january && now.day == 1) {
       return localizeFill(_t('happynewyear'), [firstName]);
     } else if (settings.welcomeMessage.replaceAll(' ', '').isNotEmpty) {
-      return localizeFill(settings.welcomeMessage, [firstName]);
+      return fillWelcome(settings.welcomeMessage, firstName);
     } else if (now.hour >= 21 || now.hour < 4) {
       return localizeFill(_t('goodnight'), [firstName]);
     } else if (now.hour >= 18) {

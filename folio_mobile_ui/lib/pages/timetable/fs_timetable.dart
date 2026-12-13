@@ -192,7 +192,7 @@ class _FSTimetableState extends State<FSTimetable> {
                     if (showRoom && lsn.room.trim().isNotEmpty)
                       Text(
                         lsn.substituteTeacher != null
-                            ? "${lsn.room.trim()} · ${"substitution".i18n.toLowerCase()}"
+                            ? "${lsn.room.trim()} · ${"substitution_note".i18n}"
                             : lsn.room.trim(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

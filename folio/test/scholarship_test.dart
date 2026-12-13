@@ -55,4 +55,21 @@ void main() {
             schoolName: "Y Szakképző Iskola", className: "9.C"),
         ScholarshipOutlook.estimate);
   });
+
+  test('post-érettségi classes and SZC names', () {
+    const t = "Kandó Kálmán Technikum";
+    expect(classYear("1/13.A"), 13);
+    expect(classYear("2/14.B"), 14);
+    expect(scholarshipOutlook(schoolName: t, className: "1/13.A"),
+        ScholarshipOutlook.estimate);
+    expect(scholarshipOutlook(schoolName: t, className: "2/14.B"),
+        ScholarshipOutlook.none);
+    expect(isVocationalSchool("Budapesti Gépészeti Szakképzési Centrum"),
+        isTrue);
+  });
+
+  test('late minutes add up to lessons', () {
+    expect(unexcusedLessons(missedLessons: 0, lateMinutes: 7 * 5), 0);
+    expect(unexcusedLessons(missedLessons: 6, lateMinutes: 45), 7);
+  });
 }

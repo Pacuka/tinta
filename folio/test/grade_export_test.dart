@@ -41,4 +41,20 @@ void main() {
     expect(lines[2],
         '2026.10.05.;Matematika;4;100;Évközi;"Témazáró; ""nagy""";Kiss Anna');
   });
+
+  test('formula-looking text is not run by Excel', () {
+    final csv = gradesCsv([
+      _g(DateTime(2026, 10, 5), 4, "Matematika", "=HYPERLINK(1)"),
+      _g(DateTime(2026, 10, 6), 5, "Fizika", "- röpdolgozat"),
+    ]);
+    final lines = csv.trim().split('\n');
+    expect(lines[1], contains(";'=HYPERLINK(1);"));
+    expect(lines[2], contains(";'- röpdolgozat;"));
+  });
+
+  test('quarter grades get a type label', () {
+    final csv = gradesCsv(
+        [_g(DateTime(2026, 10, 5), 4, "Matematika", "", type: GradeType.firstQ)]);
+    expect(csv.trim().split('\n')[1], contains(';Negyedéves;'));
+  });
 }

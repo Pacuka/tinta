@@ -4,6 +4,9 @@ extension SettingsLocalization on String {
   static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
+          "export_grades_failed": "Couldn't save the grades. Please try again.",
+          "csv_quarter": "Quarterly",
+          "csv_level": "Level test",
           "cal_title": "Timetable in your phone's calendar",
           "cal_on_sub": "In a separate “Tinta órarend” calendar, kept up to date",
           "cal_off_sub": "Your lessons show up in your calendar",
@@ -263,6 +266,9 @@ extension SettingsLocalization on String {
           "legendary": "Legendary"
         },
         "hu-HU": {
+          "export_grades_failed": "Nem sikerült menteni a jegyeket. Próbáld újra!",
+          "csv_quarter": "Negyedéves",
+          "csv_level": "Szintfelmérő",
           "cal_title": "Órarend a telefon naptárában",
           "cal_on_sub": "Külön „Tinta órarend” naptárban, frissül",
           "cal_off_sub": "Az órák megjelennek a naptáradban",
@@ -524,6 +530,9 @@ extension SettingsLocalization on String {
           "legendary": "Legendás"
         },
         "de-DE": {
+          "export_grades_failed": "Die Noten konnten nicht gespeichert werden. Bitte versuch es noch mal.",
+          "csv_quarter": "Quartal",
+          "csv_level": "Niveautest",
           "cal_title": "Stundenplan im Handykalender",
           "cal_on_sub": "In einem eigenen Kalender „Tinta órarend“, wird aktualisiert",
           "cal_off_sub": "Deine Stunden erscheinen in deinem Kalender",

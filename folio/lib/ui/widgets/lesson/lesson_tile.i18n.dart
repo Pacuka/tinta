@@ -4,6 +4,7 @@ extension Localization on String {
   static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
+          "substitution_note": "substitution",
           "substitute_by": "Substitute: %s",
           "minutes_left": "%s min left",
           "empty": "Free period",
@@ -13,6 +14,7 @@ extension Localization on String {
           "exam": "Exam"
         },
         "hu-HU": {
+          "substitution_note": "helyettesítés",
           "substitute_by": "Helyettesít: %s",
           "minutes_left": "%s perc van hátra",
           "empty": "Lyukasóra",
@@ -22,6 +24,7 @@ extension Localization on String {
           "exam": "Dolgozat"
         },
         "de-DE": {
+          "substitution_note": "Vertretung",
           "substitute_by": "Vertretung: %s",
           "minutes_left": "noch %s Min.",
           "empty": "Springstunde",

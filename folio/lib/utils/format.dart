@@ -110,6 +110,13 @@ String welcomeToPattern(String text) =>
         .replaceAll('%', '%%')
         .replaceAll(RegExp(r'\{\s*(n[eé]v|name)\s*\}', caseSensitive: false), '%s');
 
-/// The stored pattern back to what the user typed.
+/// The stored pattern back to what the user typed (one pass, so a typed
+/// "%s" stored as "%%s" comes back as "%s").
 String welcomeFromPattern(String pattern, {String placeholder = '{név}'}) =>
-    pattern.replaceAll('%s', placeholder).replaceAll('%%', '%');
+    pattern.replaceAllMapped(
+        RegExp(r'%%|%s'), (m) => m[0] == '%%' ? '%' : placeholder);
+
+/// The stored pattern with the name filled in. Unlike localizeFill it never
+/// throws, even if the name appears more than once.
+String fillWelcome(String pattern, String name) => pattern.replaceAllMapped(
+    RegExp(r'%%|%s'), (m) => m[0] == '%%' ? '%' : name);

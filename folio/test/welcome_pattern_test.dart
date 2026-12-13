@@ -26,4 +26,14 @@ void main() {
     expect(localizeFill(welcomeToPattern("Hi {name}"), ["Bo"]), "Hi Bo");
     expect(welcomeFromPattern("Hi %s", placeholder: "{name}"), "Hi {name}");
   });
+
+  test('name twice does not crash', () {
+    expect(fillWelcome(welcomeToPattern("Szia {név}, hajrá {név}!"), "Bo"),
+        "Szia Bo, hajrá Bo!");
+  });
+
+  test('typed %s survives the edit round trip', () {
+    expect(welcomeFromPattern(welcomeToPattern("5%s {név}")), "5%s {név}");
+    expect(fillWelcome(welcomeToPattern("5%s {név}"), "Bo"), "5%s Bo");
+  });
 }

@@ -16,9 +16,13 @@ String gradesCsv(List<Grade> grades, {Map<String, String>? header}) {
         "mid": "Évközi",
         "half": "Félévi",
         "end": "Év végi",
+        "quarter": "Negyedéves",
+        "level": "Szintfelmérő",
       };
   String cell(Object? v) {
-    final s = (v ?? "").toString().replaceAll(RegExp(r'[\r\n]+'), ' ');
+    var s = (v ?? "").toString().replaceAll(RegExp(r'[\r\n]+'), ' ');
+    // Text starting with = + - @ would be read as a formula by Excel.
+    if (v is String && s.startsWith(RegExp(r'[=+\-@\t]'))) s = "'$s";
     return s.contains(RegExp(r'[;"]')) ? '"${s.replaceAll('"', '""')}"' : s;
   }
 
@@ -26,6 +30,12 @@ String gradesCsv(List<Grade> grades, {Map<String, String>? header}) {
         GradeType.midYear => h["mid"]!,
         GradeType.halfYear => h["half"]!,
         GradeType.endYear => h["end"]!,
+        GradeType.firstQ ||
+        GradeType.secondQ ||
+        GradeType.thirdQ ||
+        GradeType.fourthQ =>
+          h["quarter"] ?? "",
+        GradeType.levelExam => h["level"] ?? "",
         _ => "",
       };
 

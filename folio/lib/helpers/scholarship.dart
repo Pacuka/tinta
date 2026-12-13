@@ -44,8 +44,15 @@ int scholarshipAmount(double average) =>
 /// not the art szakgimnázium).
 bool isVocationalSchool(String schoolName) {
   final n = schoolName.toLowerCase();
-  return n.contains("technikum") || n.contains("szakképző");
+  return n.contains("technikum") ||
+      n.contains("szakképző") ||
+      n.contains("szakképzési centrum");
 }
+
+/// Unexcused lessons as the rule counts them: late arrivals add up, every
+/// 45 late minutes = one lesson (a single 3-minute lateness is not a lesson).
+int unexcusedLessons({required int missedLessons, required int lateMinutes}) =>
+    missedLessons + lateMinutes ~/ 45;
 
 /// What the card can say about NEXT school year.
 enum ScholarshipOutlook {
@@ -60,10 +67,18 @@ enum ScholarshipOutlook {
 }
 
 /// The year from a class name like "11.B", "9/A" or "10 C"; null if unknown.
+/// Post-érettségi classes are written "1/13.A", "2/14.B": the year is the
+/// number after the slash.
 int? classYear(String? className) {
-  final m = RegExp(r'^\s*(\d{1,2})').firstMatch(className ?? "");
+  final c = className ?? "";
+  final post = RegExp(r'^\s*\d\s*/\s*(\d{1,2})').firstMatch(c);
+  if (post != null) return int.tryParse(post.group(1)!);
+  final m = RegExp(r'^\s*(\d{1,2})').firstMatch(c);
   return m == null ? null : int.tryParse(m.group(1)!);
 }
+
+bool _postSecondary(String? className) =>
+    RegExp(r'^\s*\d\s*/\s*\d{1,2}').hasMatch(className ?? "");
 
 /// Technikum: 9–10. ágazati alapoktatás (flat), 11–13. szakirányú.
 /// Szakképző iskola: 9. flat, 10–11. szakirányú. Unknown class = estimate.
@@ -73,7 +88,8 @@ ScholarshipOutlook scholarshipOutlook(
   final year = classYear(className);
   if (year == null) return ScholarshipOutlook.estimate;
   final technikum = schoolName.toLowerCase().contains("technikum");
-  final lastYear = technikum ? 13 : 11;
+  // A two-year post-érettségi technikum class ends in 2/14.
+  final lastYear = technikum ? (_postSecondary(className) ? 14 : 13) : 11;
   if (year >= lastYear) return ScholarshipOutlook.none;
   if (technikum && year <= 9) return ScholarshipOutlook.flat;
   return ScholarshipOutlook.estimate;
