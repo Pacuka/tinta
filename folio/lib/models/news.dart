@@ -34,7 +34,9 @@ class News {
       openLabel: json["open_label"] ?? "",
       platform: json["platform"] ?? "",
       emergency: json["emergency"] ?? false,
-      expireDate: DateTime.parse(json["expire_date"] ?? ''),
+      // No or bad date = already expired, never shown.
+      expireDate:
+          DateTime.tryParse(json["expire_date"] ?? '') ?? DateTime(2000),
       appVersions: json["app_versions"] != null
           ? List<String>.from(json["app_versions"])
           : null,

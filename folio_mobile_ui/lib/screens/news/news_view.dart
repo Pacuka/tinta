@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:folio/models/settings.dart';
-import 'package:folio_mobile_ui/common/dialog_button.dart';
+import 'package:folio_mobile_ui/common/tinta_dialog.dart';
+import 'package:folio/theme/colors/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/models/news.dart';
 import 'package:folio/utils/format.dart';
@@ -15,91 +16,69 @@ class NewsView extends StatelessWidget {
 
   final News news;
 
+  void _open(BuildContext context, String url) => launchUrl(
+        Uri.parse(url),
+        customTabsOptions: CustomTabsOptions(
+          showTitle: true,
+          colorSchemes: CustomTabsColorSchemes(
+            defaultPrams: CustomTabsColorSchemeParams(
+                toolbarColor: Theme.of(context).scaffoldBackgroundColor),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 100.0, horizontal: 32.0),
-      child: Material(
-        borderRadius: BorderRadius.circular(12.0),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-          child: Column(
-            children: [
-              // Content
-              Expanded(
-                child: ListView(
-                  physics: const BouncingScrollPhysics(),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                          left: 8.0, right: 6.0, top: 14.0, bottom: 8.0),
-                      child: Text(
-                        news.title,
-                        maxLines: 3,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 18.0),
-                      ),
-                    ),
-                    SelectableLinkify(
-                      // flutter_linkify passes a null builder through and that hides
-                      // the Copy menu; give SelectableText its usual one back.
-                      contextMenuBuilder: (context, state) =>
-                          AdaptiveTextSelectionToolbar.editableText(
-                              editableTextState: state),
-                      text: news.content.escapeHtml(),
-                      options:
-                          const LinkifyOptions(removeWww: true),
-                      onOpen: (link) {
-                        launchUrl(
-                          Uri.parse(link.url),
-                          customTabsOptions: CustomTabsOptions(
-                            showTitle: true,
-                            colorSchemes: CustomTabsColorSchemes(
-                              defaultPrams: CustomTabsColorSchemeParams(
-                                  toolbarColor: Theme.of(context)
-                                      .scaffoldBackgroundColor),
-                            ),
-                          ),
-                        );
-                      },
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w500, fontSize: 14.0),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (news.link != "")
-                    DialogButton(
-                      label: news.openLabel != ""
-                          ? news.openLabel
-                          : "open".i18n.toUpperCase(),
-                      onTap: () => launchUrl(
-                        Uri.parse(news.link),
-                        customTabsOptions: CustomTabsOptions(
-                          showTitle: true,
-                          colorSchemes: CustomTabsColorSchemes(
-                            defaultPrams: CustomTabsColorSchemeParams(
-                                toolbarColor:
-                                    Theme.of(context).scaffoldBackgroundColor),
-                          ),
-                        ),
-                      ),
-                    ),
-                  DialogButton(
-                    label: "done".i18n,
-                    onTap: () => Navigator.of(context).maybePop(),
-                  ),
-                ],
-              ),
-            ],
+    final accent = Theme.of(context).colorScheme.secondary;
+    return TintaAlertDialog(
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(22.0))),
+      icon: Icon(
+        news.emergency ? Icons.priority_high_rounded : Icons.campaign_rounded,
+        size: 32.0,
+        color: news.emergency ? Colors.orange : accent,
+      ),
+      title: Text(
+        news.title,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19.0),
+      ),
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * .5),
+        child: SingleChildScrollView(
+          child: SelectableLinkify(
+            // flutter_linkify passes a null builder through and that hides
+            // the Copy menu; give SelectableText its usual one back.
+            contextMenuBuilder: (context, state) =>
+                AdaptiveTextSelectionToolbar.editableText(
+                    editableTextState: state),
+            text: news.content.escapeHtml(),
+            options: const LinkifyOptions(removeWww: true),
+            onOpen: (link) => _open(context, link.url),
+            style: TextStyle(
+                fontSize: 15.0,
+                height: 1.4,
+                color: AppColors.of(context).text.withValues(alpha: .85)),
+            linkStyle: TextStyle(color: accent),
           ),
         ),
       ),
+      actions: [
+        if (news.link != "")
+          TextButton(
+            onPressed: () => _open(context, news.link),
+            child: Text(
+              news.openLabel != "" ? news.openLabel : "open".i18n,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          child: Text("done".i18n,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+        ),
+      ],
     );
   }
 

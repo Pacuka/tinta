@@ -39,8 +39,6 @@ class FilcAPI {
   // unused schools list
   static const schoolList = "0.0.0.0";
 
-  // news endpoint
-  static const news = "$baseUrl/news/legacy";
 
   // analytics endpoint
   static const config = "$baseUrl/config/";
@@ -148,13 +146,18 @@ class FilcAPI {
     return null;
   }
 
+  /// Tinta's own announcements: a hirek.json in the Tinta repo on GitHub
+  /// (never the Firka server: a third party could show any popup in the app).
+  /// Test builds can point it elsewhere: --dart-define=TINTA_NEWS_URL=...
+  static const tintaNews = String.fromEnvironment("TINTA_NEWS_URL",
+      defaultValue:
+          "https://raw.githubusercontent.com/Pacuka/tinta/main/hirek.json");
+
   static Future<List<News>?> getNews() async {
-    // Tinta: no news from the Firka server (a third party could show any
-    // popup inside the app, e.g. a fake login prompt).
-    return null;
-    // ignore: dead_code
     try {
-      http.Response res = await http.get(Uri.parse(news));
+      http.Response res = await http
+          .get(Uri.parse(tintaNews))
+          .timeout(const Duration(seconds: 10));
 
       if (res.statusCode == 200) {
         String utf8Body = utf8.decode(res.bodyBytes);

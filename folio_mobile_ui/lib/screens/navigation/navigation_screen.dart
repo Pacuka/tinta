@@ -283,10 +283,11 @@ class NavigationScreenState extends State<NavigationScreen>
 
     // show news and complete goals
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (newsProvider.show) {
-        NewsView.show(newsProvider.news[0], context: context)
-            .then((value) => newsProvider.release());
+      // The provider already checked platform, version and "seen".
+      final news = newsProvider.pending;
+      if (news != null) {
         newsProvider.lock();
+        NewsView.show(news, context: context, force: true);
       }
 
       if (goalProvider.hasDoneGoals) {
