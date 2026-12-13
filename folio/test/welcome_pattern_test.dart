@@ -21,4 +21,9 @@ void main() {
     expect(localizeFill(welcomeToPattern("Szia {nev}"), ["Bo"]), "Szia Bo");
     expect(localizeFill(welcomeToPattern("Szia {Név}"), ["Bo"]), "Szia Bo");
   });
+
+  test('{name} for English and German', () {
+    expect(localizeFill(welcomeToPattern("Hi {name}"), ["Bo"]), "Hi Bo");
+    expect(welcomeFromPattern("Hi %s", placeholder: "{name}"), "Hi {name}");
+  });
 }

@@ -108,8 +108,8 @@ String welcomeToPattern(String text) =>
     text
         .trim()
         .replaceAll('%', '%%')
-        .replaceAll(RegExp(r'\{\s*n[eé]v\s*\}', caseSensitive: false), '%s');
+        .replaceAll(RegExp(r'\{\s*(n[eé]v|name)\s*\}', caseSensitive: false), '%s');
 
 /// The stored pattern back to what the user typed.
-String welcomeFromPattern(String pattern) =>
-    pattern.replaceAll('%s', '{név}').replaceAll('%%', '%');
+String welcomeFromPattern(String pattern, {String placeholder = '{név}'}) =>
+    pattern.replaceAll('%s', placeholder).replaceAll('%%', '%');

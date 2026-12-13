@@ -21,6 +21,9 @@
 import 'package:folio_mobile_ui/common/widgets/update/update_dialog.dart';
 import 'package:folio_mobile_ui/common/widgets/update/preview_banner.dart';
 import 'dart:io';
+import 'package:share_plus/share_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:folio/helpers/grade_export.dart';
 
 import 'package:folio/helpers/update_notifier.dart';
 import 'package:folio/api/providers/database_provider.dart';
@@ -787,16 +790,45 @@ class SettingsScreenState extends State<SettingsScreen>
 
   /// "Folyamatos figyelés": turning it on warns first, then asks Android
   /// not to put the app to sleep (battery optimisation).
+  /// All grades to a CSV file (Excel / Sheets), via the share sheet.
+  Future<void> _exportGrades() async {
+    _haptic();
+    final grades = Provider.of<GradeProvider>(context, listen: false).grades;
+    if (grades.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("export_grades_empty".i18n)));
+      return;
+    }
+    final csv = gradesCsv(grades, header: {
+      for (final k in const [
+        "date", "subject", "grade", "weight", "type", "topic", "teacher",
+        "mid", "half", "end"
+      ])
+        k: "csv_$k".i18n,
+    });
+    final now = DateTime.now();
+    final name = "${"export_grades_file".i18n}-${now.year}-"
+        "${now.month.toString().padLeft(2, '0')}-"
+        "${now.day.toString().padLeft(2, '0')}.csv";
+    final dir = await getTemporaryDirectory();
+    final file = File("${dir.path}/$name");
+    await file.writeAsString(csv);
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile(file.path, mimeType: "text/csv")],
+    ));
+  }
+
   /// The home page greeting; empty = Tinta picks one (the usual variety).
   Future<void> _editWelcome() async {
     final ctrl =
-        TextEditingController(text: welcomeFromPattern(settings.welcomeMessage));
+        TextEditingController(text: welcomeFromPattern(settings.welcomeMessage,
+                placeholder: "welcome_placeholder".i18n));
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => TintaAlertDialog(
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(18.0))),
-        title: const Text("Saját köszöntés"),
+        title: Text("welcome_title".i18n),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -806,15 +838,14 @@ class SettingsScreenState extends State<SettingsScreen>
               autofocus: true,
               maxLength: 50,
               decoration: InputDecoration(
-                hintText: "Pl. Hajrá, {név}!",
+                hintText: "welcome_example".i18n,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12.0)),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12.0),
               ),
             ),
             Text(
-              "A {név} helyére a keresztneved kerül. Ha üresen hagyod, "
-              "a Tinta köszön, napszaktól függően.",
+              "welcome_hint".i18n,
               style: TextStyle(
                   fontSize: 12.5,
                   color: AppColors.of(context).text.withValues(alpha: .6)),
@@ -824,7 +855,7 @@ class SettingsScreenState extends State<SettingsScreen>
         actions: [
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(""),
-              child: const Text("Automatikus")),
+              child: Text("welcome_auto".i18n)),
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(ctrl.text),
               child: Text("done".i18n)),
@@ -2678,11 +2709,12 @@ class SettingsScreenState extends State<SettingsScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text("Saját köszöntés"),
+                    Text("welcome_title".i18n),
                     Text(
                       settings.welcomeMessage.trim().isEmpty
-                          ? "Automatikus"
-                          : welcomeFromPattern(settings.welcomeMessage),
+                          ? "welcome_auto".i18n
+                          : welcomeFromPattern(settings.welcomeMessage,
+                placeholder: "welcome_placeholder".i18n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -2810,7 +2842,7 @@ class SettingsScreenState extends State<SettingsScreen>
           'kerekítés',
           'rounding',
           'átlag',
-          'osztályátlag',
+          'osztályátlag', 'mentés', 'export', 'excel', 'csv', 'backup', 'speichern',
           'grafikon',
           'graph',
           'class avg'
@@ -2862,6 +2894,30 @@ class SettingsScreenState extends State<SettingsScreen>
                   value: settings.graphClassAvg,
                   activeColor: Theme.of(context).colorScheme.secondary,
                 ),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
+              ),
+              PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 14.0),
+                onPressed: _exportGrades,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text("export_grades".i18n),
+                    Text(
+                      "export_grades_sub".i18n,
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color:
+                              AppColors.of(context).text.withValues(alpha: .5)),
+                    ),
+                  ],
+                ),
+                leading: const Icon(Icons.file_download_outlined, size: 22.0),
+                trailing: Icon(Icons.ios_share_rounded,
+                    size: 20.0,
+                    color: AppColors.of(context).text.withValues(alpha: .55)),
                 borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(4.0), bottom: Radius.circular(12.0)),
               ),
