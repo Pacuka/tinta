@@ -58,7 +58,6 @@ import 'package:folio_mobile_ui/screens/settings/navbar_order_screen.dart';
 import 'package:folio_mobile_ui/screens/settings/privacy_view.dart';
 import 'package:folio/helpers/bug_report.dart';
 import 'package:folio_mobile_ui/screens/settings/settings_helper.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 import 'package:folio_mobile_ui/common/tinta_dropdown.dart';
 import 'package:flutter/material.dart';
@@ -94,7 +93,6 @@ class SettingsScreen extends StatefulWidget {
 
 class SettingsScreenState extends State<SettingsScreen>
     with SingleTickerProviderStateMixin {
-  int devmodeCountdown = 5;
   Future<Map>? futureRelease;
   String? _lastShownPairingCode;
 
@@ -1058,7 +1056,6 @@ class SettingsScreenState extends State<SettingsScreen>
     settings = Provider.of<SettingsProvider>(context);
     updateProvider = Provider.of<UpdateProvider>(context);
 
-    if (settings.developerMode) devmodeCountdown = -1;
 
     final allSections = _buildAllSections(context);
 
@@ -1424,26 +1421,6 @@ class SettingsScreenState extends State<SettingsScreen>
                           top: false,
                           child: Center(
                             child: GestureDetector(
-                              onTap: () {
-                                if (devmodeCountdown > 0) {
-                                  ScaffoldMessenger.of(context)
-                                      .showSnackBar(SnackBar(
-                                    duration: const Duration(milliseconds: 200),
-                                    content: Text("devmoretaps"
-                                        .i18n
-                                        .replaceFirst(
-                                            '%s', '$devmodeCountdown')),
-                                  ));
-                                  setState(() => devmodeCountdown--);
-                                } else if (devmodeCountdown == 0) {
-                                  ScaffoldMessenger.of(context)
-                                      .showSnackBar(SnackBar(
-                                    content: Text("devactivated".i18n),
-                                  ));
-                                  settings.update(developerMode: true);
-                                  setState(() => devmodeCountdown--);
-                                }
-                              },
                               child: FutureBuilder<Map>(
                                 future: futureRelease,
                                 builder: (context, snapshot) {
@@ -1498,10 +1475,6 @@ class SettingsScreenState extends State<SettingsScreen>
 
                         const SizedBox(height: 20.0),
 
-                        // Developer settings (shown below version after unlocking)
-                        if (settings.developerMode) ...[
-                          const SizedBox(height: 20.0),
-                        ],
                       ],
                     ),
                   ),
