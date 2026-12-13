@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_custom_tabs/flutter_custom_tabs.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/helpers/scholarship.dart';
+import 'package:folio/models/settings.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio_kreta_api/models/absence.dart';
 import 'package:folio_kreta_api/providers/absence_provider.dart';
@@ -32,6 +33,9 @@ class ScholarshipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.select<SettingsProvider, bool>((s) => s.hideScholarship)) {
+      return const SizedBox.shrink();
+    }
     final student = Provider.of<UserProvider>(context).student;
     if (student == null) return const SizedBox.shrink();
     final outlook = scholarshipOutlook(
@@ -193,6 +197,16 @@ class ScholarshipCard extends StatelessWidget {
           ),
         ),
         actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              Provider.of<SettingsProvider>(context, listen: false)
+                  .update(hideScholarship: true);
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('sch_hidden'.i18n)));
+            },
+            child: Text('sch_hide'.i18n),
+          ),
           TextButton(
             onPressed: () => launchUrl(Uri.parse(scholarshipSource)),
             child: Text('sch_law'.i18n),

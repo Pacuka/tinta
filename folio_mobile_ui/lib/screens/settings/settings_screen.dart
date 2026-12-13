@@ -2819,6 +2819,7 @@ class SettingsScreenState extends State<SettingsScreen>
           'rounding',
           'átlag',
           'osztályátlag', 'mentés', 'export', 'excel', 'csv', 'backup', 'speichern',
+          'ösztöndíj', 'scholarship', 'stipendium',
           'grafikon',
           'graph',
           'class avg'
@@ -2868,6 +2869,46 @@ class SettingsScreenState extends State<SettingsScreen>
                     settings.update(graphClassAvg: v);
                   },
                   value: settings.graphClassAvg,
+                  activeColor: Theme.of(context).colorScheme.secondary,
+                ),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
+              ),
+              PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                onPressed: () {
+                  _haptic();
+                  settings.update(hideScholarship: !settings.hideScholarship);
+                  setState(() {});
+                },
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text("show_scholarship".i18n,
+                        style: TextStyle(
+                            color: AppColors.of(context).text.withValues(
+                                alpha: settings.hideScholarship ? .25 : .95))),
+                    Text(
+                      "show_scholarship_sub".i18n,
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color:
+                              AppColors.of(context).text.withValues(alpha: .5)),
+                    ),
+                  ],
+                ),
+                leading: Icon(Icons.savings_outlined,
+                    size: 22.0,
+                    color: AppColors.of(context).text.withValues(
+                        alpha: settings.hideScholarship ? .25 : .95)),
+                trailing: TintaSwitch(
+                  onChanged: (v) {
+                    _haptic();
+                    settings.update(hideScholarship: !v);
+                    setState(() {});
+                  },
+                  value: !settings.hideScholarship,
                   activeColor: Theme.of(context).colorScheme.secondary,
                 ),
                 borderRadius: const BorderRadius.vertical(

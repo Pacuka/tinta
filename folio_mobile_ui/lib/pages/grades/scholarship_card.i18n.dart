@@ -4,6 +4,8 @@ extension Localization on String {
   static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
+          "sch_hide": "Hide",
+          "sch_hidden": "Hidden. You can turn it back on in Settings › Grades.",
           "sch_title": "Scholarship next year: %s/month",
           "sch_none": "Scholarship next year: none for now",
           "sch_flat_sub":
@@ -22,6 +24,8 @@ extension Localization on String {
           "sch_ok": "OK",
         },
         "hu-HU": {
+          "sch_hide": "Elrejtés",
+          "sch_hidden": "Elrejtve. A Beállítások › Jegyek alatt visszakapcsolhatod.",
           "sch_title": "Ösztöndíj jövőre: %s/hó",
           "sch_none": "Ösztöndíj jövőre: most nem járna",
           "sch_flat_sub":
@@ -40,6 +44,8 @@ extension Localization on String {
           "sch_ok": "Rendben",
         },
         "de-DE": {
+          "sch_hide": "Ausblenden",
+          "sch_hidden": "Ausgeblendet. Unter Einstellungen › Noten kannst du es wieder einschalten.",
           "sch_title": "Stipendium nächstes Jahr: %s/Monat",
           "sch_none": "Stipendium nächstes Jahr: derzeit keins",
           "sch_flat_sub":
