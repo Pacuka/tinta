@@ -38,10 +38,12 @@ import 'package:folio/theme/colors/accent.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/theme/observer.dart';
 import 'package:folio/utils/format.dart';
-import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_kreta_api/providers/absence_provider.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
+import 'package:folio_kreta_api/providers/exam_provider.dart';
+import 'package:folio_kreta_api/providers/homework_provider.dart';
+import 'package:folio/helpers/rename_targets.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio_mobile_ui/common/action_button.dart';
 import 'package:folio_mobile_ui/common/panel/panel_button.dart';
@@ -230,21 +232,34 @@ class SettingsScreenState extends State<SettingsScreen>
         .convertBySettings();
     await Provider.of<AbsenceProvider>(context, listen: false)
         .convertBySettings();
+    await Provider.of<ExamProvider>(context, listen: false)
+        .convertBySettings();
+    await Provider.of<HomeworkProvider>(context, listen: false)
+        .convertBySettings();
   }
 
-  /// Shows a scrollable list of all subjects. Tapping one opens the rename
-  /// dialog for that subject + teacher pair.
+  /// Shows a scrollable list of all subjects (from grades, timetable, exams,
+  /// homework and absences, so subjects without a grade show up too).
+  /// Tapping one opens the rename dialog for that subject + teacher pair.
   void _showRenamePickerPopup() {
-    final gradeProvider = Provider.of<GradeProvider>(context, listen: false);
+    final grades = Provider.of<GradeProvider>(context, listen: false).grades;
+    final lessons = Provider.of<TimetableProvider>(context, listen: false)
+        .lessons
+        .values
+        .expand((e) => e);
+    final exams = Provider.of<ExamProvider>(context, listen: false).exams;
+    final homework =
+        Provider.of<HomeworkProvider>(context, listen: false).homework;
+    final absences =
+        Provider.of<AbsenceProvider>(context, listen: false).absences;
 
-    final List<Grade> allSubjects = [];
-    final seen = <String>{};
-    for (final g in gradeProvider.grades) {
-      if (seen.contains(g.subject.id)) continue;
-      seen.add(g.subject.id);
-      allSubjects.add(g);
-    }
-    allSubjects.sort((a, b) => a.subject.name.compareTo(b.subject.name));
+    final allSubjects = collectRenameTargets([
+      for (final g in grades) (g.subject, g.teacher),
+      for (final l in lessons) (l.subject, l.teacher),
+      for (final e in exams) (e.subject, e.teacher),
+      for (final h in homework) (h.subject, h.teacher),
+      for (final a in absences) (a.subject, a.teacher),
+    ]);
 
     final settingsProv = Provider.of<SettingsProvider>(context, listen: false);
 
@@ -293,7 +308,9 @@ class SettingsScreenState extends State<SettingsScreen>
                       g.teacher.isRenamed && settingsProv.renamedTeachersEnabled
                           ? g.teacher.renamedTo ?? g.teacher.name.capital()
                           : g.teacher.name.capital();
-                  final isRenamed = g.subject.isRenamed || g.teacher.isRenamed;
+                  final hasTeacher = g.teacher.name.trim().isNotEmpty;
+                  final isRenamed = g.subject.isRenamed ||
+                      (hasTeacher && g.teacher.isRenamed);
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20.0, vertical: 2.0),
@@ -317,7 +334,9 @@ class SettingsScreenState extends State<SettingsScreen>
                             AppColors.of(context).text.withValues(alpha: .95),
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: !hasTeacher
+                        ? null
+                        : Text(
                       teachName,
                       style: TextStyle(
                         fontSize: 13.0,
@@ -358,7 +377,8 @@ class SettingsScreenState extends State<SettingsScreen>
   }
 
   /// Shows a dialog to rename the subject + teacher of a given [grade].
-  void _showEditSubjectPopup(Grade grade) {
+  void _showEditSubjectPopup(RenameTarget grade) {
+    final hasTeacher = grade.teacher.name.trim().isNotEmpty;
     _editSubjectNameCtrl.text = grade.subject.renamedTo ?? '';
     _editTeacherNameCtrl.text = grade.teacher.renamedTo ?? '';
 
@@ -395,11 +415,13 @@ class SettingsScreenState extends State<SettingsScreen>
                   subs.remove(grade.subject.id);
                   await db.userStore
                       .storeRenamedSubjects(subs, userId: userProv.id!);
-                  final teach =
-                      await db.userQuery.renamedTeachers(userId: userProv.id!);
-                  teach.remove(grade.teacher.id);
-                  await db.userStore
-                      .storeRenamedTeachers(teach, userId: userProv.id!);
+                  if (hasTeacher) {
+                    final teach = await db.userQuery
+                        .renamedTeachers(userId: userProv.id!);
+                    teach.remove(grade.teacher.id);
+                    await db.userStore
+                        .storeRenamedTeachers(teach, userId: userProv.id!);
+                  }
                   await _convertProviders();
                   Navigator.of(ctx).pop();
                   setState(() {});
@@ -446,6 +468,7 @@ class SettingsScreenState extends State<SettingsScreen>
                   ),
                 ),
               ),
+              if (hasTeacher) ...[
               const SizedBox(height: 14.0),
               Text(
                 "rename_te".i18n,
@@ -477,6 +500,7 @@ class SettingsScreenState extends State<SettingsScreen>
                   ),
                 ),
               ),
+              ],
               const SizedBox(height: 8.0),
             ],
           ),
@@ -495,11 +519,14 @@ class SettingsScreenState extends State<SettingsScreen>
                 _setRename(subs, grade.subject.id, _editSubjectNameCtrl.text);
                 await db.userStore
                     .storeRenamedSubjects(subs, userId: userProv.id!);
-                final teach =
-                    await db.userQuery.renamedTeachers(userId: userProv.id!);
-                _setRename(teach, grade.teacher.id, _editTeacherNameCtrl.text);
-                await db.userStore
-                    .storeRenamedTeachers(teach, userId: userProv.id!);
+                if (hasTeacher) {
+                  final teach =
+                      await db.userQuery.renamedTeachers(userId: userProv.id!);
+                  _setRename(
+                      teach, grade.teacher.id, _editTeacherNameCtrl.text);
+                  await db.userStore
+                      .storeRenamedTeachers(teach, userId: userProv.id!);
+                }
                 await _convertProviders();
                 Navigator.of(ctx).pop();
                 setState(() {});
