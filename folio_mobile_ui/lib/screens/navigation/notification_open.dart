@@ -52,6 +52,8 @@ Future<void> openFromNotification(
   }
 
   switch (type) {
+    case "grade_surprise":
+      setPage("home");
     case "grade":
       setPage("grades");
       final p = Provider.of<GradeProvider>(context, listen: false);

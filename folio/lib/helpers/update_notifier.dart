@@ -342,6 +342,16 @@ class UpdateNotifier {
         if (!settings.notificationsGradesEnabled) continue;
         final value =
             g.value.value > 0 ? "${g.value.value}" : g.value.valueName;
+        // Surprise grades on: the notification must not give the grade away,
+        // and tapping it goes to the home page where the surprise is opened.
+        if (settings.gradeOpeningFun && g.value.value > 0) {
+          notes.add(_Note(
+            nt("grade_surprise", [g.subject.name]),
+            nt("grade_surprise_body"),
+            notificationPayload("grade_surprise", g.id),
+          ));
+          continue;
+        }
         notes.add(_Note(
           nt("grade", [value, g.subject.name]),
           [g.description, g.mode.description]

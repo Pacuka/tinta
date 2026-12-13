@@ -8,6 +8,8 @@ String notifLang = "hu";
 
 const _texts = <String, Map<String, String>>{
   "en": {
+    "grade_surprise": "New grade in %1 🎁",
+    "grade_surprise_body": "Open Tinta to see what you got!",
     "substitution": "substitution",
     "grade": "New grade: %1 – %2",
     "exam": "New test: %1",
@@ -29,6 +31,8 @@ const _texts = <String, Map<String, String>>{
     "room": "Room change: %1 – %2",
   },
   "hu": {
+    "grade_surprise": "Új jegy jött: %1 🎁",
+    "grade_surprise_body": "Nyisd meg a Tintát, és nézd meg, hányas lett!",
     "substitution": "helyettesítés",
     "grade": "Új jegy: %1 – %2",
     "exam": "Új számonkérés: %1",
@@ -50,6 +54,8 @@ const _texts = <String, Map<String, String>>{
     "room": "Teremcsere: %1 – %2",
   },
   "de": {
+    "grade_surprise": "Neue Note in %1 🎁",
+    "grade_surprise_body": "Öffne Tinta und schau nach, was es ist!",
     "substitution": "Vertretung",
     "grade": "Neue Note: %1 – %2",
     "exam": "Neue Prüfung: %1",
