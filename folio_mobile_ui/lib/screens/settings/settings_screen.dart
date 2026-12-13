@@ -1072,10 +1072,12 @@ class SettingsScreenState extends State<SettingsScreen>
     };
     final List<Widget> searchResults = [];
 
+    // Accent-free match too, so "koszontes" finds "köszöntés".
+    final query = _searchQuery.toLowerCase().specialChars();
     for (final s in allSections) {
       if (isSearching) {
         if (s.searchTerms
-            .any((t) => t.toLowerCase().contains(_searchQuery.toLowerCase()))) {
+            .any((t) => t.toLowerCase().specialChars().contains(query))) {
           searchResults.add(s.widget);
         }
       } else {
