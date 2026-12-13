@@ -32,6 +32,7 @@ import 'package:folio/theme/observer.dart';
 import 'package:folio/theme/theme.dart';
 import 'package:folio_kreta_api/client/client.dart';
 import 'package:folio/helpers/update_notifier.dart';
+import 'package:folio/helpers/calendar_sync.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio/providers/goal_provider.dart';
@@ -126,7 +127,11 @@ class _AppState extends State<App> {
     final kreta = KretaClient(
         user: user, settings: settings, database: database, status: status);
     final timetable =
-        TimetableProvider(user: user, database: database, kreta: kreta);
+        TimetableProvider(user: user, database: database, kreta: kreta,
+            onLessonsChanged: (lessons) {
+      if (user.isDemo) return;
+      CalendarSync.sync(settings, lessons);
+    });
     UpdateNotifier.attach(kreta: kreta, user: user, settings: settings);
     // Firebase build only: a push message triggers the same check as the
     // timed background run. No-op in the F-Droid build.

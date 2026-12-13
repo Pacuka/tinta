@@ -16,10 +16,14 @@ class TimetableProvider with ChangeNotifier {
   late final DatabaseProvider _database;
   late final KretaClient _kreta;
 
+  /// Called with every lesson after the timetable changed (phone calendar).
+  final void Function(Iterable<Lesson> lessons)? onLessonsChanged;
+
   TimetableProvider({
     required UserProvider user,
     required DatabaseProvider database,
     required KretaClient kreta,
+    this.onLessonsChanged,
   })  : _user = user,
         _database = database,
         _kreta = kreta {
@@ -91,6 +95,7 @@ class TimetableProvider with ChangeNotifier {
     }
 
     notifyListeners();
+    onLessonsChanged?.call(lessons.values.expand((e) => e).toList());
   }
 
   List<Lesson>? getWeek(Week week) => lessons[week];

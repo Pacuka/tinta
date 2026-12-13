@@ -104,6 +104,10 @@
 		</array>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
+		<key>NSCalendarsUsageDescription</key>
+		<string>A Tinta a saját „Tinta órarend” naptárába írja be az óráidat. A többi naptáradhoz nem nyúl.</string>
+		<key>NSCalendarsFullAccessUsageDescription</key>
+		<string>A Tinta a saját „Tinta órarend” naptárába írja be az óráidat. A többi naptáradhoz nem nyúl.</string>
 		<key>NSCameraUsageDescription</key>
 		<string>The app requires the camera access to set a custom profile picture.</string>
 		<key>NSPhotoLibraryUsageDescription</key>

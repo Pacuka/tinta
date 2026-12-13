@@ -44,6 +44,7 @@ import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:folio_kreta_api/providers/exam_provider.dart';
 import 'package:folio_kreta_api/providers/homework_provider.dart';
 import 'package:folio/helpers/rename_targets.dart';
+import 'package:folio/helpers/calendar_sync.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio_mobile_ui/common/action_button.dart';
 import 'package:folio_mobile_ui/common/panel/panel_button.dart';
@@ -786,6 +787,57 @@ class SettingsScreenState extends State<SettingsScreen>
 
   /// "Folyamatos figyelés": turning it on warns first, then asks Android
   /// not to put the app to sleep (battery optimisation).
+  Future<void> _setCalendarSync(bool on) async {
+    _haptic();
+    if (!on) {
+      final ok = await showTintaConfirm(
+        context,
+        title: "Kikapcsolod?",
+        message: "A „Tinta órarend” naptár az összes órával együtt "
+            "törlődik a telefonodról. A többi naptáradhoz nem nyúlunk.",
+        confirmLabel: "Kikapcsolom",
+        cancelLabel: "Mégse",
+        fallback: (c) => AlertDialog(
+          title: const Text("Kikapcsolod?"),
+          content: const Text(
+              "A „Tinta órarend” naptár törlődik a telefonodról."),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.of(c).pop(false),
+                child: const Text("Mégse")),
+            TextButton(
+                onPressed: () => Navigator.of(c).pop(true),
+                child: const Text("Kikapcsolom")),
+          ],
+        ),
+      );
+      if (!ok || !mounted) return;
+      await CalendarSync.disable(settings);
+      if (mounted) setState(() {});
+      return;
+    }
+    bool ok = false;
+    try {
+      ok = await CalendarSync.enable(settings);
+    } catch (e) {
+      ok = false;
+    }
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text("Nem kaptunk engedélyt a naptárhoz. A telefon "
+              "beállításaiban, a Tintánál tudod megadni.")));
+      return;
+    }
+    setState(() {});
+    final timetable = Provider.of<TimetableProvider>(context, listen: false);
+    await CalendarSync.sync(
+        settings, timetable.lessons.values.expand((e) => e).toList());
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Kész, az órák bekerültek a „Tinta órarend” naptárba.")));
+  }
+
   Future<void> _setContinuous(bool on) async {
     _haptic();
     if (on) {
@@ -2563,6 +2615,61 @@ class SettingsScreenState extends State<SettingsScreen>
                 leading: const Icon(Icons.school_outlined, size: 22.0),
                 trailing: Icon(Icons.chevron_right_rounded,
                     color: AppColors.of(context).text.withValues(alpha: .55)),
+                borderRadius: const BorderRadius.all(Radius.circular(12.0)),
+              ),
+            ],
+          ),
+        ),
+      ),
+
+      // Timetable -> phone calendar
+      _SettingsSection(
+        category: 'general',
+        searchTerms: ['naptár', 'calendar', 'órarend', 'timetable', 'szinkron'],
+        widget: Padding(
+          padding: EdgeInsets.zero,
+          child: SplittedPanel(
+            padding:
+                const EdgeInsets.only(bottom: 14.0, left: 24.0, right: 24.0),
+            cardPadding: const EdgeInsets.all(4.0),
+            isSeparated: false,
+            children: [
+              PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                onPressed: () => _setCalendarSync(!settings.calendarSync),
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Órarend a telefon naptárában",
+                      style: TextStyle(
+                          color: AppColors.of(context).text.withValues(
+                              alpha: settings.calendarSync ? .95 : .25)),
+                    ),
+                    Text(
+                      settings.calendarSync
+                          ? "Külön „Tinta órarend” naptárban, frissül"
+                          : "Az órák megjelennek a naptáradban",
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color:
+                              AppColors.of(context).text.withValues(alpha: .5)),
+                    ),
+                  ],
+                ),
+                leading: Icon(
+                  Icons.event_rounded,
+                  size: 22.0,
+                  color: AppColors.of(context)
+                      .text
+                      .withValues(alpha: settings.calendarSync ? .95 : .25),
+                ),
+                trailing: TintaSwitch(
+                  onChanged: _setCalendarSync,
+                  value: settings.calendarSync,
+                  activeColor: Theme.of(context).colorScheme.secondary,
+                ),
                 borderRadius: const BorderRadius.all(Radius.circular(12.0)),
               ),
             ],
