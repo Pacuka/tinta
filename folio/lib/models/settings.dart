@@ -131,6 +131,7 @@ class SettingsProvider extends ChangeNotifier {
   // Android: check KRÉTA every few minutes in the daytime (default off).
   bool _notificationsContinuous;
   bool _calendarSync; // timetable -> phone calendar
+  bool _compactTimetable; // one-line lesson cards
   String _calendarSyncId; // id of the "Tinta órarend" calendar, '' = none
   String _androidLiveNotificationType; // 'native' (= automatikus) | 'wavy' | 'android16' | 'hyper_os'
   // countdown settings
@@ -229,6 +230,7 @@ class SettingsProvider extends ChangeNotifier {
     bool keepDataOnRelogin = true,
     bool notificationsContinuous = false,
     bool calendarSync = false,
+    bool compactTimetable = false,
     String calendarSyncId = '',
     required String androidLiveNotificationType,
     required bool liveCountdownEnabled,
@@ -321,6 +323,7 @@ class SettingsProvider extends ChangeNotifier {
         _keepDataOnRelogin = keepDataOnRelogin,
         _notificationsContinuous = notificationsContinuous,
         _calendarSync = calendarSync,
+        _compactTimetable = compactTimetable,
         _calendarSyncId = calendarSyncId,
         _androidLiveNotificationType = androidLiveNotificationType,
         _liveCountdownEnabled = liveCountdownEnabled,
@@ -437,6 +440,7 @@ class SettingsProvider extends ChangeNotifier {
       keepDataOnRelogin: map['keep_data_on_relogin'] != 0,
       notificationsContinuous: map['notifications_continuous'] == 1,
       calendarSync: map['calendar_sync'] == 1,
+      compactTimetable: map['compact_timetable'] == 1,
       calendarSyncId: map['calendar_sync_id'] ?? '',
       androidLiveNotificationType:
           map['android_live_notification_type'] ?? 'native',
@@ -538,6 +542,7 @@ class SettingsProvider extends ChangeNotifier {
       "keep_data_on_relogin": _keepDataOnRelogin ? 1 : 0,
       "notifications_continuous": _notificationsContinuous ? 1 : 0,
       "calendar_sync": _calendarSync ? 1 : 0,
+      "compact_timetable": _compactTimetable ? 1 : 0,
       "calendar_sync_id": _calendarSyncId,
       "android_live_notification_type": _androidLiveNotificationType,
       "live_countdown_enabled": _liveCountdownEnabled ? 1 : 0,
@@ -734,6 +739,7 @@ class SettingsProvider extends ChangeNotifier {
   bool get keepDataOnRelogin => _keepDataOnRelogin;
   bool get notificationsContinuous => _notificationsContinuous;
   bool get calendarSync => _calendarSync;
+  bool get compactTimetable => _compactTimetable;
   String get calendarSyncId => _calendarSyncId;
   String get androidLiveNotificationType => _androidLiveNotificationType;
   bool get liveCountdownEnabled => _liveCountdownEnabled;
@@ -833,6 +839,7 @@ class SettingsProvider extends ChangeNotifier {
     bool? keepDataOnRelogin,
     bool? notificationsContinuous,
     bool? calendarSync,
+    bool? compactTimetable,
     String? calendarSyncId,
     String? androidLiveNotificationType,
     bool? liveCountdownEnabled,
@@ -1081,6 +1088,7 @@ class SettingsProvider extends ChangeNotifier {
       _notificationsContinuous = notificationsContinuous;
     }
     if (calendarSync != null) _calendarSync = calendarSync;
+    if (compactTimetable != null) _compactTimetable = compactTimetable;
     if (calendarSyncId != null) _calendarSyncId = calendarSyncId;
     if (androidLiveNotificationType != null &&
         androidLiveNotificationType != _androidLiveNotificationType) {

@@ -48,6 +48,9 @@ class LessonTile extends StatelessWidget {
 
     final colorScheme = Theme.of(context).colorScheme;
     SettingsProvider settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
+    // Tömör órarend: one line per lesson (no teacher / topic, start time only).
+    final compact = !subjectPageView &&
+        context.select<SettingsProvider, bool>((s) => s.compactTimetable);
 
     String lessonIndexTrailing = "";
     if (RegExp(r'\d').hasMatch(lesson.lessonIndex)) lessonIndexTrailing = ".";
@@ -240,7 +243,7 @@ class LessonTile extends StatelessWidget {
                     ),
                   ),
                   if (!lesson.isEmpty) ...[
-                    const SizedBox(height: 4.0),
+                    SizedBox(height: compact ? 1.0 : 4.0),
                     Text(
                       DateFormat("H:mm").format(lesson.start),
                       style: TextStyle(
@@ -250,15 +253,16 @@ class LessonTile extends StatelessWidget {
                         height: 1.2,
                       ),
                     ),
-                    Text(
-                      DateFormat("H:mm").format(lesson.end),
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: sidebarTimeColor,
-                        height: 1.2,
+                    if (!compact)
+                      Text(
+                        DateFormat("H:mm").format(lesson.end),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: sidebarTimeColor,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
                   ],
                 ],
               ),
@@ -284,9 +288,11 @@ class LessonTile extends StatelessWidget {
                     child: Padding(
                     padding: EdgeInsets.fromLTRB(
                         subjectColor == null ? 14.0 : 10.0,
-                        12.0,
+                        compact ? 8.0 : 12.0,
                         14.0,
-                        (subtiles.isNotEmpty && showSubTiles) ? 8.0 : 13.0),
+                        (subtiles.isNotEmpty && showSubTiles)
+                            ? 8.0
+                            : (compact ? 9.0 : 13.0)),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,7 +370,8 @@ class LessonTile extends StatelessWidget {
                           ],
                         ),
                         // Regular teacher (the substitute replaces this line)
-                        if (!isSubstitute &&
+                        if (!compact &&
+                            !isSubstitute &&
                             !lesson.isEmpty &&
                             lesson.teacher.name.isNotEmpty)
                           Padding(
@@ -431,7 +438,7 @@ class LessonTile extends StatelessWidget {
                             );
                           }),
                         // Description (if any)
-                        if (!lesson.isEmpty && cleanDesc.isNotEmpty)
+                        if (!compact && !lesson.isEmpty && cleanDesc.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Text(

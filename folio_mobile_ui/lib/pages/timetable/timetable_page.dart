@@ -743,6 +743,35 @@ Container(
             },
           ),
         ),
+        const SizedBox(
+          height: 10.0,
+        ),
+        Container(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12.0),
+              color: Theme.of(context).colorScheme.surface),
+          child: SwitchListTile.adaptive(
+            contentPadding: const EdgeInsets.only(left: 16.0, right: 10.0),
+            title: Row(
+              children: [
+                const Icon(Icons.view_headline_rounded),
+                const SizedBox(
+                  width: 10.0,
+                ),
+                Expanded(child: Text('compact_timetable'.i18n)),
+              ],
+            ),
+            value: Provider.of<SettingsProvider>(context, listen: false)
+                .compactTimetable,
+            onChanged: (v) {
+              performHapticFeedback(settingsProvider.vibrate);
+              Provider.of<SettingsProvider>(context, listen: false)
+                  .update(compactTimetable: v);
+
+              Navigator.of(context, rootNavigator: true).pop();
+            },
+          ),
+        ),
         // SwitchListTile.adaptive(
         //   title: Row(
         //     children: [
