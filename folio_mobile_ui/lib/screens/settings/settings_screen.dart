@@ -234,8 +234,7 @@ class SettingsScreenState extends State<SettingsScreen>
         .convertBySettings();
     await Provider.of<AbsenceProvider>(context, listen: false)
         .convertBySettings();
-    await Provider.of<ExamProvider>(context, listen: false)
-        .convertBySettings();
+    await Provider.of<ExamProvider>(context, listen: false).convertBySettings();
     await Provider.of<HomeworkProvider>(context, listen: false)
         .convertBySettings();
   }
@@ -341,13 +340,14 @@ class SettingsScreenState extends State<SettingsScreen>
                     subtitle: !hasTeacher
                         ? null
                         : Text(
-                      teachName,
-                      style: TextStyle(
-                        fontSize: 13.0,
-                        color:
-                            AppColors.of(context).text.withValues(alpha: .55),
-                      ),
-                    ),
+                            teachName,
+                            style: TextStyle(
+                              fontSize: 13.0,
+                              color: AppColors.of(context)
+                                  .text
+                                  .withValues(alpha: .55),
+                            ),
+                          ),
                     trailing: isRenamed
                         ? Icon(Icons.edit_rounded,
                             size: 16.0,
@@ -497,127 +497,20 @@ class SettingsScreenState extends State<SettingsScreen>
             ],
           ),
           content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "rename_it".i18n,
-                style: TextStyle(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.of(context).text.withValues(alpha: .55)),
-              ),
-              const SizedBox(height: 6.0),
-              TextField(
-                controller: _editSubjectNameCtrl,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderSide:
-                        const BorderSide(color: Colors.grey, width: 1.5),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide:
-                        const BorderSide(color: Colors.grey, width: 1.5),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12.0),
-                  hintText: grade.subject.name.capital(),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.grey, size: 16.0),
-                    onPressed: () => setS(() => _editSubjectNameCtrl.text = ''),
-                  ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "rename_it".i18n,
+                  style: TextStyle(
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.of(context).text.withValues(alpha: .55)),
                 ),
-              ),
-              if (hasTeacher) ...[
-              const SizedBox(height: 14.0),
-              Text(
-                "rename_te".i18n,
-                style: TextStyle(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.of(context).text.withValues(alpha: .55)),
-              ),
-              const SizedBox(height: 6.0),
-              TextField(
-                controller: _editTeacherNameCtrl,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderSide:
-                        const BorderSide(color: Colors.grey, width: 1.5),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide:
-                        const BorderSide(color: Colors.grey, width: 1.5),
-                    borderRadius: BorderRadius.circular(12.0),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12.0),
-                  hintText: grade.teacher.name,
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.grey, size: 16.0),
-                    onPressed: () => setS(() => _editTeacherNameCtrl.text = ''),
-                  ),
-                ),
-              ),
-              ],
-              label("subject_icon"),
-              SizedBox(
-                height: 44.0,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _pickChip(
-                      selected: pickedIcon == null,
-                      tooltip: "subject_icon_auto".i18n,
-                      onTap: () => setS(() => pickedIcon = null),
-                      child: Icon(
-                          SubjectIcon.automaticVariant(
-                              context: context, subject: grade.subject),
-                          size: 20.0),
-                    ),
-                    for (final e in SubjectIcon.choices.entries)
-                      _pickChip(
-                        selected: pickedIcon == e.key,
-                        onTap: () => setS(() => pickedIcon = e.key),
-                        child: Icon(e.value, size: 20.0),
-                      ),
-                  ],
-                ),
-              ),
-              label("subject_color"),
-              SizedBox(
-                height: 44.0,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _pickChip(
-                      selected: pickedColor == null,
-                      tooltip: "subject_color_none".i18n,
-                      onTap: () => setS(() => pickedColor = null),
-                      child: const Icon(Icons.block_rounded, size: 20.0),
-                    ),
-                    for (final c in SubjectIcon.colorChoices)
-                      _pickChip(
-                        selected: pickedColor == c,
-                        onTap: () => setS(() => pickedColor = c),
-                        child: Container(
-                          width: 22.0,
-                          height: 22.0,
-                          decoration: BoxDecoration(
-                              color: Color(c), shape: BoxShape.circle),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              for (final room in rooms) ...[
-                label("rename_room"),
+                const SizedBox(height: 6.0),
                 TextField(
-                  controller: roomCtrls[room],
+                  controller: _editSubjectNameCtrl,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderSide:
@@ -631,18 +524,130 @@ class SettingsScreenState extends State<SettingsScreen>
                     ),
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 12.0),
-                    hintText: room,
+                    hintText: grade.subject.name.capital(),
                     suffixIcon: IconButton(
                       icon: const Icon(Icons.close_rounded,
                           color: Colors.grey, size: 16.0),
-                      onPressed: () => setS(() => roomCtrls[room]!.text = ''),
+                      onPressed: () =>
+                          setS(() => _editSubjectNameCtrl.text = ''),
                     ),
                   ),
                 ),
+                if (hasTeacher) ...[
+                  const SizedBox(height: 14.0),
+                  Text(
+                    "rename_te".i18n,
+                    style: TextStyle(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w600,
+                        color:
+                            AppColors.of(context).text.withValues(alpha: .55)),
+                  ),
+                  const SizedBox(height: 6.0),
+                  TextField(
+                    controller: _editTeacherNameCtrl,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(
+                        borderSide:
+                            const BorderSide(color: Colors.grey, width: 1.5),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide:
+                            const BorderSide(color: Colors.grey, width: 1.5),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 12.0),
+                      hintText: grade.teacher.name,
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.close_rounded,
+                            color: Colors.grey, size: 16.0),
+                        onPressed: () =>
+                            setS(() => _editTeacherNameCtrl.text = ''),
+                      ),
+                    ),
+                  ),
+                ],
+                label("subject_icon"),
+                SizedBox(
+                  height: 44.0,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _pickChip(
+                        selected: pickedIcon == null,
+                        tooltip: "subject_icon_auto".i18n,
+                        onTap: () => setS(() => pickedIcon = null),
+                        child: Icon(
+                            SubjectIcon.automaticVariant(
+                                context: context, subject: grade.subject),
+                            size: 20.0),
+                      ),
+                      for (final e in SubjectIcon.choices.entries)
+                        _pickChip(
+                          selected: pickedIcon == e.key,
+                          onTap: () => setS(() => pickedIcon = e.key),
+                          child: Icon(e.value, size: 20.0),
+                        ),
+                    ],
+                  ),
+                ),
+                label("subject_color"),
+                SizedBox(
+                  height: 44.0,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      _pickChip(
+                        selected: pickedColor == null,
+                        tooltip: "subject_color_none".i18n,
+                        onTap: () => setS(() => pickedColor = null),
+                        child: const Icon(Icons.block_rounded, size: 20.0),
+                      ),
+                      for (final c in SubjectIcon.colorChoices)
+                        _pickChip(
+                          selected: pickedColor == c,
+                          onTap: () => setS(() => pickedColor = c),
+                          child: Container(
+                            width: 22.0,
+                            height: 22.0,
+                            decoration: BoxDecoration(
+                                color: Color(c), shape: BoxShape.circle),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                for (final room in rooms) ...[
+                  label("rename_room"),
+                  TextField(
+                    controller: roomCtrls[room],
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(
+                        borderSide:
+                            const BorderSide(color: Colors.grey, width: 1.5),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide:
+                            const BorderSide(color: Colors.grey, width: 1.5),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 12.0),
+                      hintText: room,
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.close_rounded,
+                            color: Colors.grey, size: 16.0),
+                        onPressed: () => setS(() => roomCtrls[room]!.text = ''),
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8.0),
               ],
-              const SizedBox(height: 8.0),
-            ],
-          ),
+            ),
           ),
           actions: [
             TextButton(
@@ -791,14 +796,24 @@ class SettingsScreenState extends State<SettingsScreen>
     _haptic();
     final grades = Provider.of<GradeProvider>(context, listen: false).grades;
     if (grades.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("export_grades_empty".i18n)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("export_grades_empty".i18n)));
       return;
     }
     final csv = gradesCsv(grades, header: {
       for (final k in const [
-        "date", "subject", "grade", "weight", "type", "topic", "teacher",
-        "mid", "half", "end", "quarter", "level"
+        "date",
+        "subject",
+        "grade",
+        "weight",
+        "type",
+        "topic",
+        "teacher",
+        "mid",
+        "half",
+        "end",
+        "quarter",
+        "level"
       ])
         k: "csv_$k".i18n,
     });
@@ -820,16 +835,16 @@ class SettingsScreenState extends State<SettingsScreen>
       ));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("export_grades_failed".i18n)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("export_grades_failed".i18n)));
     }
   }
 
   /// The home page greeting; empty = Tinta picks one (the usual variety).
   Future<void> _editWelcome() async {
-    final ctrl =
-        TextEditingController(text: welcomeFromPattern(settings.welcomeMessage,
-                placeholder: "welcome_placeholder".i18n));
+    final ctrl = TextEditingController(
+        text: welcomeFromPattern(settings.welcomeMessage,
+            placeholder: "welcome_placeholder".i18n));
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => TintaAlertDialog(
@@ -1057,7 +1072,6 @@ class SettingsScreenState extends State<SettingsScreen>
     settings = Provider.of<SettingsProvider>(context);
     updateProvider = Provider.of<UpdateProvider>(context);
 
-
     final allSections = _buildAllSections(context);
 
     final bool isSearching = _searchQuery.isNotEmpty;
@@ -1142,32 +1156,34 @@ class SettingsScreenState extends State<SettingsScreen>
                           child: Row(
                             children: [
                               Transform.translate(
-                                // keeps the old position despite the bigger tap area
-                                offset: const Offset(-5.0, 0),
-                                child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => Navigator.of(context).maybePop(),
-                                child: Padding(
-                                  // 44pt tap target (Apple HIG); the visible button stays 34pt
-                                  padding: const EdgeInsets.all(5.0),
-                                  child: Container(
-                                  padding: const EdgeInsets.all(8.0),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer
-                                        .withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  child: Icon(
-                                    Icons.arrow_back_ios_new_rounded,
-                                    size: 18.0,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer,
-                                  ),
-                                )),
-                              )),
+                                  // keeps the old position despite the bigger tap area
+                                  offset: const Offset(-5.0, 0),
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () =>
+                                        Navigator.of(context).maybePop(),
+                                    child: Padding(
+                                        // 44pt tap target (Apple HIG); the visible button stays 34pt
+                                        padding: const EdgeInsets.all(5.0),
+                                        child: Container(
+                                          padding: const EdgeInsets.all(8.0),
+                                          decoration: BoxDecoration(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onPrimaryContainer
+                                                .withValues(alpha: 0.15),
+                                            borderRadius:
+                                                BorderRadius.circular(12.0),
+                                          ),
+                                          child: Icon(
+                                            Icons.arrow_back_ios_new_rounded,
+                                            size: 18.0,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onPrimaryContainer,
+                                          ),
+                                        )),
+                                  )),
                               const SizedBox(width: 2.0),
                               Expanded(
                                 child: Text(
@@ -1189,25 +1205,26 @@ class SettingsScreenState extends State<SettingsScreen>
                                     setState(() => _searchQuery = '');
                                   },
                                   child: Padding(
-                                    // 44pt tap target (Apple HIG); the visible button stays 34pt
-                                    padding: const EdgeInsets.all(5.0),
-                                    child: Container(
-                                    padding: const EdgeInsets.all(8.0),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onPrimaryContainer
-                                          .withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(12.0),
-                                    ),
-                                    child: Icon(
-                                      Icons.close_rounded,
-                                      size: 18.0,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onPrimaryContainer,
-                                    ),
-                                  )),
+                                      // 44pt tap target (Apple HIG); the visible button stays 34pt
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(8.0),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onPrimaryContainer
+                                              .withValues(alpha: 0.15),
+                                          borderRadius:
+                                              BorderRadius.circular(12.0),
+                                        ),
+                                        child: Icon(
+                                          Icons.close_rounded,
+                                          size: 18.0,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onPrimaryContainer,
+                                        ),
+                                      )),
                                 ),
                             ],
                           ),
@@ -1464,20 +1481,17 @@ class SettingsScreenState extends State<SettingsScreen>
                           child: Text(
                             "not_tinta_naplo".i18n,
                             textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall!
-                                .copyWith(
-                                  fontSize: 11.0,
-                                  color: AppColors.of(context)
-                                      .text
-                                      .withValues(alpha: 0.4),
-                                ),
+                            style:
+                                Theme.of(context).textTheme.bodySmall!.copyWith(
+                                      fontSize: 11.0,
+                                      color: AppColors.of(context)
+                                          .text
+                                          .withValues(alpha: 0.4),
+                                    ),
                           ),
                         ),
 
                         const SizedBox(height: 20.0),
-
                       ],
                     ),
                   ),
@@ -1524,7 +1538,7 @@ class SettingsScreenState extends State<SettingsScreen>
                           alpha: settings.bellDelayEnabled ? .95 : .25))),
               leading: Icon(
                 settings.bellDelayEnabled
-                    ? Icons.notifications_outlined
+                    ? Icons.notifications_rounded
                     : Icons.notifications_off_rounded,
                 size: 22.0,
                 color: AppColors.of(context)
@@ -1667,8 +1681,7 @@ class SettingsScreenState extends State<SettingsScreen>
                     leading: Icon(Icons.bolt_rounded,
                         size: 22.0,
                         color: AppColors.of(context).text.withValues(
-                            alpha:
-                                settings.liveActivityKeepAlive ? .95 : .25)),
+                            alpha: settings.liveActivityKeepAlive ? .95 : .25)),
                     trailing: TintaSwitch(
                       onChanged: _setKeepAlive,
                       value: settings.liveActivityKeepAlive,
@@ -1842,7 +1855,7 @@ class SettingsScreenState extends State<SettingsScreen>
                                 : .25)),
                   ),
                   leading: Icon(
-                    Icons.chat_bubble_outline_rounded,
+                    Icons.chat_bubble_rounded,
                     size: 22.0,
                     color: AppColors.of(context).text.withValues(
                         alpha:
@@ -1908,23 +1921,24 @@ class SettingsScreenState extends State<SettingsScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                    Text(
-                      "cont_title".i18n,
-                      style: TextStyle(
-                          color: AppColors.of(context).text.withValues(
-                              alpha:
-                                  settings.notificationsContinuous ? .95 : .25)),
-                    ),
-                    Text(
-                      settings.notificationsContinuous
-                          ? "cont_on_sub".i18n
-                          : "cont_off_sub".i18n,
-                      style: TextStyle(
-                          fontSize: 12.0,
-                          color: AppColors.of(context)
-                              .text
-                              .withValues(alpha: .5)),
-                    ),
+                        Text(
+                          "cont_title".i18n,
+                          style: TextStyle(
+                              color: AppColors.of(context).text.withValues(
+                                  alpha: settings.notificationsContinuous
+                                      ? .95
+                                      : .25)),
+                        ),
+                        Text(
+                          settings.notificationsContinuous
+                              ? "cont_on_sub".i18n
+                              : "cont_off_sub".i18n,
+                          style: TextStyle(
+                              fontSize: 12.0,
+                              color: AppColors.of(context)
+                                  .text
+                                  .withValues(alpha: .5)),
+                        ),
                       ],
                     ),
                     leading: Icon(
@@ -2101,7 +2115,7 @@ class SettingsScreenState extends State<SettingsScreen>
                           color: AppColors.of(context).text.withValues(
                               alpha:
                                   settings.liveCountdownEnabled ? .95 : .25))),
-                  leading: Icon(Icons.timer_outlined,
+                  leading: Icon(Icons.timer_rounded,
                       size: 22.0,
                       color: AppColors.of(context).text.withValues(
                           alpha: settings.liveCountdownEnabled ? .95 : .25)),
@@ -2229,7 +2243,7 @@ class SettingsScreenState extends State<SettingsScreen>
                                 alpha: settings.liveCountdownDuringBreak
                                     ? .95
                                     : .25))),
-                    leading: Icon(Icons.free_breakfast_outlined,
+                    leading: Icon(Icons.free_breakfast_rounded,
                         size: 22.0,
                         color: AppColors.of(context).text.withValues(
                             alpha:
@@ -2672,7 +2686,9 @@ class SettingsScreenState extends State<SettingsScreen>
                 padding: const EdgeInsets.only(left: 14.0, right: 14.0),
                 onPressed: () => _showRenamePickerPopup(),
                 title: Text("rename_both".i18n),
-                leading: const Icon(Icons.school_outlined, size: 22.0),
+                leading: Icon(Icons.school_rounded,
+                    size: 22.0,
+                    color: AppColors.of(context).text.withValues(alpha: .95)),
                 trailing: Icon(Icons.chevron_right_rounded,
                     color: AppColors.of(context).text.withValues(alpha: .55)),
                 borderRadius: const BorderRadius.vertical(
@@ -2690,7 +2706,7 @@ class SettingsScreenState extends State<SettingsScreen>
                       settings.welcomeMessage.trim().isEmpty
                           ? "welcome_auto".i18n
                           : welcomeFromPattern(settings.welcomeMessage,
-                placeholder: "welcome_placeholder".i18n),
+                              placeholder: "welcome_placeholder".i18n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -2700,7 +2716,9 @@ class SettingsScreenState extends State<SettingsScreen>
                     ),
                   ],
                 ),
-                leading: const Icon(Icons.waving_hand_outlined, size: 22.0),
+                leading: Icon(Icons.waving_hand_rounded,
+                    size: 22.0,
+                    color: AppColors.of(context).text.withValues(alpha: .95)),
                 trailing: Icon(Icons.chevron_right_rounded,
                     color: AppColors.of(context).text.withValues(alpha: .55)),
                 borderRadius: const BorderRadius.vertical(
@@ -2818,8 +2836,16 @@ class SettingsScreenState extends State<SettingsScreen>
           'kerekítés',
           'rounding',
           'átlag',
-          'osztályátlag', 'mentés', 'export', 'excel', 'csv', 'backup', 'speichern',
-          'ösztöndíj', 'scholarship', 'stipendium',
+          'osztályátlag',
+          'mentés',
+          'export',
+          'excel',
+          'csv',
+          'backup',
+          'speichern',
+          'ösztöndíj',
+          'scholarship',
+          'stipendium',
           'grafikon',
           'graph',
           'class avg'
@@ -2898,7 +2924,7 @@ class SettingsScreenState extends State<SettingsScreen>
                     ),
                   ],
                 ),
-                leading: Icon(Icons.savings_outlined,
+                leading: Icon(Icons.savings_rounded,
                     size: 22.0,
                     color: AppColors.of(context).text.withValues(
                         alpha: settings.hideScholarship ? .25 : .95)),
@@ -2931,7 +2957,9 @@ class SettingsScreenState extends State<SettingsScreen>
                     ),
                   ],
                 ),
-                leading: const Icon(Icons.file_download_outlined, size: 22.0),
+                leading: Icon(Icons.file_download_rounded,
+                    size: 22.0,
+                    color: AppColors.of(context).text.withValues(alpha: .95)),
                 trailing: Icon(Icons.ios_share_rounded,
                     size: 20.0,
                     color: AppColors.of(context).text.withValues(alpha: .55)),
@@ -3214,7 +3242,7 @@ class SettingsScreenState extends State<SettingsScreen>
                   top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
             ),
             PanelButton(
-              leading: Icon(Icons.lock_outline_rounded,
+              leading: Icon(Icons.lock_rounded,
                   size: 22.0,
                   color: AppColors.of(context).text.withValues(alpha: 0.95)),
               title: Text("privacy".i18n),
@@ -3594,7 +3622,7 @@ class _ThemeColorPicker extends StatelessWidget {
                     'material_you_color'.i18n,
                     style: TextStyle(color: textColor.withValues(alpha: .95)),
                   ),
-                  leading: Icon(Icons.color_lens_outlined,
+                  leading: Icon(Icons.color_lens_rounded,
                       size: 22.0, color: textColor.withValues(alpha: .95)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
