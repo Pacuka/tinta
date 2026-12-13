@@ -1,7 +1,7 @@
-# Hírek az appban (`hirek.json`)
+# Hírek az appban (`news.json`)
 
-A Tinta indításkor letölti a repó gyökerében lévő `hirek.json` fájlt
-(`https://raw.githubusercontent.com/Pacuka/tinta/main/hirek.json`), és az első
+A Tinta indításkor letölti a repó gyökerében lévő `news.json` fájlt
+(`https://raw.githubusercontent.com/Pacuka/tinta/main/news.json`), és az első
 olyan hírt, amelyet a felhasználó még nem látott, felugró ablakban megmutatja.
 Minden hír egyszer jelenik meg. Az app csak letölti a fájlt, semmit nem küld
 vissza.

@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
-/// Tinta's own announcements (hirek.json on GitHub), shown once each.
+/// Tinta's own announcements (news.json on GitHub), shown once each.
 class NewsProvider extends ChangeNotifier {
   late List<News> _news;
   late BuildContext _context;

@@ -47,7 +47,7 @@ class PrivacyView extends StatelessWidget {
 
   • Az alkalmazás minden indításakor a GitHub API segítségével ellenőrzi, hogy elérhető-e új verzió (github.com/Pacuka/tinta), és kérésre innen letölti a frissítést.
 
-  • Indításkor innen tölti le a Tinta híreit is (hirek.json). Ilyenkor semmilyen adatot nem küld el, csak letölti a fájlt.
+  • Indításkor innen tölti le a Tinta híreit is (news.json). Ilyenkor semmilyen adatot nem küld el, csak letölti a fájlt.
 
   • Részletes adatvédelmi tájékoztató: https://tinta.pacuka.hu/adatvedelem.html
 

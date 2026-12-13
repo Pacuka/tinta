@@ -146,12 +146,12 @@ class FilcAPI {
     return null;
   }
 
-  /// Tinta's own announcements: a hirek.json in the Tinta repo on GitHub
+  /// Tinta's own announcements: a news.json in the Tinta repo on GitHub
   /// (never the Firka server: a third party could show any popup in the app).
   /// Test builds can point it elsewhere: --dart-define=TINTA_NEWS_URL=...
   static const tintaNews = String.fromEnvironment("TINTA_NEWS_URL",
       defaultValue:
-          "https://raw.githubusercontent.com/Pacuka/tinta/main/hirek.json");
+          "https://raw.githubusercontent.com/Pacuka/tinta/main/news.json");
 
   static Future<List<News>?> getNews() async {
     try {
