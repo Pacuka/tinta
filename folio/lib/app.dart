@@ -276,7 +276,10 @@ class _AppState extends State<App> {
                   // column in the middle instead of stretching every page.
                   const maxWidth = 640.0;
                   final mq = MediaQuery.of(context);
-                  final wide = mq.size.width > maxWidth;
+                  // A phone turned sideways (full-screen timetable) is not a
+                  // wide screen: only tablets / unfolded Folds get the column.
+                  final wide = mq.size.width > maxWidth &&
+                      mq.size.shortestSide >= 600;
 
                   Widget app = MediaQuery(
                     data: mq.copyWith(
