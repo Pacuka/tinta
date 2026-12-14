@@ -79,6 +79,8 @@ class KretaAPI {
       "${BaseKreta.kreta(iss)}${KretaApiEndpoints.subjects}?oktatasiNevelesiFeladatUid=$uid";
   static String contact(String iss) =>
       BaseKreta.kreta(iss) + KretaApiEndpoints.contact;
+  static String emailVerification(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.emailVerification;
   static String bankAccount(String iss) =>
       BaseKreta.kreta(iss) + KretaApiEndpoints.bankAccount;
   static String digitalCertifications(String iss) =>
@@ -207,6 +209,7 @@ class KretaApiEndpoints {
   static const subjects =
       "/ellenorzo/V3/Sajat/Ertekelesek/Atlagok/TantargyiAtlagok";
   static const contact = "/ellenorzo/V3/Sajat/Elerhetoseg";
+  static const emailVerification = "/ellenorzo/V3/Sajat/Email/Megerosites";
   static const bankAccount = "/ellenorzo/V3/Sajat/Bankszamla";
   static const digitalCertifications =
       "/ellenorzo/V3/documents/digitalisbizonyitvanyok";

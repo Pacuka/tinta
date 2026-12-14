@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/helpers/attachment_helper.dart';
+import 'package:folio/helpers/contact_form.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/models/user.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -176,29 +177,92 @@ class ProfileScreenState extends State<ProfileScreen>
     );
   }
 
+  // Parent accounts: TanuloAdatlap holds the CHILD's e-mail/phone, so it must
+  // not stand in for the parent's own contact data.
+  bool get _isParent => user.user?.role == Role.parent;
+
+  String get _contactEmail =>
+      _contactData?["Email"] as String? ??
+      (_isParent ? null : user.student?.email) ??
+      "";
+
+  String get _contactPhone =>
+      _contactData?["Telefonszam"] as String? ??
+      (_isParent ? null : user.student?.phone) ??
+      "";
+
   void _editContact() {
     showRoundedModalBottomSheet(
       context,
       child: _ContactBottomSheet(
-        initialEmail: _contactData?["Email"] as String? ??
-            user.student?.email ??
-            "",
-        initialPhone: _contactData?["Telefonszam"] as String? ??
-            user.student?.phone ??
-            "",
+        initialEmail: _contactEmail,
+        initialPhone: _contactPhone,
         onSave: (email, phone) async {
           final iss = user.instituteCode;
-          if (iss == null) return;
-          await kretaClient.postFormAPI(
+          if (iss == null) return "contact_save_failed";
+          final res = await kretaClient.postFormAPI(
             KretaAPI.contact(iss),
             formFields: {
               "email": email,
               "telefonszam": phone,
             },
+            fullResponse: true,
           );
+          final dynamic r = res is int ? null : res; // http.Response or null
+          final problem = contactSaveProblem(r?.statusCode as int?, r?.body as String?);
+          if (problem != null) return problem;
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text("contact_saved".i18n)),
+            );
+          }
           await _loadContactAndCerts();
+          return null;
         },
       ),
+    );
+  }
+
+  Future<void> _askEmailVerification(String email) async {
+    final ok = await showTintaConfirm(
+      context,
+      title: "email_verify_title".i18n,
+      message: "email_verify_body".i18n.fill([email]),
+      confirmLabel: "email_verify_send".i18n,
+      cancelLabel: "cancel".i18n,
+      fallback: (dialogContext) => AlertDialog(
+        title: Text("email_verify_title".i18n),
+        content: Text("email_verify_body".i18n.fill([email])),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text("cancel".i18n),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text("email_verify_send".i18n),
+          ),
+        ],
+      ),
+    );
+    if (!ok || !mounted) return;
+    final iss = user.instituteCode;
+    if (iss == null) return;
+    final res = await kretaClient.postFormAPI(
+      KretaAPI.emailVerification(iss),
+      formFields: const {},
+      fullResponse: true,
+    );
+    final dynamic r = res is int ? null : res; // http.Response or null
+    final problem = contactSaveProblem(r?.statusCode as int?, r?.body as String?);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+          content: Text(problem == null
+              ? "email_verify_sent".i18n
+              : problem == "contact_save_disabled"
+                  ? "contact_save_disabled".i18n
+                  : "email_verify_failed".i18n)),
     );
   }
 
@@ -732,7 +796,7 @@ Container(
           // ── Contact (email, phone) ──
           _sectionHeaderWithAction(
             context,
-            "contact_info".i18n,
+            _isParent ? "contact_info_parent".i18n : "contact_info".i18n,
             actionLabel: "edit".i18n,
             onAction: _editContact,
           ),
@@ -775,14 +839,11 @@ Container(
       );
     }
 
-    final String email = _contactData?["Email"] as String? ??
-        user.student?.email ??
-        "";
+    final String email = _contactEmail;
+    // Unknown (no answer from KRÉTA) counts as verified: no false warning.
     final bool emailVerified =
-        _contactData?["IsEmailMegerositve"] as bool? ?? false;
-    final String phone = _contactData?["Telefonszam"] as String? ??
-        user.student?.phone ??
-        "";
+        _contactData?["IsEmailMegerositve"] as bool? ?? true;
+    final String phone = _contactPhone;
 
     final List<_InfoItem> items = [
       if (email.isNotEmpty)
@@ -790,7 +851,8 @@ Container(
           icon: Icons.email_rounded,
           label: "email".i18n,
           value: email,
-          subtitle: emailVerified ? null : "email_not_verified".i18n,
+          subtitle: emailVerified ? null : "email_not_verified_tap".i18n,
+          onTap: emailVerified ? null : () => _askEmailVerification(email),
         ),
       if (phone.isNotEmpty)
         _InfoItem(
@@ -1286,7 +1348,7 @@ Container(
       BuildContext context, _InfoItem item, int index, int total) {
     return PanelButton(
       padding: const EdgeInsets.only(left: 14.0, right: 14.0),
-      onPressed: null,
+      onPressed: item.onTap,
       leading: Icon(
         item.icon,
         size: 22.0,
@@ -1348,11 +1410,13 @@ class _InfoItem {
   final String label;
   final String value;
   final String? subtitle;
+  final VoidCallback? onTap;
   const _InfoItem(
       {required this.icon,
       required this.label,
       required this.value,
-      this.subtitle});
+      this.subtitle,
+      this.onTap});
 }
 
 // ── Nickname bottom sheet ─────────────────────────────────────────────────────
@@ -1461,7 +1525,8 @@ class _ContactBottomSheet extends StatefulWidget {
   });
   final String initialEmail;
   final String initialPhone;
-  final Future<void> Function(String email, String phone) onSave;
+  /// Returns null when saved, otherwise the i18n key of the problem.
+  final Future<String?> Function(String email, String phone) onSave;
 
   @override
   State<_ContactBottomSheet> createState() => _ContactBottomSheetState();
@@ -1471,6 +1536,9 @@ class _ContactBottomSheetState extends State<_ContactBottomSheet> {
   late final TextEditingController _emailCtrl;
   late final TextEditingController _phoneCtrl;
   bool _saving = false;
+  String? _emailError;
+  String? _phoneError;
+  String? _saveError;
 
   @override
   void initState() {
@@ -1519,6 +1587,7 @@ class _ContactBottomSheetState extends State<_ContactBottomSheet> {
               fillColor:
                   Theme.of(context).colorScheme.surfaceContainerHigh,
               labelText: "email".i18n,
+              errorText: _emailError?.i18n,
             ),
           ),
           const SizedBox(height: 10.0),
@@ -1534,8 +1603,21 @@ class _ContactBottomSheetState extends State<_ContactBottomSheet> {
               fillColor:
                   Theme.of(context).colorScheme.surfaceContainerHigh,
               labelText: "phone".i18n,
+              errorText: _phoneError?.i18n,
             ),
           ),
+          if (_saveError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0),
+              child: Text(
+                _saveError!.i18n,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 13.0,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
           const SizedBox(height: 12.0),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -1551,14 +1633,27 @@ class _ContactBottomSheetState extends State<_ContactBottomSheet> {
                 onPressed: _saving
                     ? null
                     : () async {
-                        setState(() => _saving = true);
-                        await widget.onSave(
-                          _emailCtrl.text.trim(),
-                          _phoneCtrl.text.trim(),
-                        );
-                        if (context.mounted) {
-                          Navigator.of(context).pop(true);
+                        final email = _emailCtrl.text.trim();
+                        final phone = _phoneCtrl.text.trim();
+                        setState(() {
+                          _emailError = contactEmailProblem(email);
+                          _phoneError = contactPhoneProblem(phone);
+                          _saveError = null;
+                        });
+                        if (_emailError != null || _phoneError != null) {
+                          return;
                         }
+                        setState(() => _saving = true);
+                        final problem = await widget.onSave(email, phone);
+                        if (!mounted) return;
+                        if (problem != null) {
+                          setState(() {
+                            _saving = false;
+                            _saveError = problem;
+                          });
+                          return;
+                        }
+                        Navigator.of(context).pop(true);
                       },
                 child: _saving
                     ? const SizedBox(

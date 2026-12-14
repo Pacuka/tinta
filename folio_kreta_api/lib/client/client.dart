@@ -359,6 +359,9 @@ class KretaClient {
     Map<String, String>? headers,
     bool autoHeader = true,
     Map<String, String>? formFields,
+    // true: returns the whole http.Response (status + body) instead of the
+    // status code, so callers can read KRÉTA's error message.
+    bool fullResponse = false,
   }) async {
     Map<String, String> headerMap = headers ?? {};
 
@@ -407,7 +410,7 @@ class KretaClient {
       }
 
       if (res == null) throw "Login error";
-      return res.statusCode;
+      return fullResponse ? res : res.statusCode;
     } on http.ClientException catch (error) {
       print(
           "ERROR: KretaClient.postFormAPI ($url) ClientException: ${error.message}");
