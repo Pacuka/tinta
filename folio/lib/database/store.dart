@@ -165,10 +165,10 @@ class UserDatabaseStore {
         where: "id = ?", whereArgs: [userId]);
   }
 
-  /// [column]: subject_icons, subject_colors or renamed_rooms.
+  /// [column]: subject_icons, subject_colors, renamed_rooms or hidden_lessons.
   Future<void> storeSubjectExtra(String column, Map<String, String> values,
       {required String userId}) async {
-    assert(const {"subject_icons", "subject_colors", "renamed_rooms"}
+    assert(const {"subject_icons", "subject_colors", "renamed_rooms", "hidden_lessons"}
         .contains(column));
     await db.update("user_data", {column: jsonEncode(values)},
         where: "id = ?", whereArgs: [userId]);

@@ -9,11 +9,29 @@ class SubjectExtras {
   final Map<String, String> colors;
   final Map<String, String> rooms;
 
+  /// Lessons hidden every week: [hiddenKey] -> label shown in the list
+  /// ("Matematika · szerda 8. óra").
+  final Map<String, String> hiddenLessons;
+
   const SubjectExtras({
     this.icons = const {},
     this.colors = const {},
     this.rooms = const {},
+    this.hiddenLessons = const {},
   });
+
+  /// The same lesson on every week: subject + weekday + lesson number
+  /// (lessons without a number: start time instead).
+  static String hiddenKey(Lesson lesson) {
+    final slot = int.tryParse(lesson.lessonIndex) != null
+        ? lesson.lessonIndex
+        : "${lesson.start.hour}:${lesson.start.minute.toString().padLeft(2, "0")}";
+    return "${lesson.subject.id}|${lesson.date.weekday}|$slot";
+  }
+
+  /// Hidden, unless something important is on it (an announced exam).
+  bool isHidden(Lesson lesson) =>
+      lesson.exam.isEmpty && hiddenLessons.containsKey(hiddenKey(lesson));
 
   static const empty = SubjectExtras();
 
@@ -29,5 +47,6 @@ class SubjectExtras {
     final original = lesson.originalRoom ?? lesson.room;
     lesson.originalRoom = original;
     lesson.room = rooms[original.trim()] ?? original;
+    lesson.hidden = isHidden(lesson);
   }
 }

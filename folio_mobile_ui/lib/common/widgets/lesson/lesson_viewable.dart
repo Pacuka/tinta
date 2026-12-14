@@ -1,3 +1,7 @@
+import 'package:folio/models/subject_extras.dart';
+import 'package:folio/helpers/hidden_lessons.dart';
+import 'package:folio_kreta_api/providers/timetable_provider.dart';
+import 'package:i18n_extension/i18n_extension.dart' show I18n;
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -468,6 +472,9 @@ class TimetableLessonPopup extends StatelessWidget {
                         ],
                       ),
                     ),
+                  const SizedBox(height: 6.0),
+                  _HideLessonButton(
+                      lesson: lesson, outsideContext: outsideContext),
                   // const SizedBox(
                   //   height: 24.0,
                   // ),
@@ -516,6 +523,78 @@ class TimetableLessonPopup extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// "Hide every week": for lessons that are on the timetable but the student
+/// doesn't go to (optional 8th lesson, English for those with a language exam).
+class _HideLessonButton extends StatelessWidget {
+  const _HideLessonButton({required this.lesson, required this.outsideContext});
+
+  final Lesson lesson;
+  final BuildContext outsideContext;
+
+  @override
+  Widget build(BuildContext context) {
+    if (lesson.isEmpty || lesson.subject.id.isEmpty) return const SizedBox();
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(12.0),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12.0),
+        onTap: () async {
+          final timetable =
+              Provider.of<TimetableProvider>(context, listen: false);
+          final messenger = ScaffoldMessenger.of(outsideContext);
+          final label = hiddenLessonLabel(lesson, I18n.locale.languageCode);
+          final key = SubjectExtras.hiddenKey(lesson);
+          Navigator.of(context).pop();
+          await timetable.hideLesson(lesson, label);
+          messenger.showSnackBar(SnackBar(
+            content: Text("lesson_hidden".i18n.fill([label])),
+            action: SnackBarAction(
+              label: "undo".i18n,
+              onPressed: () => timetable.unhideLesson(key),
+            ),
+          ));
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(14.0),
+          child: Row(
+            children: [
+              Icon(Icons.visibility_off_rounded,
+                  size: 20.0,
+                  color: AppColors.of(context).text.withValues(alpha: 0.75)),
+              const SizedBox(width: 10.0),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "hide_lesson".i18n,
+                      style: TextStyle(
+                        color: AppColors.of(context).text.withValues(alpha: 0.9),
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      "hide_lesson_desc".i18n,
+                      style: TextStyle(
+                        color: AppColors.of(context).text.withValues(alpha: 0.55),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

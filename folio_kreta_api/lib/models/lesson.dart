@@ -23,6 +23,8 @@ class Lesson {
   String room;
   /// The room name from KRÉTA, kept when [room] shows the user's own name.
   String? originalRoom;
+  // The user hid this recurring lesson (own setting, never from KRÉTA).
+  bool hidden = false;
   String groupName;
   String name;
   bool online;

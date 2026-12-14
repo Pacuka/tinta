@@ -299,6 +299,7 @@ class UserDatabaseQuery {
       icons: decodeRenames(row["subject_icons"] as String?),
       colors: decodeRenames(row["subject_colors"] as String?),
       rooms: decodeRenames(row["renamed_rooms"] as String?),
+      hiddenLessons: decodeRenames(row["hidden_lessons"] as String?),
     );
   }
 

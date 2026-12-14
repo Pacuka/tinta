@@ -772,6 +772,39 @@ Container(
             },
           ),
         ),
+        const SizedBox(
+          height: 10.0,
+        ),
+        Container(
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12.0),
+              color: Theme.of(context).colorScheme.surface),
+          child: ListTile(
+            contentPadding: const EdgeInsets.only(left: 16.0, right: 16.0),
+            title: Row(
+              children: [
+                const Icon(Icons.visibility_off_rounded),
+                const SizedBox(
+                  width: 10.0,
+                ),
+                Expanded(child: Text('hidden_lessons'.i18n)),
+                Text(
+                  '${timetableProvider.hiddenRules.length}',
+                  style: TextStyle(
+                      color: AppColors.of(context).text.withValues(alpha: .5)),
+                ),
+              ],
+            ),
+            onTap: () {
+              performHapticFeedback(settingsProvider.vibrate);
+              Navigator.of(context, rootNavigator: true).pop();
+              showRoundedModalBottomSheet(
+                context,
+                child: const _HiddenLessonsSheet(),
+              );
+            },
+          ),
+        ),
         // SwitchListTile.adaptive(
         //   title: Row(
         //     children: [
@@ -825,3 +858,63 @@ Container(
 // difference.inDays is not reliable
 bool _sameDate(DateTime a, DateTime b) =>
     (a.year == b.year && a.month == b.month && a.day == b.day);
+
+
+/// The lessons hidden on every week, each with a "show again" button.
+class _HiddenLessonsSheet extends StatelessWidget {
+  const _HiddenLessonsSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final timetable = Provider.of<TimetableProvider>(context);
+    final rules = timetable.hiddenRules.entries.toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+    final muted = AppColors.of(context).text.withValues(alpha: .55);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 20.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('hidden_lessons'.i18n,
+              style:
+                  const TextStyle(fontSize: 17.0, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4.0),
+          Text('hidden_lessons_desc'.i18n,
+              style: TextStyle(fontSize: 13.0, color: muted)),
+          const SizedBox(height: 12.0),
+          if (rules.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12.0),
+              child: Text('hidden_lessons_empty'.i18n,
+                  style: TextStyle(fontSize: 14.0, color: muted)),
+            ),
+          for (final r in rules)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                padding: const EdgeInsets.only(left: 14.0, right: 4.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(r.value,
+                          style: const TextStyle(
+                              fontSize: 15.0, fontWeight: FontWeight.w600)),
+                    ),
+                    TextButton(
+                      onPressed: () => timetable.unhideLesson(r.key),
+                      child: Text('show_again'.i18n),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
