@@ -14,14 +14,14 @@ import 'package:folio_mobile_ui/pages/school_calendar/school_calendar_page.dart'
 import 'package:folio_mobile_ui/pages/programs/programs_page.dart';
 import 'package:folio_mobile_ui/pages/children/children_page.dart';
 import 'package:folio_mobile_ui/pages/programs/programs.i18n.dart'
-    show programsTitle;
+    show programsShortTitle;
 import 'package:folio_kreta_api/providers/program_event_provider.dart';
 import 'package:folio_kreta_api/providers/questionnaire_provider.dart';
 import 'package:folio_kreta_api/providers/consulting_provider.dart';
 import 'package:folio_mobile_ui/pages/school_info/class_master_sheet.dart';
 import 'package:folio_mobile_ui/pages/school_info/questionnaires_page.dart';
 import 'package:folio_mobile_ui/pages/school_info/school_info.i18n.dart'
-    show questionnairesTitle, classMasterTitle;
+    show questionnairesShortTitle, classMasterTitle;
 import 'package:folio_mobile_ui/pages/school_calendar/school_calendar.i18n.dart'
     show schoolCalendarTitle;
 import 'package:folio_mobile_ui/pages/consulting/consulting.i18n.dart'
@@ -206,137 +206,94 @@ class MoreMenu extends StatelessWidget {
 
           const SizedBox(height: 12.0),
 
-          // Parents with two or more children: the overview of all of them
-          if (ChildrenPage.shown(user)) ...[
-            _WideTile(
-              icon: Icons.family_restroom_rounded,
-              title: "children".i18n,
-              onTap: () {
-                performHapticFeedback(settings.vibrate);
-                Navigator.of(context).pop();
-                Navigator.of(outsideContext, rootNavigator: true).push(
-                  CupertinoPageRoute(builder: (_) => const ChildrenPage()),
-                );
-              },
-            ),
-          ],
-
-          // Consultation hours (not a navbar page). Parents only: KRÉTA
-          // answers permission_denied to student accounts. Only shown when
-          // the school has announced some.
-          if (user.user?.role == Role.parent &&
-              Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
-            Padding(
-                padding:
-                    EdgeInsets.only(top: ChildrenPage.shown(user) ? 12.0 : 0),
-                child: _WideTile(
-                  icon: Icons.event_available_rounded,
-                  title: consultingTitle,
-                  onTap: () {
-                    performHapticFeedback(settings.vibrate);
-                    Navigator.of(context).pop();
-                    Navigator.of(outsideContext, rootNavigator: true).push(
-                      CupertinoPageRoute(
-                          builder: (_) => const ConsultingPage()),
-                    );
-                  },
-                )),
-
-          // Homeroom teacher + PedTér questionnaires (when KRÉTA has them)
+          // Android 16 quick-settings style: long titles get a full row,
+          // the rest are half tiles side by side.
           Builder(builder: (context) {
             final info = Provider.of<SchoolInfoProvider>(context);
+            final programs = Provider.of<ProgramEventProvider>(context);
             final masters = info.classMasters;
             final open = info.open(DateTime.now()).length;
-            return Column(children: [
+            final pending = programs.pendingCount(DateTime.now());
+            void push(Widget page) {
+              performHapticFeedback(settings.vibrate);
+              Navigator.of(context).pop();
+              Navigator.of(outsideContext, rootNavigator: true)
+                  .push(CupertinoPageRoute(builder: (_) => page));
+            }
+
+            final tiles = <_MenuTile>[
+              // Parents with two or more children: overview of all of them
+              if (ChildrenPage.shown(user))
+                _MenuTile(Icons.family_restroom_rounded, "children".i18n,
+                    () => push(const ChildrenPage())),
+              // Parents only (KRÉTA denies students), when there are some
+              if (user.user?.role == Role.parent &&
+                  Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
+                _MenuTile(Icons.event_available_rounded, consultingTitle,
+                    () => push(const ConsultingPage())),
               if (masters.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12.0),
-                  child: _WideTile(
-                    icon: Icons.person_pin_rounded,
-                    title:
-                        "$classMasterTitle: ${masters.map((m) => m.name).join(", ")}",
-                    onTap: () {
-                      performHapticFeedback(settings.vibrate);
-                      showClassMasterSheet(context, masters);
-                    },
-                  ),
+                _MenuTile(
+                  Icons.person_pin_rounded,
+                  "$classMasterTitle: ${masters.map((m) => m.name).join(", ")}",
+                  () {
+                    performHapticFeedback(settings.vibrate);
+                    showClassMasterSheet(context, masters);
+                  },
+                  wide: true,
                 ),
-              // Only while there is a questionnaire round, not just because
-              // the school has the module.
+              // Only while there is a questionnaire round
               if (info.round?.items.isNotEmpty ?? false)
+                _MenuTile(Icons.rate_review_rounded, questionnairesShortTitle,
+                    () => push(const QuestionnairesPage()),
+                    badge: open),
+              // LÉP / NÉP, only when there are programmes
+              if (programs.events.isNotEmpty)
+                _MenuTile(Icons.theater_comedy_rounded, programsShortTitle,
+                    () => push(const ProgramsPage()),
+                    badge: pending),
+              _MenuTile(Icons.calendar_month_rounded, schoolCalendarTitle,
+                  () => push(const SchoolCalendarPage())),
+              _MenuTile(Icons.settings_rounded, "settings".i18n,
+                  () => push(const SettingsScreen())),
+            ];
+
+            // Pair the half tiles; a half tile left alone fills its row.
+            final rows = <List<_MenuTile>>[];
+            final half = <_MenuTile>[];
+            void flush() {
+              if (half.isNotEmpty) rows.add(List.of(half));
+              half.clear();
+            }
+
+            for (final t in tiles) {
+              if (t.wide) {
+                flush();
+                rows.add([t]);
+              } else {
+                half.add(t);
+                if (half.length == 2) flush();
+              }
+            }
+            flush();
+
+            return Column(children: [
+              for (final r in rows)
                 Padding(
-                  padding: const EdgeInsets.only(top: 12.0),
-                  child: _WideTile(
-                    icon: Icons.rate_review_rounded,
-                    title: open > 0
-                        ? "$questionnairesTitle · $open"
-                        : questionnairesTitle,
-                    onTap: () {
-                      performHapticFeedback(settings.vibrate);
-                      Navigator.of(context).pop();
-                      Navigator.of(outsideContext, rootNavigator: true).push(
-                        CupertinoPageRoute(
-                            builder: (_) => const QuestionnairesPage()),
-                      );
-                    },
+                  padding: const EdgeInsets.only(bottom: 10.0),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (int i = 0; i < r.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 10.0),
+                          Expanded(child: _QsTile(tile: r[i])),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
             ]);
           }),
-
-          // LÉP / NÉP programmes, only where the school uses them
-          Builder(builder: (context) {
-            final programs = Provider.of<ProgramEventProvider>(context);
-            // Only when there are programmes, not just the module.
-            if (programs.events.isEmpty) return const SizedBox.shrink();
-            final pending = programs.pendingCount(DateTime.now());
-            return Padding(
-              padding: const EdgeInsets.only(top: 12.0),
-              child: _WideTile(
-                icon: Icons.theater_comedy_rounded,
-                title:
-                    pending > 0 ? "$programsTitle · $pending" : programsTitle,
-                onTap: () {
-                  performHapticFeedback(settings.vibrate);
-                  Navigator.of(context).pop();
-                  Navigator.of(outsideContext, rootNavigator: true).push(
-                    CupertinoPageRoute(builder: (_) => const ProgramsPage()),
-                  );
-                },
-              ),
-            );
-          }),
-
-          const SizedBox(height: 12.0),
-
-          // School year calendar (not a navbar page)
-          _WideTile(
-            icon: Icons.calendar_month_rounded,
-            title: schoolCalendarTitle,
-            onTap: () {
-              performHapticFeedback(settings.vibrate);
-              Navigator.of(context).pop();
-              Navigator.of(outsideContext, rootNavigator: true).push(
-                CupertinoPageRoute(builder: (_) => const SchoolCalendarPage()),
-              );
-            },
-          ),
-
-          const SizedBox(height: 12.0),
-
-          // Settings button
-          _WideTile(
-            icon: Icons.settings_rounded,
-            title: "settings".i18n,
-            onTap: () {
-              performHapticFeedback(settings.vibrate);
-              Navigator.of(context).pop();
-              Navigator.of(outsideContext, rootNavigator: true).push(
-                CupertinoPageRoute(
-                    builder: (context) => const SettingsScreen()),
-              );
-            },
-          ),
         ],
       ),
     );
@@ -461,53 +418,94 @@ class _ActionCard extends StatelessWidget {
   }
 }
 
-class _WideTile extends StatelessWidget {
-  const _WideTile(
-      {required this.icon, required this.title, required this.onTap});
+class _MenuTile {
+  const _MenuTile(this.icon, this.title, this.onTap,
+      {this.wide = false, this.badge = 0});
 
   final IconData icon;
   final String title;
   final VoidCallback onTap;
+  final bool wide;
+  final int badge;
+}
+
+/// A menu tile in the old style (rounded card, icon in a rounded square),
+/// small enough for two side by side.
+class _QsTile extends StatelessWidget {
+  const _QsTile({required this.tile});
+
+  final _MenuTile tile;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(22.0),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 18.0),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10.0),
-              decoration: BoxDecoration(
-                color: colorScheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(14.0),
-              ),
-              child: Icon(icon,
-                  size: 22.0, color: colorScheme.onSecondaryContainer),
-            ),
-            const SizedBox(width: 16.0),
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                  fontSize: 16.0,
-                  fontWeight: FontWeight.w600,
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: tile.badge > 0 ? "${tile.title} · ${tile.badge}" : tile.title,
+      excludeSemantics: true,
+      child: Material(
+        color: cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(20.0),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: tile.onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            child: Row(children: [
+              // the count sits on the icon, so the label keeps its room
+              Stack(clipBehavior: Clip.none, children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: cs.secondaryContainer,
+                    borderRadius: BorderRadius.circular(12.0),
+                  ),
+                  child: Icon(tile.icon,
+                      size: 22.0, color: cs.onSecondaryContainer),
+                ),
+                if (tile.badge > 0)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: Container(
+                      constraints:
+                          const BoxConstraints(minWidth: 20, minHeight: 20),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: cs.primary,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                            color: cs.surfaceContainerHigh, width: 2),
+                      ),
+                      child: Text("${tile.badge}",
+                          style: TextStyle(
+                              color: cs.onPrimary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+              ]),
+              const SizedBox(width: 12.0),
+              Expanded(
+                child: Text(
+                  tile.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: cs.onSurface,
+                    fontSize: 15.0,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                  ),
                 ),
               ),
-            ),
-            Icon(
-              Icons.keyboard_arrow_right_rounded,
-              color: colorScheme.onSurfaceVariant,
-              size: 20.0,
-            ),
-          ],
+              if (tile.wide)
+                Icon(Icons.keyboard_arrow_right_rounded,
+                    color: cs.onSurfaceVariant, size: 20.0),
+            ]),
+          ),
         ),
       ),
     );

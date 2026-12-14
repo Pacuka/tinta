@@ -5,6 +5,7 @@ extension ProgramsLocalization on String {
       {
         "en-US": {
           "programs": "School programmes",
+          "programs_short": "Programmes",
           "upcoming": "Upcoming",
           "earlier": "Earlier",
           "pending_n": "%s programme(s) waiting for your decision",
@@ -28,6 +29,7 @@ extension ProgramsLocalization on String {
         },
         "hu-HU": {
           "programs": "Programok (LÉP, NÉP)",
+          "programs_short": "Programok",
           "upcoming": "Közelgő",
           "earlier": "Korábbi",
           "pending_n": "%s program vár a döntésedre",
@@ -51,6 +53,7 @@ extension ProgramsLocalization on String {
         },
         "de-DE": {
           "programs": "Schulprogramme",
+          "programs_short": "Programme",
           "upcoming": "Bevorstehend",
           "earlier": "Früher",
           "pending_n": "%s Programm(e) warten auf deine Entscheidung",
@@ -79,3 +82,4 @@ extension ProgramsLocalization on String {
 }
 
 String get programsTitle => "programs".i18n;
+String get programsShortTitle => "programs_short".i18n;

@@ -5,6 +5,7 @@ extension SchoolInfoLocalization on String {
       {
         "en-US": {
           "questionnaires": "Teacher questionnaires",
+          "questionnaires_short": "Questionnaires",
           "window": "Open: %s – %s",
           "closed": "No questionnaire to fill in right now.",
           "deadline": "Deadline: %s",
@@ -25,6 +26,7 @@ extension SchoolInfoLocalization on String {
         },
         "hu-HU": {
           "questionnaires": "Tanári kérdőívek",
+          "questionnaires_short": "Kérdőívek",
           "window": "Kitölthető: %s – %s",
           "closed": "Most nincs kitölthető kérdőív.",
           "deadline": "Határidő: %s",
@@ -45,6 +47,7 @@ extension SchoolInfoLocalization on String {
         },
         "de-DE": {
           "questionnaires": "Lehrerfragebögen",
+          "questionnaires_short": "Fragebögen",
           "window": "Offen: %s – %s",
           "closed": "Gerade kein Fragebogen offen.",
           "deadline": "Frist: %s",
@@ -71,3 +74,4 @@ extension SchoolInfoLocalization on String {
 
 String get questionnairesTitle => "questionnaires".i18n;
 String get classMasterTitle => "class_master".i18n;
+String get questionnairesShortTitle => "questionnaires_short".i18n;
