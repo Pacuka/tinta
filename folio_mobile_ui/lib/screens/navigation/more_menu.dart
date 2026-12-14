@@ -16,6 +16,7 @@ import 'package:folio_mobile_ui/pages/programs/programs.i18n.dart'
     show programsTitle;
 import 'package:folio_kreta_api/providers/program_event_provider.dart';
 import 'package:folio_kreta_api/providers/questionnaire_provider.dart';
+import 'package:folio_kreta_api/providers/consulting_provider.dart';
 import 'package:folio_mobile_ui/pages/school_info/class_master_sheet.dart';
 import 'package:folio_mobile_ui/pages/school_info/questionnaires_page.dart';
 import 'package:folio_mobile_ui/pages/school_info/school_info.i18n.dart'
@@ -206,8 +207,10 @@ class MoreMenu extends StatelessWidget {
           const SizedBox(height: 12.0),
 
           // Consultation hours (not a navbar page). Parents only: KRÉTA
-          // answers permission_denied to student accounts.
-          if (user.user?.role == Role.parent)
+          // answers permission_denied to student accounts. Only shown when
+          // the school has announced some.
+          if (user.user?.role == Role.parent &&
+              Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
             _WideTile(
             icon: Icons.event_available_rounded,
             title: consultingTitle,
@@ -238,7 +241,9 @@ class MoreMenu extends StatelessWidget {
                     },
                   ),
                 ),
-              if (info.questionnairesAvailable)
+              // Only while there is a questionnaire round, not just because
+              // the school has the module.
+              if (info.round?.items.isNotEmpty ?? false)
                 Padding(
                   padding: const EdgeInsets.only(top: 12.0),
                   child: _WideTile(
@@ -262,7 +267,8 @@ class MoreMenu extends StatelessWidget {
           // LÉP / NÉP programmes, only where the school uses them
           Builder(builder: (context) {
             final programs = Provider.of<ProgramEventProvider>(context);
-            if (!programs.available) return const SizedBox.shrink();
+            // Only when there are programmes, not just the module.
+            if (programs.events.isEmpty) return const SizedBox.shrink();
             final pending = programs.pendingCount(DateTime.now());
             return Padding(
               padding: const EdgeInsets.only(top: 12.0),
