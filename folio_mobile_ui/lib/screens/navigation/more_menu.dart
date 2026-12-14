@@ -12,6 +12,7 @@ import 'package:folio_mobile_ui/pages/absences/absences_page.dart';
 import 'package:folio_mobile_ui/pages/consulting/consulting_page.dart';
 import 'package:folio_mobile_ui/pages/school_calendar/school_calendar_page.dart';
 import 'package:folio_mobile_ui/pages/programs/programs_page.dart';
+import 'package:folio_mobile_ui/pages/children/children_page.dart';
 import 'package:folio_mobile_ui/pages/programs/programs.i18n.dart'
     show programsTitle;
 import 'package:folio_kreta_api/providers/program_event_provider.dart';
@@ -205,6 +206,22 @@ class MoreMenu extends StatelessWidget {
           }),
 
           const SizedBox(height: 12.0),
+
+          // Parents with two or more children: the overview of all of them
+          if (ChildrenPage.shown(user)) ...[
+            _WideTile(
+              icon: Icons.family_restroom_rounded,
+              title: "children".i18n,
+              onTap: () {
+                performHapticFeedback(settings.vibrate);
+                Navigator.of(context).pop();
+                Navigator.of(outsideContext, rootNavigator: true).push(
+                  CupertinoPageRoute(builder: (_) => const ChildrenPage()),
+                );
+              },
+            ),
+            const SizedBox(height: 12.0),
+          ],
 
           // Consultation hours (not a navbar page). Parents only: KRÉTA
           // answers permission_denied to student accounts. Only shown when

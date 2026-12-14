@@ -4,6 +4,7 @@ import 'package:folio_kreta_api/models/absence.dart';
 import 'package:folio_kreta_api/models/exam.dart';
 import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
+import 'package:folio_kreta_api/models/note.dart';
 
 final now = DateTime(2026, 12, 14, 10, 0);
 
@@ -103,5 +104,32 @@ void main() {
     );
     expect(s.unexcused, 1);
     expect(s.pending, 1);
+  });
+
+  test('notes: all of the year and the last 7 days', () {
+    Note note(String id, DateTime d) => Note.fromJson({
+          "Uid": id,
+          "Cim": "Dicséret",
+          "Tartalom": "Szép munka.",
+          "TartalomFormazott": "Szép munka.",
+          "Datum": d.toIso8601String(),
+          "KeszitoTanarNeve": "Kamu Tanár",
+        });
+    final s = ChildSummary.of(
+      now: now,
+      lessons: [],
+      grades: [],
+      exams: [],
+      homework: [],
+      absences: [],
+      messages: [],
+      notes: [
+        note("1", DateTime(2026, 12, 12)),
+        note("2", DateTime(2026, 10, 1)),
+      ],
+    );
+    expect(s.notes, 2);
+    expect(s.newNotes, 1);
+    expect(s.absences, 0);
   });
 }

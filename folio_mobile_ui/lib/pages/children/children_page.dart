@@ -5,21 +5,20 @@ import 'package:folio/helpers/children_overview.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/models/user.dart';
 import 'package:folio/theme/glass.dart';
-import 'package:folio/ui/widgets/grade/grade_tile.dart';
 import 'package:folio/utils/format.dart';
-import 'package:folio_mobile_ui/common/account_switch.dart';
 import 'package:folio_mobile_ui/common/profile_image/profile_image.dart';
+import 'package:i18n_extension/i18n_extension.dart' show I18n;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-/// Parents with several children: one card per child (today's lessons,
-/// latest grades, exams, homework, absences, messages). Tapping a card
-/// switches the app to that child.
-class ChildrenPage extends StatefulWidget {
-  const ChildrenPage({super.key, this.onOpened});
+import 'children_page.i18n.dart';
 
-  /// Called after switching to a child (the navigation opens home).
-  final VoidCallback? onOpened;
+/// Parents with several children: a summary only. On top every child's
+/// upcoming tests and homework, below one card of numbers per child (new
+/// grades, absences, notes, homework, unread messages). The details are in
+/// the app itself after switching child (profile picture on the home page).
+class ChildrenPage extends StatefulWidget {
+  const ChildrenPage({super.key});
 
   /// Parent accounts that get the overview (at least two of them).
   static List<User> parentAccounts(UserProvider users) => users
@@ -74,26 +73,16 @@ class _ChildrenPageState extends State<ChildrenPage> {
     }
   }
 
-  Future<void> _open(User u) async {
-    await switchToAccount(context, u);
-    widget.onOpened?.call();
-  }
-
   @override
   Widget build(BuildContext context) {
     final users = Provider.of<UserProvider>(context);
     final accounts = ChildrenPage.parentAccounts(users);
     final cs = Theme.of(context).colorScheme;
     final wide = MediaQuery.sizeOf(context).width >= 900;
+    final muted = TextStyle(color: cs.onSurfaceVariant, fontSize: 13);
 
     final cards = [
-      for (final u in accounts)
-        _ChildCard(
-          user: u,
-          data: _data[u.id],
-          selected: u.id == users.id,
-          onOpen: () => _open(u),
-        ),
+      for (final u in accounts) _ChildCard(user: u, data: _data[u.id]),
     ];
 
     return Scaffold(
@@ -102,13 +91,17 @@ class _ChildrenPageState extends State<ChildrenPage> {
         child: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 140),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
             children: [
               Row(
                 children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                  ),
                   Expanded(
                     child: Text(
-                      "Gyermekek",
+                      "children_title".i18n,
                       style: Theme.of(context)
                           .textTheme
                           .headlineMedium
@@ -116,7 +109,7 @@ class _ChildrenPageState extends State<ChildrenPage> {
                     ),
                   ),
                   IconButton(
-                    tooltip: "Mindegyik frissítése",
+                    tooltip: "children_refresh".i18n,
                     onPressed: _refreshing ? null : _refresh,
                     icon: _refreshing
                         ? const SizedBox(
@@ -127,11 +120,16 @@ class _ChildrenPageState extends State<ChildrenPage> {
                   ),
                 ],
               ),
-              Text(
-                _refreshedAt == null
-                    ? "A telefonon tárolt adatok. Frissítéshez húzd le."
-                    : "Frissítve: ${DateFormat("HH:mm").format(_refreshedAt!)}",
-                style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Text(
+                  _refreshedAt == null
+                      ? "children_stored".i18n
+                      : "children_refreshed"
+                          .i18n
+                          .fill([DateFormat("HH:mm").format(_refreshedAt!)]),
+                  style: muted,
+                ),
               ),
               const SizedBox(height: 16),
               _UpcomingPanel(accounts: accounts, data: _data),
@@ -148,6 +146,10 @@ class _ChildrenPageState extends State<ChildrenPage> {
                 )
               else
                 for (final c in cards) ...[c, const SizedBox(height: 12)],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text("children_hint".i18n, style: muted),
+              ),
             ],
           ),
         ),
@@ -157,17 +159,10 @@ class _ChildrenPageState extends State<ChildrenPage> {
 }
 
 class _ChildCard extends StatelessWidget {
-  const _ChildCard({
-    required this.user,
-    required this.data,
-    required this.selected,
-    required this.onOpen,
-  });
+  const _ChildCard({required this.user, required this.data});
 
   final User user;
   final ChildSummary? data;
-  final bool selected;
-  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -176,145 +171,133 @@ class _ChildCard extends StatelessWidget {
     final name = user.displayName;
     final muted = TextStyle(color: cs.onSurfaceVariant, fontSize: 13);
 
-    Widget row(IconData icon, String text, {Color? color}) => Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Row(children: [
-            Icon(icon, size: 18, color: color ?? cs.onSurfaceVariant),
-            const SizedBox(width: 8),
-            Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
-          ]),
-        );
-
     return Material(
-      // the same card colour and hairline as the other cards
       color: cs.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: glassHairline(context),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                ProfileImage(
-                  name: name,
-                  radius: 20,
-                  role: Role.parent,
-                  backgroundColor: cs.tertiary,
-                  profilePictureString: user.picture,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              ProfileImage(
+                name: name,
+                radius: 20,
+                role: Role.parent,
+                backgroundColor: cs.tertiary,
+                profilePictureString: user.picture,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700)),
+                    if (d != null)
+                      Text(
+                          d.today.isEmpty
+                              ? "no_lessons_today".i18n
+                              : "lessons_today".i18n.fill([
+                                  d.today.length,
+                                  DateFormat("H:mm").format(d.dayEnd!)
+                                ]),
+                          style: muted),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w700)),
-                      if (user.student.className != null)
-                        Text(user.student.className!, style: muted),
-                    ],
-                  ),
-                ),
-                if (selected)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: cs.secondaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text("Kiválasztva",
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSecondaryContainer)),
-                  ),
-              ]),
-              if (d == null)
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else ...[
-                row(
-                    Icons.schedule_rounded,
-                    d.today.isEmpty
-                        ? "Ma nincs órája"
-                        : "Ma ${d.today.length} órája van, "
-                            "${DateFormat("H:mm").format(d.dayEnd!)}-ig"),
-                if (d.recentGrades.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                      d.newGrades > 0
-                          ? "Legutóbbi jegyek (${d.newGrades} új az elmúlt 7 napban)"
-                          : "Legutóbbi jegyek",
-                      style: muted),
-                  for (final g in d.recentGrades)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Row(children: [
-                        GradeValueWidget(g.value, size: 26),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            g.subject.renamedTo ?? g.subject.name.capital(),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Text(DateFormat("MMM d.", "hu").format(g.date),
-                            style: muted),
-                      ]),
-                    ),
-                ],
-                if (d.exams.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text("Dolgozatok", style: muted),
-                  for (final e in d.exams)
-                    row(
-                        Icons.edit_note_rounded,
-                        "${e.subject.renamedTo ?? e.subject.name.capital()} · "
-                        "${DateFormat("MMM d.", "hu").format(e.writeDate)}",
-                        color: Colors.deepOrange),
-                ],
-                const SizedBox(height: 4),
-                if (d.homework > 0)
-                  row(Icons.home_work_outlined, "${d.homework} házi feladat"),
-                if (d.unexcused > 0)
-                  row(Icons.cancel_outlined,
-                      "${d.unexcused} igazolatlan hiányzás",
-                      color: cs.error),
-                if (d.pending > 0)
-                  row(Icons.hourglass_empty_rounded,
-                      "${d.pending} igazolásra vár"),
-                if (d.unreadMessages > 0)
-                  row(Icons.mail_outline_rounded,
-                      "${d.unreadMessages} olvasatlan üzenet"),
-              ],
-              if (!selected) ...[
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text("Megnyitás →",
-                      style: TextStyle(
-                          color: cs.primary, fontWeight: FontWeight.w700)),
-                ),
-              ],
-            ],
-          ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            if (d == null)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else
+              LayoutBuilder(builder: (context, box) {
+                // three equal columns
+                final w = (box.maxWidth - 16) / 3;
+                final stats = <Widget>[
+                  _Stat(d.newGrades, "stat_new_grades".i18n,
+                      highlight: d.newGrades > 0),
+                  _Stat(d.absences, "stat_absences".i18n),
+                  if (d.unexcused > 0)
+                    _Stat(d.unexcused, "stat_unexcused".i18n,
+                        color: cs.error),
+                  if (d.pending > 0)
+                    _Stat(d.pending, "stat_pending".i18n),
+                  _Stat(d.notes, "stat_notes".i18n,
+                      highlight: d.newNotes > 0),
+                  _Stat(d.homework, "stat_homework".i18n),
+                  if (d.unreadMessages > 0)
+                    _Stat(d.unreadMessages, "stat_unread".i18n,
+                        highlight: true),
+                ];
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final st in stats) SizedBox(width: w, child: st),
+                  ],
+                );
+              }),
+          ],
         ),
       ),
     );
   }
 }
 
-/// "Közelgő": every child's exams and homework of the next two weeks in one
+/// A number with a label under it ("3 / új jegy").
+class _Stat extends StatelessWidget {
+  const _Stat(this.value, this.label, {this.highlight = false, this.color});
+
+  final int value;
+  final String label;
+  final bool highlight;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final fg = color ?? (highlight ? cs.onSecondaryContainer : cs.onSurface);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: highlight
+            ? cs.secondaryContainer
+            : cs.surfaceContainerHighest.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text("$value",
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: fg,
+                  fontFeatures: const [FontFeature.tabularFigures()])),
+          Text(label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: (color ?? cs.onSurfaceVariant))),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Közelgő": every child's tests and homework of the next two weeks in one
 /// list, soonest first, each with the child's name.
 class _UpcomingPanel extends StatelessWidget {
   const _UpcomingPanel({required this.accounts, required this.data});
@@ -331,6 +314,7 @@ class _UpcomingPanel extends StatelessWidget {
           (u, i),
     ]..sort((a, b) => a.$2.date.compareTo(b.$2.date));
     final muted = TextStyle(color: cs.onSurfaceVariant, fontSize: 13);
+    final day = DateFormat.MMMd(I18n.locale.languageCode);
 
     return Material(
       color: cs.surface,
@@ -343,15 +327,15 @@ class _UpcomingPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text("Közelgő",
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-            Text("Dolgozatok és házik a következő két hétben", style: muted),
+            Text("upcoming".i18n,
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text("upcoming_desc".i18n, style: muted),
             const SizedBox(height: 8),
             if (rows.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text("Nincs semmi a következő két hétben.",
-                    style: muted),
+                child: Text("upcoming_none".i18n, style: muted),
               ),
             for (final (u, i) in rows.take(10))
               Padding(
@@ -359,8 +343,7 @@ class _UpcomingPanel extends StatelessWidget {
                 child: Row(children: [
                   SizedBox(
                     width: 64,
-                    child: Text(DateFormat("MMM d.", "hu").format(i.date),
-                        style: muted),
+                    child: Text(day.format(i.date), style: muted),
                   ),
                   Container(
                     padding:
@@ -391,8 +374,8 @@ class _UpcomingPanel extends StatelessWidget {
                             style: const TextStyle(fontWeight: FontWeight.w600)),
                         TextSpan(
                             text: i.exam
-                                ? " – ${i.what.isNotEmpty ? i.what : "dolgozat"}"
-                                : " – házi",
+                                ? " – ${i.what.isNotEmpty ? i.what : "upcoming_test".i18n}"
+                                : " – ${"upcoming_homework".i18n}",
                             style: muted),
                       ]),
                       overflow: TextOverflow.ellipsis,
@@ -401,7 +384,7 @@ class _UpcomingPanel extends StatelessWidget {
                 ]),
               ),
             if (rows.length > 10)
-              Text("…és még ${rows.length - 10}", style: muted),
+              Text("upcoming_more".i18n.fill([rows.length - 10]), style: muted),
           ],
         ),
       ),

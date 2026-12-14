@@ -38,7 +38,6 @@ import 'package:folio/api/providers/news_provider.dart';
 import 'package:folio/api/providers/sync.dart';
 import 'package:folio/helpers/update_notifier.dart';
 import 'package:folio_mobile_ui/common/account_switch.dart';
-import 'package:folio_mobile_ui/pages/children/children_page.dart';
 import 'package:folio/helpers/home_widget_helper.dart';
 import 'package:background_fetch/background_fetch.dart';
 import 'package:folio/providers/goal_provider.dart';
@@ -591,14 +590,8 @@ class NavigationScreenState extends State<NavigationScreen>
     }
   }
 
-  /// The bar's pages: the user's order, plus "Gyermekek" right after the
-  /// first page when two or more parent accounts are logged in.
-  List<String> _navOrder() {
-    final order = settings.navbarOrder;
-    final users = Provider.of<UserProvider>(context, listen: false);
-    if (!ChildrenPage.shown(users) || order.contains("children")) return order;
-    return [order.first, "children", ...order.skip(1)];
-  }
+  /// The bar's pages (the "Gyermekek" overview is in the "Több" menu).
+  List<String> _navOrder() => settings.navbarOrder;
 
   void onPageSelected(int index) {
     final navbarOrder = _navOrder();

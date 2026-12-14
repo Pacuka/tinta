@@ -13,6 +13,7 @@ import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_kreta_api/models/homework.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
 import 'package:folio_kreta_api/models/message.dart';
+import 'package:folio_kreta_api/models/note.dart';
 import 'package:folio_kreta_api/models/week.dart';
 
 /// One child's card on the parents' overview ("Gyermekek").
@@ -35,9 +36,15 @@ class ChildSummary {
   /// Exams and homework of the next two weeks, soonest first.
   final List<UpcomingItem> upcoming;
 
+  /// Absences of the school year (lessons missed).
+  final int absences;
   final int unexcused;
   final int pending;
   final int unreadMessages;
+
+  /// Teacher's notes ("beírások") of the school year, and of the last 7 days.
+  final int notes;
+  final int newNotes;
 
   const ChildSummary({
     required this.today,
@@ -46,6 +53,9 @@ class ChildSummary {
     required this.exams,
     required this.homework,
     this.upcoming = const [],
+    this.absences = 0,
+    this.notes = 0,
+    this.newNotes = 0,
     required this.unexcused,
     required this.pending,
     required this.unreadMessages,
@@ -62,6 +72,7 @@ class ChildSummary {
     required List<Homework> homework,
     required List<Absence> absences,
     required List<Message> messages,
+    List<Note> notes = const [],
   }) {
     final day = DateTime(now.year, now.month, now.day);
     bool sameDay(DateTime d) =>
@@ -112,6 +123,9 @@ class ChildSummary {
       newGrades: real.where((g) => !g.date.isBefore(weekAgo)).length,
       exams: upcoming.take(3).toList(),
       homework: homework.where((h) => !h.deadline.isBefore(day)).length,
+      absences: absences.length,
+      notes: notes.length,
+      newNotes: notes.where((n) => !n.date.isBefore(weekAgo)).length,
       unexcused:
           absences.where((a) => a.state == Justification.unexcused).length,
       pending: absences.where((a) => a.state == Justification.pending).length,
@@ -134,6 +148,7 @@ class ChildSummary {
       homework: await q.getHomework(userId: userId),
       absences: await q.getAbsences(userId: userId),
       messages: await q.getMessages(userId: userId),
+      notes: await q.getNotes(userId: userId),
     );
   }
 }
@@ -156,7 +171,7 @@ class UpcomingItem {
 }
 
 /// Fetches the overview's data for the accounts that are NOT selected (the
-/// selected one is synced by the app as usual): grades, exams, absences and
+/// selected one is synced by the app as usual): grades, exams, absences, notes and
 /// this week's timetable, one child after the other with a short random
 /// pause, like a parent switching between the children by hand.
 Future<void> refreshOtherChildren({
@@ -209,6 +224,11 @@ Future<void> _refreshOne(
   final a = await k.getAPI(KretaAPI.absences(iss));
   if (a is List) {
     await store.storeAbsences(a.cast<Map>().map(Absence.fromJson).toList(),
+        userId: u.id);
+  }
+  final n = await k.getAPI(KretaAPI.notes(iss));
+  if (n is List) {
+    await store.storeNotes(n.cast<Map>().map(Note.fromJson).toList(),
         userId: u.id);
   }
   final week = Week.current();
