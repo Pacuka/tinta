@@ -93,8 +93,7 @@ class MoreMenu extends StatelessWidget {
                   ProfileImage(
                     heroTag: "profile-more",
                     name: firstName,
-                    backgroundColor:
-                        colorScheme.primary.withValues(alpha: 0.2),
+                    backgroundColor: colorScheme.primary.withValues(alpha: 0.2),
                     badge: false,
                     role: user.role,
                     profilePictureString: user.picture,
@@ -133,8 +132,8 @@ class MoreMenu extends StatelessWidget {
                   ),
                   Icon(
                     Icons.keyboard_arrow_right_rounded,
-                    color: colorScheme.onPrimaryContainer
-                        .withValues(alpha: 0.5),
+                    color:
+                        colorScheme.onPrimaryContainer.withValues(alpha: 0.5),
                     size: 20.0,
                   ),
                 ],
@@ -145,12 +144,16 @@ class MoreMenu extends StatelessWidget {
           // Action cards: all pages NOT in the navbar
           Builder(builder: (context) {
             const allPages = [
-              "home", "grades", "timetable", "messages", "absences", "notes"
+              "home",
+              "grades",
+              "timetable",
+              "messages",
+              "absences",
+              "notes"
             ];
             final navbarOrder = settings.navbarOrder;
-            final morePages = allPages
-                .where((p) => !navbarOrder.contains(p))
-                .toList();
+            final morePages =
+                allPages.where((p) => !navbarOrder.contains(p)).toList();
             if (morePages.isEmpty) return const SizedBox.shrink();
 
             // Split into rows of max 3
@@ -165,40 +168,36 @@ class MoreMenu extends StatelessWidget {
                 return Padding(
                   padding: const EdgeInsets.only(top: 12.0),
                   child: Row(
-                    children: rowPages
-                        .asMap()
-                        .entries
-                        .expand((entry) {
-                          final i = entry.key;
-                          final page = entry.value;
-                          return [
-                            if (i > 0) const SizedBox(width: 10.0),
-                            Expanded(
-                              child: _ActionCard(
-                                icon: _pageIcon(page),
-                                title: page.i18n,
-                                color: _pageColor(page, colorScheme),
-                                iconColor: _pageIconColor(page, colorScheme),
-                                onTap: () {
-                                  performHapticFeedback(settings.vibrate);
-                                  Navigator.of(context).pop();
-                                  if (page == "home" ||
-                                      page == "grades" ||
-                                      page == "timetable") {
-                                    NavigationScreen.of(outsideContext)
-                                        ?.navigateToPage(page);
-                                  } else {
-                                    Navigator.of(outsideContext,
-                                            rootNavigator: true)
-                                        .push(CupertinoPageRoute(
-                                            builder: (_) => _buildPage(page)));
-                                  }
-                                },
-                              ),
-                            ),
-                          ];
-                        })
-                        .toList(),
+                    children: rowPages.asMap().entries.expand((entry) {
+                      final i = entry.key;
+                      final page = entry.value;
+                      return [
+                        if (i > 0) const SizedBox(width: 10.0),
+                        Expanded(
+                          child: _ActionCard(
+                            icon: _pageIcon(page),
+                            title: page.i18n,
+                            color: _pageColor(page, colorScheme),
+                            iconColor: _pageIconColor(page, colorScheme),
+                            onTap: () {
+                              performHapticFeedback(settings.vibrate);
+                              Navigator.of(context).pop();
+                              if (page == "home" ||
+                                  page == "grades" ||
+                                  page == "timetable") {
+                                NavigationScreen.of(outsideContext)
+                                    ?.navigateToPage(page);
+                              } else {
+                                Navigator.of(outsideContext,
+                                        rootNavigator: true)
+                                    .push(CupertinoPageRoute(
+                                        builder: (_) => _buildPage(page)));
+                              }
+                            },
+                          ),
+                        ),
+                      ];
+                    }).toList(),
                   ),
                 );
               }).toList(),
@@ -220,7 +219,6 @@ class MoreMenu extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 12.0),
           ],
 
           // Consultation hours (not a navbar page). Parents only: KRÉTA
@@ -228,17 +226,21 @@ class MoreMenu extends StatelessWidget {
           // the school has announced some.
           if (user.user?.role == Role.parent &&
               Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
-            _WideTile(
-            icon: Icons.event_available_rounded,
-            title: consultingTitle,
-            onTap: () {
-              performHapticFeedback(settings.vibrate);
-              Navigator.of(context).pop();
-              Navigator.of(outsideContext, rootNavigator: true).push(
-                CupertinoPageRoute(builder: (_) => const ConsultingPage()),
-              );
-            },
-          ),
+            Padding(
+                padding:
+                    EdgeInsets.only(top: ChildrenPage.shown(user) ? 12.0 : 0),
+                child: _WideTile(
+                  icon: Icons.event_available_rounded,
+                  title: consultingTitle,
+                  onTap: () {
+                    performHapticFeedback(settings.vibrate);
+                    Navigator.of(context).pop();
+                    Navigator.of(outsideContext, rootNavigator: true).push(
+                      CupertinoPageRoute(
+                          builder: (_) => const ConsultingPage()),
+                    );
+                  },
+                )),
 
           // Homeroom teacher + PedTér questionnaires (when KRÉTA has them)
           Builder(builder: (context) {
@@ -251,7 +253,8 @@ class MoreMenu extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 12.0),
                   child: _WideTile(
                     icon: Icons.person_pin_rounded,
-                    title: "$classMasterTitle: ${masters.map((m) => m.name).join(", ")}",
+                    title:
+                        "$classMasterTitle: ${masters.map((m) => m.name).join(", ")}",
                     onTap: () {
                       performHapticFeedback(settings.vibrate);
                       showClassMasterSheet(context, masters);
@@ -291,7 +294,8 @@ class MoreMenu extends StatelessWidget {
               padding: const EdgeInsets.only(top: 12.0),
               child: _WideTile(
                 icon: Icons.theater_comedy_rounded,
-                title: pending > 0 ? "$programsTitle · $pending" : programsTitle,
+                title:
+                    pending > 0 ? "$programsTitle · $pending" : programsTitle,
                 onTap: () {
                   performHapticFeedback(settings.vibrate);
                   Navigator.of(context).pop();
