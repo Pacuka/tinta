@@ -242,7 +242,12 @@ class _ChildCard extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final st in stats) SizedBox(width: w, child: st),
+                    // same height for all: room for a two-line label
+                    for (final st in stats)
+                      SizedBox(
+                          width: w,
+                          height: MediaQuery.textScalerOf(context).scale(94),
+                          child: st),
                   ],
                 );
               }),
