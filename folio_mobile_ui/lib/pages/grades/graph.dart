@@ -21,7 +21,12 @@ class GradeGraph extends StatelessWidget {
     final points = grades
         .where((g) =>
             (g.type == GradeType.midYear || g.type == GradeType.ghost) &&
-            g.value.value > 0)
+            // Only grades that count in the 1-5 average: a 0% weighted or a
+            // percentage grade as the first point made the line start at 0.
+            g.value.value >= 1 &&
+            g.value.value <= 5 &&
+            g.value.weight > 0 &&
+            !g.value.percentage)
         .toList()
       ..sort((a, b) => a.date.compareTo(b.date));
 
