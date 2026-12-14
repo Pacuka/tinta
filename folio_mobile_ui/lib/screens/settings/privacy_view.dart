@@ -43,6 +43,8 @@ class PrivacyView extends StatelessWidget {
 
   • Az alkalmazás nem gyűjt használati statisztikát és magától nem küld hibajelentést. A bejelentkezési adatok nem kerülnek a telefon felhőmentésébe.
 
+  • Ha bekapcsolod az „Órarend a telefon naptárában” funkciót, az óráid egy külön „Tinta órarend” naptárba kerülnek. Androidon ez csak a telefonon van, iPhone-on bekerülhet az iCloud-naptárba. A telefon naptárát más, naptár-engedéllyel rendelkező alkalmazások is olvashatják.
+
   • Más szerverhez csak akkor fordul, ha te kéred: témák megosztásához és letöltéséhez a Firka szerveréhez (api.firka.app), másik betűtípus választásakor a Google Fonts-hoz.
 
   • Az alkalmazás minden indításakor a GitHub API segítségével ellenőrzi, hogy elérhető-e új verzió (github.com/Pacuka/tinta), és kérésre innen letölti a frissítést.
