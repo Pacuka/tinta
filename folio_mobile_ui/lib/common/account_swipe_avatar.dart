@@ -79,15 +79,6 @@ class _AccountSwipeAvatarState extends State<AccountSwipeAvatar> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // a thin track hints that it slides up and down
-                Container(
-                  width: 4,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: cs.onSurface.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
                 AnimatedSlide(
                   offset: Offset(0, _drag / 40),
                   duration: const Duration(milliseconds: 80),
