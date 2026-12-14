@@ -2,6 +2,7 @@
 import 'package:folio_mobile_ui/pages/absences/absences_page.dart';
 import 'package:folio_mobile_ui/pages/grades/grades_page.dart';
 import 'package:folio_mobile_ui/pages/home/home_page.dart';
+import 'package:folio_mobile_ui/pages/children/children_page.dart';
 import 'package:folio_mobile_ui/pages/messages/messages_page.dart';
 import 'package:folio_mobile_ui/pages/notes/notes_page.dart';
 // import 'package:folio_mobile_ui/pages/messages/messages_page.dart';
@@ -17,6 +18,8 @@ Route navigationRouteHandler(RouteSettings settings) {
       return navigationPageRoute((context) => const GradesPage());
     case "timetable":
       return navigationPageRoute((context) => const TimetablePage());
+    case "children":
+      return navigationPageRoute((context) => const ChildrenPage());
     case "notes":
       return navigationPageRoute((context) => const NotesPage());
     case "absences":

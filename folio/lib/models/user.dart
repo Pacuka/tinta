@@ -71,6 +71,15 @@ class User {
   }
   bool get hasStreak => gradeStreak > 0;
 
+  /// The child's name in short, where several accounts are shown side by
+  /// side: the nickname, or the given name ("Kovács Bence" -> "Bence").
+  String get shortName {
+    final nick = nickname.trim();
+    if (nick.isNotEmpty) return nick;
+    final parts = name.trim().split(RegExp(r"\s+"));
+    return parts.length > 1 ? parts[1] : parts.first;
+  }
+
   User({
     String? id,
     required this.name,

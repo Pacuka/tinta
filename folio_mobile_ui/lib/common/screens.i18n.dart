@@ -5,6 +5,7 @@ extension ScreensLocalization on String {
       {
         "en-US": {
           "home": "Home",
+          "children": "Children",
           "grades": "Grades",
           "timetable": "Timetable",
           "messages": "Messages",
@@ -16,6 +17,7 @@ extension ScreensLocalization on String {
         },
         "hu-HU": {
           "home": "Kezdőlap",
+          "children": "Gyermekek",
           "grades": "Jegyek",
           "timetable": "Órarend",
           "messages": "Üzenetek",
@@ -27,6 +29,7 @@ extension ScreensLocalization on String {
         },
         "de-DE": {
           "home": "Zuhause",
+          "children": "Kinder",
           "grades": "Noten",
           "timetable": "Zeitplan",
           "messages": "Mitteilungen",
