@@ -81,6 +81,20 @@ class KretaAPI {
       BaseKreta.kreta(iss) + KretaApiEndpoints.contact;
   static String emailVerification(String iss) =>
       BaseKreta.kreta(iss) + KretaApiEndpoints.emailVerification;
+  static String studyKit(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.studyKit;
+  static String licenseModuleActive(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.licenseModuleActive;
+  static String licenseAvailable(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.licenseAvailable;
+  static String licenseApplication(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.licenseApplication;
+  static String licenseApprove(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.licenseApprove;
+  static String deviceRegistrationEnabled(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.deviceRegistrationEnabled;
+  static String deviceRegistration(String iss) =>
+      BaseKreta.kreta(iss) + KretaApiEndpoints.deviceRegistration;
   static String bankAccount(String iss) =>
       BaseKreta.kreta(iss) + KretaApiEndpoints.bankAccount;
   static String digitalCertifications(String iss) =>
@@ -210,6 +224,18 @@ class KretaApiEndpoints {
       "/ellenorzo/V3/Sajat/Ertekelesek/Atlagok/TantargyiAtlagok";
   static const contact = "/ellenorzo/V3/Sajat/Elerhetoseg";
   static const emailVerification = "/ellenorzo/V3/Sajat/Email/Megerosites";
+  static const studyKit = "/ellenorzo/V3/Sajat/Tanszercsomag";
+  static const licenseModuleActive =
+      "/ellenorzo/V3/mobil/intezmenyek/gondviselok/jogositvany/modul/aktiv";
+  static const licenseAvailable =
+      "/ellenorzo/V3/mobil/intezmenyek/gondviselok/jogositvany/kepzesjelentkezes/elerheto";
+  static const licenseApplication =
+      "/ellenorzo/V3/mobil/intezmenyek/gondviselok/jogositvany/kepzesjelentkezes";
+  static const licenseApprove =
+      "/ellenorzo/V3/mobil/intezmenyek/gondviselok/jogositvany/kepzesjelentkezes/jovahagy";
+  static const deviceRegistrationEnabled =
+      "/ellenorzo/V3/TargyiEszkoz/IsRegisztracioEngedelyezett";
+  static const deviceRegistration = "/ellenorzo/V3/TargyiEszkoz/Regisztracio";
   static const bankAccount = "/ellenorzo/V3/Sajat/Bankszamla";
   static const digitalCertifications =
       "/ellenorzo/V3/documents/digitalisbizonyitvanyok";

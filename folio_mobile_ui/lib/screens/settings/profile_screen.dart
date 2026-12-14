@@ -40,6 +40,7 @@ import 'package:folio_mobile_ui/common/profile_image/profile_image.dart';
 import 'package:folio_mobile_ui/common/splitted_panel/splitted_panel.dart';
 import 'package:folio_mobile_ui/screens/settings/accounts/account_tile.dart';
 import 'profile_screen.i18n.dart';
+import 'profile_school_admin.dart';
 import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'package:folio_mobile_ui/common/tinta_switch.dart';
 
@@ -816,6 +817,9 @@ Container(
           _buildBankAccountSection(context, colorScheme, student),
 
           const SizedBox(height: 4.0),
+
+          // ── Study kit, driving licence course, school device ──
+          const ProfileSchoolAdmin(),
 
           // ── Digital certifications ──
           _sectionHeader(context, "certifications".i18n),
