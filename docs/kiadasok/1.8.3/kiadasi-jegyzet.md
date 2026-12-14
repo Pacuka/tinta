@@ -34,3 +34,4 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 ## Javítások
 - **Üveg téma:** az órarend és a Füzet hárompöttyös menüjének nem volt háttere, ezért nehéz volt olvasni.
 - **Fekvő telefon:** nincs többé szürke sáv a két oldalon.
+- **Jegygrafikon:** ha az első jegy 0%-os súlyú vagy százalékos volt, a grafikon 0-ról indult. Mostantól csak az átlagba számító jegyek kerülnek rá.
