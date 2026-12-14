@@ -2904,7 +2904,7 @@ class SettingsScreenState extends State<SettingsScreen>
                 padding: const EdgeInsets.only(left: 14.0, right: 6.0),
                 onPressed: () {
                   _haptic();
-                  settings.update(hideScholarship: !settings.hideScholarship);
+                  settings.update(showScholarship: !settings.showScholarship);
                   setState(() {});
                 },
                 title: Column(
@@ -2914,7 +2914,7 @@ class SettingsScreenState extends State<SettingsScreen>
                     Text("show_scholarship".i18n,
                         style: TextStyle(
                             color: AppColors.of(context).text.withValues(
-                                alpha: settings.hideScholarship ? .25 : .95))),
+                                alpha: settings.showScholarship ? .95 : .25))),
                     Text(
                       "show_scholarship_sub".i18n,
                       style: TextStyle(
@@ -2927,14 +2927,14 @@ class SettingsScreenState extends State<SettingsScreen>
                 leading: Icon(Icons.savings_rounded,
                     size: 22.0,
                     color: AppColors.of(context).text.withValues(
-                        alpha: settings.hideScholarship ? .25 : .95)),
+                        alpha: settings.showScholarship ? .95 : .25)),
                 trailing: TintaSwitch(
                   onChanged: (v) {
                     _haptic();
-                    settings.update(hideScholarship: !v);
+                    settings.update(showScholarship: v);
                     setState(() {});
                   },
-                  value: !settings.hideScholarship,
+                  value: settings.showScholarship,
                   activeColor: Theme.of(context).colorScheme.secondary,
                 ),
                 borderRadius: const BorderRadius.vertical(

@@ -33,7 +33,7 @@ class ScholarshipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.select<SettingsProvider, bool>((s) => s.hideScholarship)) {
+    if (!context.select<SettingsProvider, bool>((s) => s.showScholarship)) {
       return const SizedBox.shrink();
     }
     final student = Provider.of<UserProvider>(context).student;
@@ -201,7 +201,7 @@ class ScholarshipCard extends StatelessWidget {
             onPressed: () {
               Navigator.of(ctx).pop();
               Provider.of<SettingsProvider>(context, listen: false)
-                  .update(hideScholarship: true);
+                  .update(showScholarship: false);
               ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('sch_hidden'.i18n)));
             },
