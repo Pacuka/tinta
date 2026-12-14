@@ -220,7 +220,7 @@ class MoreMenu extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 24.0),
+            const SizedBox(height: 12.0),
           ],
 
           // Consultation hours (not a navbar page). Parents only: KRÉTA
