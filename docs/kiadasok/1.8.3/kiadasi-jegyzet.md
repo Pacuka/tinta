@@ -1,6 +1,6 @@
-# Tinta 1.8.3 – saját tárgyak, órarend a naptárban
+# Tinta 1.8.3 – saját tárgyak, órarend a naptárban, szülőknek is
 
-Saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, ösztöndíj-becslés, jegyek mentése Excelbe, és javított meglepetésjegyek.
+Saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, elrejthető órák, összesítő több gyerekes szülőknek, ösztöndíj-becslés, jegyek mentése Excelbe, és javított meglepetésjegyek.
 
 ## Tantárgyak a saját ízlésed szerint
 - **Minden tárgy átnevezhető:** azok is, amelyekből még nincs jegyed. Most már minden tárgy és tanár megjelenik a listában, ami az órarendben, a dolgozatoknál, a házi feladatoknál vagy a hiányzásoknál szerepel.
@@ -10,8 +10,19 @@ Saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, ösztö
 ## Órarend a telefon naptárában
 Új kapcsoló: Beállítások › Általános › **Órarend a telefon naptárában**. Bekapcsolva a Tinta egy külön „Tinta órarend” naptárba írja az óráidat, és frissíti is őket. Az elmaradt órák nem kerülnek bele, a helyettesítést pedig jelzi. Ha kikapcsolod, ez a naptár törlődik, a többi naptáradhoz nem nyúl.
 
+## Elrejthető órák
+Ha van olyan órád, amire nem jársz (például csak behívásra van, vagy fel vagy mentve az angol alól), az órarendben koppints rá, és válaszd az **Elrejtés minden héten** gombot. Az óra helyén lyukasóra látszik, minden héten. Ha meggondolod magad, az órarend menüjében, a **Rejtett órák** listában visszahozhatod. Ha az órára dolgozatot írnak, akkor is megjelenik.
+
+## Szülőknek
+- **Gyermekek összesítő:** ha két vagy több gyereked fiókja van bent, a Több menüben megjelenik a Gyermekek oldal. Felül egy listában látod minden gyerek közelgő dolgozatait és házijait, alatta gyerekenként a számokat: új jegyek, hiányzások (igazolatlan, igazolásra vár), beírások, házik, olvasatlan üzenetek.
+- **Gyors fiókváltás:** a kezdőlapon a profilképet fel vagy le húzva válthatsz a fiókok között. Több fióknál a Több gomb menüikonra vált.
+- **Saját elérhetőség:** a Profilban a szülő a saját e-mail-címét és telefonszámát látja és szerkesztheti (eddig a gyereké jelent meg). Ha a cím nincs megerősítve, kérhetsz megerősítő levelet. Ha az iskola kikapcsolta a módosítást, ezt jelzi az app.
+- **Iskolai ügyek a Profilban:** tanszercsomag (igényelted-e, mikor és hol veheted át), jogosítványképzés jóváhagyása, és az iskolától kapott eszköz regisztrációjának állapota.
+
+*Megjegyzés: az elérhetőség mentését, a megerősítő levelet és a jogosítvány-jóváhagyást élesben még nem teszteltük, csak próbakörnyezetben.*
+
 ## Ösztöndíj-becslés (technikum, szakképző iskola)
-A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jövőre a mostani átlagod alapján, és mennyi hiányzik a következő sávig. A számítás a 12/2020. Korm. rendelet szerint történik. Ez csak becslés, mert az év végi jegyet a tanár adja. Ha nem kéred, a kártya elrejthető.
+A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jövőre a mostani átlagod alapján, és mennyi hiányzik a következő sávig. A számítás a 12/2020. Korm. rendelet szerint történik. Ez csak becslés, mert az év végi jegyet a tanár adja. A kártya alapból ki van kapcsolva, a Beállítások › Jegyek alatt, az **Ösztöndíj mutatása** kapcsolóval kapcsolhatod be.
 
 ## Meglepetésjegyek
 - Az értesítés már nem árulja el a jegyet, csak annyit, hogy jött egy új. Ha rákoppintasz, a kezdőlapon tudod felfedni.
@@ -29,6 +40,7 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 - **Hírek:** ha fontos tudnivaló van a Tintáról, egyszer, egy ablakban megjelenik az appban.
 - **Keresés a beállításokban:** ékezet nélkül is megtalálja, amit keresel (például: „koszontes”).
 - **Angol és német nyelv:** az értesítések, az iPhone-os élő kártya és a naptárbejegyzések is az app nyelvén jelennek meg.
+- **Rendezettebb Több menü:** a Fogadóórák, a Tanári kérdőívek és a Programok csak akkor jelennek meg, ha van bennük valami.
 - Egységesebb ikonok a Beállításokban.
 
 ## Javítások
