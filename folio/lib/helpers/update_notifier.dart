@@ -344,7 +344,11 @@ class UpdateNotifier {
             g.value.value > 0 ? "${g.value.value}" : g.value.valueName;
         // Surprise grades on: the notification must not give the grade away,
         // and tapping it goes to the home page where the surprise is opened.
-        if (settings.gradeOpeningFun && g.value.value > 0) {
+        // Same rule as isNewGrade (folio/lib/ui/filter/widgets/grades.dart).
+        if (settings.gradeOpeningFun &&
+            g.type == GradeType.midYear &&
+            g.value.value != 0 &&
+            g.value.weight != 0) {
           notes.add(_Note(
             nt("grade_surprise", [g.subject.name]),
             nt("grade_surprise_body"),

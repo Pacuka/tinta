@@ -61,7 +61,7 @@ class _SurpriseGradeState extends State<SurpriseGrade>
       _revealAnimFade.animateTo(1.0, curve: Curves.easeInOut);
       Future.delayed(const Duration(milliseconds: 200), () {
         _revealAnimScale.animateTo(1.0, curve: Curves.easeInOut).then((_) {
-          setState(() => subtitle = true);
+          if (mounted) setState(() => subtitle = true);
         });
       });
 
@@ -86,7 +86,7 @@ class _SurpriseGradeState extends State<SurpriseGrade>
         .getGradeRarities(
             userId: Provider.of<UserProvider>(context, listen: false).id!);
 
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   bool hold = false;
@@ -113,7 +113,8 @@ class _SurpriseGradeState extends State<SurpriseGrade>
       await Future.delayed(const Duration(milliseconds: 50));
       _revealAnimFade.animateBack(0.0, curve: Curves.easeInOut);
       _revealAnimScale.animateBack(0.0, curve: Curves.easeInOut);
-      if (mounted) Navigator.of(context).pop();
+      // true = the grade was really shown, so it may be marked as seen.
+      if (mounted) Navigator.of(context).pop(true);
       return;
     }
     subtitle = false;

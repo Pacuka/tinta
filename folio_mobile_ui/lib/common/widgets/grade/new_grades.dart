@@ -146,25 +146,34 @@ class NewGradesSurprise extends StatelessWidget {
   void openingFun(BuildContext context) {
     final settings = Provider.of<SettingsProvider>(context, listen: false);
     if (!settings.gradeOpeningFun || _opening || grades.isEmpty) return;
-    _opening = true;
 
-    final gradeProvider = Provider.of<GradeProvider>(context, listen: false);
-    // Held up front: marking a grade seen rebuilds the feed, which can dispose
-    // this card (and its context) while the next grade is still to come.
-    final navigator = Navigator.of(context, rootNavigator: true);
+    final GradeProvider gradeProvider;
+    final NavigatorState navigator;
+    try {
+      gradeProvider = Provider.of<GradeProvider>(context, listen: false);
+      // Held up front: marking a grade seen rebuilds the feed, which can
+      // dispose this card (and its context) while the next grade is to come.
+      navigator = Navigator.of(context, rootNavigator: true);
+    } catch (_) {
+      return;
+    }
     final queue = [...grades]..sort((a, b) => a.arrived.compareTo(b.arrived));
+    _opening = true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         for (final grade in queue) {
           if (!navigator.mounted) break;
-          await showDialog(
+          final shown = await showDialog<bool>(
             context: navigator.context,
             builder: (context) => SurpriseGrade(grade),
             barrierDismissible: false,
             barrierColor: Colors.transparent,
             useSafeArea: false,
           );
+          // Closed with the back button before the grade was revealed: it
+          // stays a surprise, and the rest of the queue waits for next time.
+          if (shown != true) break;
           await gradeProvider.seenAll(until: grade.arrived);
           await Future.delayed(const Duration(milliseconds: 300));
         }
