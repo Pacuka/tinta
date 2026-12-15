@@ -4,6 +4,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/models/settings.dart';
 import 'package:provider/provider.dart';
+import 'package:i18n_extension/i18n_extension.dart' show I18n;
+import 'grades_page.i18n.dart';
 import 'package:folio/helpers/average_helper.dart';
 import 'package:folio/ui/widgets/grade/grade_tile.dart';
 import 'package:folio_kreta_api/models/grade.dart';
@@ -153,9 +155,30 @@ class GradeGraph extends StatelessWidget {
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
-                      .withValues(alpha: 0.22),
+                      .withValues(alpha: 0.45),
                   strokeWidth: 1.5,
-                  dashArray: [4, 6],
+                  dashArray: [5, 5],
+                  // Without a label nobody knows what the dashed line is.
+                  label: HorizontalLineLabel(
+                    show: true,
+                    alignment: Alignment.bottomRight,
+                    padding: const EdgeInsets.only(right: 4, top: 4),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.7),
+                    ),
+                    labelResolver: (_) {
+                      final v = classAvg.toStringAsFixed(2);
+                      final shown = I18n.of(context).locale.languageCode == "en"
+                          ? v
+                          : v.replaceAll(".", ",");
+                      return "${"dkt_class_avg".i18n} $shown";
+                    },
+                  ),
                 ),
             ],
           ),

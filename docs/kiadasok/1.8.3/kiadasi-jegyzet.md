@@ -49,6 +49,7 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 ## Javítások
 - **Üveg téma:** az órarend és a Füzet hárompöttyös menüjének nem volt háttere, ezért nehéz volt olvasni.
 - **Fekvő telefon:** nincs többé szürke sáv a két oldalon.
-- **Osztályátlag a grafikonon:** a kapcsoló eddig nem hatott a Jegyek grafikonjára. Mostantól igen.
+- **Osztályátlag a grafikonon:** a kapcsoló eddig nem hatott a Jegyek grafikonjára. Mostantól igen, és a szaggatott vonal mellett ott áll, hogy ez az osztályátlag.
+- **Gyorsabb indulás:** megszűnt a dupla logó induláskor, csak a rendszer indulóképe maradt.
 - **DKT gomb:** gyakran a KRÉTA belépőoldalára dobott, és hibát írt ki. Mostantól megnyitás előtt friss belépést kér, így rögtön bejelentkezve nyílik meg.
 - **Jegygrafikon:** ha az első jegy 0%-os súlyú vagy százalékos volt, a grafikon 0-ról indult. Mostantól csak az átlagba számító jegyek kerülnek rá.

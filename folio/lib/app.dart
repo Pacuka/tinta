@@ -33,7 +33,6 @@ import 'package:folio/theme/theme.dart';
 import 'package:folio_kreta_api/client/client.dart';
 import 'package:folio/helpers/update_notifier.dart';
 import 'package:folio/helpers/calendar_sync.dart';
-import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio/providers/goal_provider.dart';
 import 'package:folio_kreta_api/providers/share_provider.dart';
@@ -310,16 +309,15 @@ class _AppState extends State<App> {
                   return I18n(
                     initialLocale: Locale(
                         settings.language, settings.language.toUpperCase()),
-                    child: InkSplashIntro(
-                      // iOS "Reduce Transparency" → solid glass; null lets
-                      // the package read the system flags itself.
-                      child: ValueListenableBuilder<bool>(
-                        valueListenable: ReduceTransparency.enabled,
-                        builder: (context, reduce, _) =>
-                            GlassAccessibilityScope(
-                          reduceTransparency: reduce ? true : null,
-                          child: app,
-                        ),
+                    // (No own intro animation: the system splash is enough,
+                    // a second logo only delayed the start.)
+                    // iOS "Reduce Transparency" → solid glass; null lets
+                    // the package read the system flags itself.
+                    child: ValueListenableBuilder<bool>(
+                      valueListenable: ReduceTransparency.enabled,
+                      builder: (context, reduce, _) => GlassAccessibilityScope(
+                        reduceTransparency: reduce ? true : null,
+                        child: app,
                       ),
                     ),
                   );
