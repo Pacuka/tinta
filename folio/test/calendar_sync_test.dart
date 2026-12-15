@@ -46,4 +46,28 @@ void main() {
     expect(calendarLessons([lesson()]).single.key,
         isNot(calendarLessons([lesson(room: "205")]).single.key));
   });
+
+  group('pickCalendarId (reinstall must not make a 2nd calendar)', () {
+    const name = "Tinta órarend";
+    final cals = [
+      (id: "1", name: "Personal", readOnly: false),
+      (id: "7", name: name, readOnly: true),
+      (id: "9", name: name, readOnly: false),
+    ];
+    test('saved id that still exists wins', () {
+      expect(pickCalendarId(cals, saved: "1", name: name), "1");
+    });
+    test('no saved id (reinstall): reuse the writable Tinta calendar', () {
+      expect(pickCalendarId(cals, saved: "", name: name), "9");
+    });
+    test('saved id gone: reuse by name', () {
+      expect(pickCalendarId(cals, saved: "42", name: name), "9");
+    });
+    test('nothing found: create', () {
+      expect(
+          pickCalendarId([(id: "1", name: "Personal", readOnly: false)],
+              saved: "", name: name),
+          isNull);
+    });
+  });
 }

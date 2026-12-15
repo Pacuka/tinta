@@ -57,6 +57,20 @@ List<CalendarLesson> calendarLessons(Iterable<Lesson> lessons) {
   return out;
 }
 
+/// Which existing calendar to write into: the saved id if it still exists,
+/// otherwise the first writable one called [name]. null = create a new one.
+String? pickCalendarId(
+  List<({String id, String name, bool readOnly})> calendars, {
+  required String saved,
+  required String name,
+}) {
+  if (saved.isNotEmpty && calendars.any((c) => c.id == saved)) return saved;
+  for (final c in calendars) {
+    if (c.name == name && !c.readOnly) return c.id;
+  }
+  return null;
+}
+
 /// Keeps a separate "Tinta órarend" calendar on the phone in step with the
 /// timetable. Off by default; the user's own calendars are never touched.
 class CalendarSync {
@@ -144,12 +158,21 @@ class CalendarSync {
     }
   }
 
-  /// The saved calendar if it still exists, otherwise a new one.
+  /// The saved calendar if it still exists; else an existing writable
+  /// "Tinta órarend" (left over after a reinstall or data wipe, since the
+  /// app can't delete it when it's uninstalled); else a new one.
   static Future<String> _ensureCalendar(SettingsProvider settings) async {
-    final saved = settings.calendarSyncId;
-    if (saved.isNotEmpty) {
-      final calendars = await _cal.listCalendars();
-      if (calendars.any((c) => c.id == saved)) return saved;
+    final calendars = await _cal.listCalendars();
+    final found = pickCalendarId(
+      [for (final c in calendars) (id: c.id, name: c.name, readOnly: c.readOnly)],
+      saved: settings.calendarSyncId,
+      name: calendarName,
+    );
+    if (found != null) {
+      if (found != settings.calendarSyncId) {
+        await settings.update(calendarSyncId: found);
+      }
+      return found;
     }
     final id =
         await _cal.createCalendar(name: calendarName, colorHex: "#3F7D5C");
