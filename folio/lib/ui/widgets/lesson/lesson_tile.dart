@@ -24,6 +24,7 @@ class LessonTile extends StatelessWidget {
     this.lesson, {
     super.key,
     this.onTap,
+    this.onLongPress,
     this.swapDesc = false,
     this.subjectPageView = false,
     this.swapRoom = false,
@@ -36,6 +37,7 @@ class LessonTile extends StatelessWidget {
   final Lesson lesson;
   final bool swapDesc;
   final void Function()? onTap;
+  final void Function()? onLongPress;
   final bool subjectPageView;
   final bool swapRoom;
   final bool currentLessonIndicator;
@@ -156,6 +158,7 @@ class LessonTile extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
+            onLongPress: onLongPress,
             splashColor: accentColor.withValues(alpha: 0.12),
             highlightColor: accentColor.withValues(alpha: 0.08),
             child: Padding(
@@ -277,6 +280,7 @@ class LessonTile extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: onTap,
+                  onLongPress: onLongPress,
                   splashColor: accentColor.withValues(alpha: 0.12),
                   highlightColor: accentColor.withValues(alpha: 0.08),
                   child: Container(

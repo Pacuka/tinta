@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:folio/utils/presentation.dart';
 import 'package:folio/models/subject_extras.dart';
 import 'package:folio/helpers/hidden_lessons.dart';
@@ -68,6 +69,34 @@ class LessonViewableState extends State<LessonViewable> {
       onTap: isEmpty
           ? null
           : () => TimetableLessonPopup.show(context: context, lesson: lsn),
+      // Hiding is on long press only, so it can't be hit by accident while
+      // just looking at a lesson.
+      onLongPress: isEmpty
+          ? null
+          : () {
+              HapticFeedback.mediumImpact();
+              showRoundedModalBottomSheet(
+                context,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+                        child: Text(
+                          hiddenLessonLabel(lsn, I18n.locale.languageCode),
+                          style: const TextStyle(
+                              fontSize: 17.0, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      _HideLessonButton(lesson: lsn, outsideContext: context),
+                    ],
+                  ),
+                ),
+              );
+            },
     );
   }
 
@@ -472,9 +501,6 @@ class TimetableLessonPopup extends StatelessWidget {
                         ],
                       ),
                     ),
-                  const SizedBox(height: 6.0),
-                  _HideLessonButton(
-                      lesson: lesson, outsideContext: outsideContext),
                   // const SizedBox(
                   //   height: 24.0,
                   // ),

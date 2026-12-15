@@ -11,7 +11,7 @@ Saját ikon és szín a tantárgyaknak, osztály- és évfolyamátlag, órarend 
 Új kapcsoló: Beállítások › Általános › **Órarend a telefon naptárában**. Bekapcsolva a Tinta egy külön „Tinta órarend” naptárba írja az óráidat, és frissíti is őket. Az elmaradt órák nem kerülnek bele, a helyettesítést pedig jelzi. Ha kikapcsolod, ez a naptár törlődik, a többi naptáradhoz nem nyúl.
 
 ## Elrejthető órák
-Ha van olyan órád, amire nem jársz (például csak behívásra van, vagy fel vagy mentve az angol alól), az órarendben koppints rá, és válaszd az **Elrejtés minden héten** gombot. Az óra helyén lyukasóra látszik, minden héten. Ha meggondolod magad, az órarend menüjében, a **Rejtett órák** listában visszahozhatod. Ha az órára dolgozatot írnak, akkor is megjelenik.
+Ha van olyan órád, amire nem jársz (például csak behívásra van, vagy fel vagy mentve az angol alól), az órarendben **nyomd hosszan**, és válaszd az **Elrejtés minden héten** gombot. Az óra helyén lyukasóra látszik, minden héten. Ha meggondolod magad, az órarend menüjében, a **Rejtett órák** listában visszahozhatod. Ha az órára dolgozatot írnak, akkor is megjelenik.
 
 ## Szülőknek
 - **Gyermekek összesítő:** ha két vagy több gyereked fiókja van bent, a Több menüben megjelenik a Gyermekek oldal. Felül egy listában látod minden gyerek közelgő dolgozatait és házijait, alatta gyerekenként a számokat: új jegyek, hiányzások (igazolatlan, igazolásra vár), beírások, házik, olvasatlan üzenetek.
