@@ -11,6 +11,7 @@
 
 library;
 
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/models/shared_theme.dart';
 import 'package:folio_mobile_ui/common/custom_snack_bar.dart';
 import 'package:folio_kreta_api/providers/share_provider.dart';
@@ -309,7 +310,7 @@ class FilcColorPickerState extends State<FilcColorPicker> {
                         widget.colorMode == CustomColorMode.theme ? 2 : 1,
                     scrollDirection: Axis.horizontal,
                     crossAxisSpacing: 15,
-                    physics: const BouncingScrollPhysics(),
+                    physics: const TintaScrollPhysics(),
                     mainAxisSpacing: 15,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12.0, vertical: 8.0),

@@ -1,5 +1,6 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:math';
 
 import 'package:folio/api/providers/update_provider.dart';
@@ -463,7 +464,7 @@ class AbsencesPageState extends State<AbsencesPage>
           // ─── Content ─────────────────────────────────────────────────
           Expanded(
             child: TabBarView(
-              physics: const BouncingScrollPhysics(),
+              physics: const TintaScrollPhysics(),
               controller: _tabController,
               children: List.generate(
                   3, (index) => filterViewBuilder(context, index)),
@@ -600,7 +601,7 @@ class AbsencesPageState extends State<AbsencesPage>
       child: ListView.builder(
         padding: EdgeInsets.fromLTRB(
             16.0, 12.0, 16.0, MediaQuery.of(context).padding.bottom + 8.0),
-        physics: const BouncingScrollPhysics(
+        physics: const TintaScrollPhysics(
             parent: AlwaysScrollableScrollPhysics()),
         itemCount: max(
             listItems.length +

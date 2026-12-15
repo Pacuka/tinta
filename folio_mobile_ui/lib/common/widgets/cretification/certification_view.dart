@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_mobile_ui/common/panel/panel.dart';
 import 'package:folio_mobile_ui/common/widgets/cretification/certification_card.dart';
@@ -35,7 +36,7 @@ class CertificationView extends StatelessWidget {
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 24.0),
-          physics: const BouncingScrollPhysics(),
+          physics: const TintaScrollPhysics(),
           children: [
             SafeArea(
               child: Panel(

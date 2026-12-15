@@ -18,6 +18,7 @@
 
 // ignore_for_file: no_leading_underscores_for_local_identifiers, use_build_context_synchronously
 
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -408,7 +409,7 @@ Container(
               },
               color: colorScheme.primary,
               child: CustomScrollView(
-                physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                physics: const TintaScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                 slivers: [
                   // Quick-create chips
             SliverToBoxAdapter(

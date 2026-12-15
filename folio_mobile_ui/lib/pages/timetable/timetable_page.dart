@@ -1,4 +1,5 @@
 ﻿import 'dart:math';
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:animations/animations.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:folio/api/providers/database_provider.dart';
@@ -545,7 +546,7 @@ Container(
                         _tabController.length > 0
                             ? Expanded(
                                 child: TabBarView(
-                                  physics: const BouncingScrollPhysics(),
+                                  physics: const TintaScrollPhysics(),
                                   controller: _tabController,
                                   children: List.generate(
                                     _controller.days!.length,
@@ -563,7 +564,7 @@ Container(
                                         padding: EdgeInsets.fromLTRB(
                                             10.0, 8.0, 10.0,
                                             MediaQuery.of(context).padding.bottom + 8.0),
-                                        physics: const BouncingScrollPhysics(),
+                                        physics: const TintaScrollPhysics(),
                                         itemCount:
                                             _controller.days![tab].length,
                                         itemBuilder: (context, index) {

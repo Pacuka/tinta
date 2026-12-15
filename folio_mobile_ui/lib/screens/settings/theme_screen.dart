@@ -18,6 +18,7 @@
 
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/models/settings.dart';
 // import 'package:folio/models/shared_theme.dart';
 import 'package:folio/theme/colors/accent.dart';
@@ -432,7 +433,7 @@ class _PremiumCustomAccentColorSettingState
                           child: Opacity(
                             opacity: 1 - backContentAnimation.value * (1 / 100),
                             child: SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
+                              physics: const TintaScrollPhysics(),
                               child: Transform.translate(
                                 offset:
                                     Offset(0, -24 + backContentAnimation.value),

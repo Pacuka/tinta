@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 
 /// Scrolling body of a bottom sheet. The scroll view takes the drag from the
@@ -33,7 +34,7 @@ class _SheetScrollViewState extends State<SheetScrollView> {
     return NotificationListener<ScrollUpdateNotification>(
       onNotification: _onScroll,
       child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
+        physics: const TintaScrollPhysics(),
         child: widget.child,
       ),
     );

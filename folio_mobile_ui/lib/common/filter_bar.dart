@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:math';
 
 import 'package:folio/theme/colors/colors.dart';
@@ -69,7 +70,7 @@ class _FilterBarState extends State<FilterBar> {
     final tabbar = TabBar(
       controller: widget.controller,
       isScrollable: widget.scrollable,
-      physics: const BouncingScrollPhysics(),
+      physics: const TintaScrollPhysics(),
       // label
       labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
             fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:math';
 
 import 'package:google_fonts/google_fonts.dart';
@@ -231,7 +232,7 @@ Container(
 ]),
           Expanded(
             child: TabBarView(
-              physics: const BouncingScrollPhysics(),
+              physics: const TintaScrollPhysics(),
               controller: tabController,
               children: List.generate(
                   4, (index) => filterViewBuilder(context, index)),
@@ -310,7 +311,7 @@ Container(
           // Always scrollable, so pull-to-refresh also works on a short or
           // empty list (e.g. an empty Trash tab).
           physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics()),
+              parent: TintaScrollPhysics()),
           itemBuilder: (context, index) => filterWidgets.isNotEmpty
               ? Padding(
                   padding: const EdgeInsets.symmetric(

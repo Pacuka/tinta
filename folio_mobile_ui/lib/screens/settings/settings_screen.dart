@@ -18,6 +18,7 @@
 
 // ignore_for_file: no_leading_underscores_for_local_identifiers, use_build_context_synchronously, deprecated_member_use
 
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio_mobile_ui/common/widgets/update/update_dialog.dart';
 import 'package:folio_mobile_ui/common/widgets/update/preview_banner.dart';
 import 'dart:io';
@@ -1366,7 +1367,7 @@ class SettingsScreenState extends State<SettingsScreen>
                 opacity: 1 - _hideContainersController.value,
                 child: SingleChildScrollView(
                   controller: _scrollController,
-                  physics: const BouncingScrollPhysics(
+                  physics: const TintaScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics()),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4.0),

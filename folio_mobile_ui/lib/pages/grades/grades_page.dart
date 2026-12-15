@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/utils/presentation.dart';
 import 'dart:math';
 
@@ -618,7 +619,7 @@ class _SubjectsTab extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).padding.bottom + 72 + bottomExtra),
-        physics: const TopBounceScrollPhysics(
+        physics: const TintaScrollPhysics(
             parent: AlwaysScrollableScrollPhysics()),
         children: [
           if (currentAvg > 0)
@@ -1098,7 +1099,7 @@ class _SubjectGradesView extends StatelessWidget {
           right: 16,
           bottom: MediaQuery.of(context).padding.bottom + 72,
         ),
-        physics: const TopBounceScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        physics: const TintaScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         children: [
           const SizedBox(height: 8),
 

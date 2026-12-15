@@ -1,4 +1,5 @@
 // ignore_for_file: dead_code
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/models/user.dart';
 import 'dart:math';
 
@@ -310,7 +311,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
           Padding(
             padding: const EdgeInsets.only(top: 12.0),
             child: NestedScrollView(
-                physics: const BouncingScrollPhysics(
+                physics: const TintaScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics()),
                 headerSliverBuilder: (context, _) => [
                       AnimatedBuilder(
@@ -569,7 +570,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                             spawnIsolate: false,
                                             areItemsTheSame: (a, b) =>
                                                 a.key == b.key,
-                                            physics: const BouncingScrollPhysics(
+                                            physics: const TintaScrollPhysics(
                                                 parent:
                                                     AlwaysScrollableScrollPhysics()),
                                             padding: EdgeInsets.only(
@@ -597,7 +598,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         },
                       ),
                       physics: const PageScrollPhysics()
-                          .applyTo(const BouncingScrollPhysics()),
+                          .applyTo(const TintaScrollPhysics()),
                     ),
                   ),
                 )),
@@ -640,7 +641,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
         onRefresh: () => syncAll(context),
         child: ListView.builder(
           padding: EdgeInsets.zero,
-          physics: const BouncingScrollPhysics(),
+          physics: const TintaScrollPhysics(),
           itemBuilder: (context, index) {
             if (filterWidgets.isNotEmpty) {
               return Padding(

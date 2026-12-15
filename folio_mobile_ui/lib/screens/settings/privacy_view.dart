@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
@@ -22,7 +23,7 @@ class PrivacyView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.all(12.0),
           child: ListView(
-            physics: const BouncingScrollPhysics(),
+            physics: const TintaScrollPhysics(),
             children: [
               Padding(
                 padding: const EdgeInsets.all(8.0),

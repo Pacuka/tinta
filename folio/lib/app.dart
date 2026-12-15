@@ -39,6 +39,7 @@ import 'package:folio_kreta_api/providers/share_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/helpers/home_widget_helper.dart';
 import 'package:folio_mobile_ui/common/frozen_glass.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -263,6 +264,8 @@ class _AppState extends State<App> {
                   ? CorePalette.of(seedColor.value)
                   : systemPalette;
               return MaterialApp(
+                // capped iOS bounce, see TintaScrollPhysics
+                scrollBehavior: const TintaScrollBehavior(),
                 builder: (context, child) {
                   // The home/lock screen widget follows the app's theme.
                   HomeWidgetHelper.saveColors(Theme.of(context));

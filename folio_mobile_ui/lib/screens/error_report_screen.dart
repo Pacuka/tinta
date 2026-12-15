@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:io';
 import 'dart:math';
 import 'package:folio/helpers/dirtywords_helper.dart';
@@ -80,7 +81,7 @@ class ErrorReportScreen extends StatelessWidget {
                       color: AppColors.of(context).highlight,
                     ),
                     child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
+                      physics: const TintaScrollPhysics(),
                       child: Text(
                         details.exceptionAsString(),
                         style: TextStyle(

@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_mobile_ui/screens/settings/settings_screen.i18n.dart';
@@ -23,7 +24,7 @@ class LiveActivityPrivacyPolicyScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
+        physics: const TintaScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

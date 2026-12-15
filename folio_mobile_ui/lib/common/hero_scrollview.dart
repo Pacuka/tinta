@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:folio/helpers/subject.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -64,7 +65,7 @@ class HeroScrollViewState extends State<HeroScrollView> {
     return NestedScrollView(
       controller: _scrollController,
       physics:
-          const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          const TintaScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       headerSliverBuilder: (context, _) => [
         SliverAppBar(
           pinned: true,

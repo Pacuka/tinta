@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -42,9 +43,9 @@ class ErrorScreen extends StatelessWidget {
                   ),
                   child: CupertinoScrollbar(
                     child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
+                      physics: const TintaScrollPhysics(),
                       child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
+                        physics: const TintaScrollPhysics(),
                         scrollDirection: Axis.horizontal,
                         child: SelectableText(
                           ('${details.exceptionAsString()}\n'),

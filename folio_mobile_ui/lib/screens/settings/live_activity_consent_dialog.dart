@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:folio/models/settings.dart';
@@ -123,7 +124,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
               // Info sections
               Expanded(
                 child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
+                  physics: const TintaScrollPhysics(),
                   child: Column(
                     children: [
                       _InfoSection(

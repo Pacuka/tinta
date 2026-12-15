@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:math';
 
 import 'package:folio/api/providers/user_provider.dart';
@@ -146,7 +147,7 @@ class GradesBodyState extends State<GradesBody> {
   }
 
   Widget _tileList(List<Widget> tiles) => ListView.builder(
-        physics: const BouncingScrollPhysics(),
+        physics: const TintaScrollPhysics(),
         itemCount: max(tiles.length, 1),
         itemBuilder: (context, index) {
           if (tiles.isEmpty) return Container();

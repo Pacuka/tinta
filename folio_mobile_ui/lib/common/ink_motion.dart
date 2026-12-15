@@ -196,27 +196,3 @@ class _InkBlotPulse extends StatelessWidget {
       );
 }
 
-/// Bounces at the top (pull-to-refresh needs it) but stops hard at the
-/// bottom: repeated flicks could push a short list far up and leave an
-/// empty background showing.
-class TopBounceScrollPhysics extends BouncingScrollPhysics {
-  const TopBounceScrollPhysics({super.parent});
-
-  @override
-  TopBounceScrollPhysics applyTo(ScrollPhysics? ancestor) =>
-      TopBounceScrollPhysics(parent: buildParent(ancestor));
-
-  @override
-  double applyBoundaryConditions(ScrollMetrics position, double value) {
-    // past the end: refuse the overflow (like clamping physics)
-    if (value > position.pixels &&
-        position.pixels >= position.maxScrollExtent) {
-      return value - position.pixels;
-    }
-    if (value > position.maxScrollExtent &&
-        position.pixels < position.maxScrollExtent) {
-      return value - position.maxScrollExtent;
-    }
-    return super.applyBoundaryConditions(position, value);
-  }
-}

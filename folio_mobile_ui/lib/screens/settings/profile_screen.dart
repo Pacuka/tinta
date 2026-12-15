@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/api/providers/sync.dart';
 import 'dart:convert';
 import 'dart:developer';
@@ -545,7 +546,7 @@ Container(
     final currentUser = user.getUser(user.id ?? "");
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const TintaScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -772,7 +773,7 @@ Container(
     ];
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const TintaScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1052,7 +1053,7 @@ Container(
         user.getUsers().where((a) => a.id != user.id).toList();
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const TintaScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
@@ -71,7 +72,7 @@ class RecordPageScaffold extends StatelessWidget {
               color: scheme.secondary,
               onRefresh: onRefresh,
               child: ListView(
-                physics: const BouncingScrollPhysics(
+                physics: const TintaScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics()),
                 padding: const EdgeInsets.fromLTRB(20.0, 8.0, 20.0, 100.0),
                 children: children,

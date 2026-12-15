@@ -1,3 +1,4 @@
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/helpers/average_helper.dart';
@@ -182,7 +183,7 @@ class _GoalStateScreenState extends State<GoalStateScreen> {
           const InkStroke(style: InkStyle.still),
           Expanded(
             child: ListView(
-              physics: const BouncingScrollPhysics(),
+              physics: const TintaScrollPhysics(),
               // az alsó menüsor ne takarja el az utolsó kártyát
               padding: EdgeInsets.fromLTRB(
                   16, 8, 16, MediaQuery.of(context).padding.bottom + 117.0),

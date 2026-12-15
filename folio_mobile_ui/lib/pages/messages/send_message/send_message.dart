@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -201,7 +202,7 @@ class SendMessageSheetState extends State<SendMessageSheet> {
 
             Positioned.fill(
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+                physics: const TintaScrollPhysics(),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 18.0),
                   child: Column(
