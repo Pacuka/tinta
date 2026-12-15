@@ -62,6 +62,7 @@ import 'package:folio_mobile_ui/screens/settings/settings_helper.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 import 'package:folio_mobile_ui/common/tinta_dropdown.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/screens/settings/more_tiles_screen.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/helpers/app_icon_service.dart';
@@ -2656,7 +2657,11 @@ class SettingsScreenState extends State<SettingsScreen>
             children: [
               MenuNavbarOrder(
                 borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12.0), bottom: Radius.circular(12.0)),
+                    top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+              ),
+              const MenuMoreTiles(
+                borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(4.0), bottom: Radius.circular(12.0)),
               ),
             ],
           ),

@@ -80,6 +80,8 @@ const settingsDB = DatabaseStruct("settings", {
   "adaptive_seed_color": int,
   // navbar item order (JSON-encoded list of page names)
   "navbar_order": String,
+  // Több menu tiles: order + hidden (JSON)
+  "more_tiles": String,
   // home dashboard widget layout (JSON-encoded list)
   "home_layout": String,
 });

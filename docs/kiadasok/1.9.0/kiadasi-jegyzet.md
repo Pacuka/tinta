@@ -55,6 +55,7 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 - **Jegyek fül:** amíg nem választasz tantárgyat, a „Jegyek” fül halvány, és ha rákoppintasz, a képernyő finoman megrázkódik. Tárgy választása után a fülön a tárgy neve áll.
 - **Menüsor iPhone-on:** a Több menüből megnyitott oldalakról (pl. Beállítások) visszalépve a menüsor azonnal ott van, nem tűnik el egy másodpercre.
 - **Menüsor görgetéskor:** ha lefelé görgetsz, a menüsor kicsit összehúzódik, felfelé indulva visszanő.
+- **A Több menü testreszabása:** Beállítások › Megjelenés › „A Több menü csempéi”. Itt eldöntheted, melyik csempe látsszon, és húzással átrendezheted őket. A Beállítások mindig ott marad.
 - **Menüsor testreszabása:** a Kezdőlap nem vehető ki a menüsorból (áthelyezni lehet), mert nélküle hibásan működött az app.
 - **Hibabejelentés:** a melléklet mellé odaírja, mi az a „tinta-token-naplo.txt” és mire jó.
 - **Verziószám:** a Beállítások alján csak a verzió látszik (pl. v1.8.3), a belső buildszám („+17”) nem.

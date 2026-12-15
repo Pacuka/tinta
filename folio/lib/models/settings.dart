@@ -146,6 +146,7 @@ class SettingsProvider extends ChangeNotifier {
   int _adaptiveSeedColor;
   // navbar order (JSON-encoded list of page names)
   String _navbarOrder;
+  String _moreTiles;
   // home layout (JSON-encoded list of HomeWidgetItem)
   String _homeLayout;
 
@@ -243,6 +244,7 @@ class SettingsProvider extends ChangeNotifier {
     required bool liveCountdownDuringBreak,
     int adaptiveSeedColor = 0,
     String navbarOrder = '["home","grades","timetable"]',
+    String moreTiles = '{}',
     String homeLayout = '',
   })  : _database = database,
         _language = language,
@@ -337,6 +339,7 @@ class SettingsProvider extends ChangeNotifier {
         _liveCountdownDuringBreak = liveCountdownDuringBreak,
         _adaptiveSeedColor = adaptiveSeedColor,
         _navbarOrder = navbarOrder,
+        _moreTiles = moreTiles,
         _homeLayout = homeLayout {
     Presentation.on = presentationMode;
   }
@@ -459,6 +462,7 @@ class SettingsProvider extends ChangeNotifier {
       liveCountdownDuringBreak: (map['live_countdown_during_break'] ?? 1) == 1,
       adaptiveSeedColor: map['adaptive_seed_color'] ?? 0,
       navbarOrder: map['navbar_order'] ?? '["home","grades","timetable"]',
+      moreTiles: map['more_tiles'] ?? '{}',
       homeLayout: map['home_layout'] ?? '',
     );
   }
@@ -560,6 +564,7 @@ class SettingsProvider extends ChangeNotifier {
       "live_countdown_during_break": _liveCountdownDuringBreak ? 1 : 0,
       "adaptive_seed_color": _adaptiveSeedColor,
       "navbar_order": _navbarOrder,
+      "more_tiles": _moreTiles,
       "home_layout": _homeLayout,
     };
   }
@@ -769,6 +774,9 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  /// Több menu tiles: {"order": [ids], "hidden": [ids]} (JSON).
+  MoreTilesConfig get moreTiles => MoreTilesConfig.fromJson(_moreTiles);
+
   HomeLayout get homeLayout => HomeLayout.fromJson(_homeLayout);
 
   Future<void> update({
@@ -861,6 +869,7 @@ class SettingsProvider extends ChangeNotifier {
     bool? liveCountdownDuringBreak,
     int? adaptiveSeedColor,
     String? navbarOrder,
+    String? moreTiles,
     String? homeLayoutJson,
   }) async {
     if (language != null && language != _language) _language = language;
@@ -1134,6 +1143,9 @@ class SettingsProvider extends ChangeNotifier {
     if (navbarOrder != null && navbarOrder != _navbarOrder) {
       _navbarOrder = navbarOrder;
     }
+    if (moreTiles != null && moreTiles != _moreTiles) {
+      _moreTiles = moreTiles;
+    }
     if (homeLayoutJson != null && homeLayoutJson != _homeLayout) {
       _homeLayout = homeLayoutJson;
     }
@@ -1251,5 +1263,40 @@ class SettingsProvider extends ChangeNotifier {
   void exportJson() {
     String sets = json.encode(toMap());
     Clipboard.setData(ClipboardData(text: sets));
+  }
+}
+
+
+/// Order and visibility of the Több menu tiles. Tiles not listed keep their
+/// default place after the listed ones; "settings" can never be hidden.
+class MoreTilesConfig {
+  const MoreTilesConfig({this.order = const [], this.hidden = const {}});
+
+  final List<String> order;
+  final Set<String> hidden;
+
+  static const alwaysShown = "settings";
+
+  factory MoreTilesConfig.fromJson(String json) {
+    try {
+      final m = jsonDecode(json) as Map;
+      return MoreTilesConfig(
+        order: ((m["order"] as List?) ?? []).cast<String>(),
+        hidden: ((m["hidden"] as List?) ?? []).cast<String>().toSet()
+          ..remove(alwaysShown),
+      );
+    } catch (_) {
+      return const MoreTilesConfig();
+    }
+  }
+
+  String toJson() => jsonEncode({"order": order, "hidden": hidden.toList()});
+
+  bool isHidden(String id) => id != alwaysShown && hidden.contains(id);
+
+  /// [ids] in the user's order: listed ones first, the rest as they came.
+  List<String> sort(List<String> ids) {
+    final known = [for (final id in order) if (ids.contains(id)) id];
+    return [...known, for (final id in ids) if (!known.contains(id)) id];
   }
 }

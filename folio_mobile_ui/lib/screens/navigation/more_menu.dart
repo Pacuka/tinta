@@ -223,18 +223,18 @@ class MoreMenu extends StatelessWidget {
                   .push(moreMenuRoute(page));
             }
 
-            final tiles = <_MenuTile>[
+            final allTiles = <_MenuTile>[
               // Parents with two or more children: overview of all of them
               if (ChildrenPage.shown(user))
-                _MenuTile(Icons.family_restroom_rounded, "children".i18n,
+                _MenuTile(id: "children", Icons.family_restroom_rounded, "children".i18n,
                     () => push(const ChildrenPage())),
               // Parents only (KRÉTA denies students), when there are some
               if (user.user?.role == Role.parent &&
                   Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
-                _MenuTile(Icons.event_available_rounded, consultingTitle,
+                _MenuTile(id: "consulting", Icons.event_available_rounded, consultingTitle,
                     () => push(const ConsultingPage())),
               if (masters.isNotEmpty)
-                _MenuTile(
+                _MenuTile(id: "class_master", 
                   Icons.person_pin_rounded,
                   "$classMasterTitle: ${Presentation.on ? Presentation.teacherPlaceholder : masters.map((m) => m.name).join(", ")}",
                   () {
@@ -245,27 +245,35 @@ class MoreMenu extends StatelessWidget {
                 ),
               // Only while there is a questionnaire round
               if (info.round?.items.isNotEmpty ?? false)
-                _MenuTile(Icons.rate_review_rounded, questionnairesShortTitle,
+                _MenuTile(id: "questionnaires", Icons.rate_review_rounded, questionnairesShortTitle,
                     () => push(const QuestionnairesPage()),
                     badge: open),
               // LÉP / NÉP, only when there are programmes
               if (programs.events.isNotEmpty)
-                _MenuTile(Icons.theater_comedy_rounded, programsShortTitle,
+                _MenuTile(id: "programs", Icons.theater_comedy_rounded, programsShortTitle,
                     () => push(const ProgramsPage()),
                     badge: pending),
               // KRÉTA notes (szaktanári, intők…), only when there are some
               if (KretaNotesPage.shown(context))
-                _MenuTile(Icons.sticky_note_2_rounded, recordsText("kreta_notes"),
+                _MenuTile(id: "kreta_notes", Icons.sticky_note_2_rounded, recordsText("kreta_notes"),
                     () => push(const KretaNotesPage())),
               // Half-year / final grades, once the school has given any
               if (CertificatesPage.shown(context))
-                _MenuTile(Icons.workspace_premium_rounded,
+                _MenuTile(id: "certificates", Icons.workspace_premium_rounded,
                     recordsText("certificates_short"),
                     () => push(const CertificatesPage())),
-              _MenuTile(Icons.calendar_month_rounded, schoolCalendarTitle,
+              _MenuTile(id: "school_calendar", Icons.calendar_month_rounded, schoolCalendarTitle,
                   () => push(const SchoolCalendarPage())),
-              _MenuTile(Icons.settings_rounded, "settings".i18n,
+              _MenuTile(id: "settings", Icons.settings_rounded, "settings".i18n,
                   () => push(const SettingsScreen())),
+            ];
+
+            // The user's order and hidden tiles (Beállítások › Menüsor).
+            final cfg = settings.moreTiles;
+            final byId = {for (final t in allTiles) t.id: t};
+            final tiles = [
+              for (final id in cfg.sort(byId.keys.toList()))
+                if (!cfg.isHidden(id)) byId[id]!,
             ];
 
             // Pair the half tiles; a half tile left alone fills its row.
@@ -431,7 +439,10 @@ class _ActionCard extends StatelessWidget {
 
 class _MenuTile {
   const _MenuTile(this.icon, this.title, this.onTap,
-      {this.wide = false, this.badge = 0});
+      {required this.id, this.wide = false, this.badge = 0});
+
+  /// Stable key for the user's order / hidden list ([MoreTilesConfig]).
+  final String id;
 
   final IconData icon;
   final String title;
