@@ -70,6 +70,7 @@ const settingsDB = DatabaseStruct("settings", {
   "notifications_continuous": int,
   "calendar_sync": int, "calendar_sync_id": String, "compact_timetable": int, "show_scholarship": int,
   "glass_effect": int,
+  "auto_backup": int,
   "android_live_notification_type": String,
   // countdown settings
   "live_countdown_enabled": int,

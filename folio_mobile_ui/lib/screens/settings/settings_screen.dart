@@ -18,6 +18,7 @@
 
 // ignore_for_file: no_leading_underscores_for_local_identifiers, use_build_context_synchronously, deprecated_member_use
 
+import 'package:folio/helpers/auto_backup.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio_mobile_ui/common/widgets/update/update_dialog.dart';
 import 'package:folio_mobile_ui/common/widgets/update/preview_banner.dart';
@@ -2561,8 +2562,7 @@ class SettingsScreenState extends State<SettingsScreen>
               builder: (btnContext) => PanelButton(
                 leading: Icon(AdaptiveIcons.share,
                     size: 22.0,
-                    color:
-                        AppColors.of(context).text.withValues(alpha: 0.95)),
+                    color: AppColors.of(context).text.withValues(alpha: 0.95)),
                 title: _titleWithSub(context, "theme_share".themeI18n,
                     "theme_share_sub".themeI18n),
                 onPressed: () => shareThemeCode(btnContext),
@@ -3358,22 +3358,56 @@ class SettingsScreenState extends State<SettingsScreen>
           'backup',
           'restore',
           'sicherung',
+          'automatikus mentés',
+          'auto backup',
         ],
         widget: SplittedPanel(
           padding: const EdgeInsets.only(bottom: 14.0, left: 24.0, right: 24.0),
           cardPadding: const EdgeInsets.all(4.0),
           children: [
+            if (AutoBackup.isIos || AutoBackup.isAndroid)
+              PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                leading: Icon(Icons.cloud_off_rounded,
+                    size: 22.0,
+                    color: AppColors.of(context)
+                        .text
+                        .withValues(alpha: settings.autoBackup ? .95 : .25)),
+                title: _titleWithSub(
+                    context,
+                    "auto_backup".backupI18n,
+                    AutoBackup.isIos
+                        ? "auto_backup_sub_ios".backupI18n
+                        : "auto_backup_sub_android".backupI18n),
+                onPressed: () {
+                  _haptic();
+                  setAutoBackup(context, !settings.autoBackup)
+                      .then((_) => mounted ? setState(() {}) : null);
+                },
+                trailing: TintaSwitch(
+                  value: settings.autoBackup,
+                  onChanged: (v) {
+                    _haptic();
+                    setAutoBackup(context, v)
+                        .then((_) => mounted ? setState(() {}) : null);
+                  },
+                  activeColor: Theme.of(context).colorScheme.secondary,
+                ),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+              ),
             Builder(
               builder: (btnContext) => PanelButton(
                 leading: Icon(Icons.save_alt_rounded,
                     size: 22.0,
-                    color:
-                        AppColors.of(context).text.withValues(alpha: 0.95)),
+                    color: AppColors.of(context).text.withValues(alpha: 0.95)),
                 title: _titleWithSub(context, "backup_save".backupI18n,
                     "backup_save_sub".backupI18n),
                 onPressed: () => saveBackupToFile(btnContext),
-                borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+                borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(
+                        AutoBackup.isIos || AutoBackup.isAndroid ? 4.0 : 12.0),
+                    bottom: const Radius.circular(4.0)),
               ),
             ),
             PanelButton(

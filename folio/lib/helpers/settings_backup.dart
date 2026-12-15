@@ -32,6 +32,7 @@ const backupSkippedSettings = {
   'live_activity_consent_accepted',
   'unseen_new_features',
   'config',
+  'auto_backup',
 };
 
 /// The selected account's own customisations (user_data columns).

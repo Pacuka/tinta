@@ -1,5 +1,8 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:folio/helpers/auto_backup.dart';
+import 'package:folio_mobile_ui/screens/settings/backup_actions.dart';
+import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
 import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'package:folio_mobile_ui/screens/onboarding/onboarding_screen.i18n.dart';
@@ -221,13 +224,22 @@ class NavigationScreenState extends State<NavigationScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (showTour) {
-        _askTour();
+        _firstStart();
       } else if (LiveTour.step.value != null) {
         _onTourStep();
       } else {
         _maybeConsent();
       }
     });
+  }
+
+  /// First start after login. iPhone after a reinstall: offer the automatic
+  /// backup first (restoring restarts the app, no tour then); otherwise the
+  /// tour question.
+  Future<void> _firstStart() async {
+    final restored = await offerAutoBackupRestore(context,
+        beforeRestore: () => LiveTour.markSeen(settings));
+    if (!restored && mounted) _askTour();
   }
 
   /// First start after login: ask before the tour (skippable for good).
@@ -344,6 +356,9 @@ class NavigationScreenState extends State<NavigationScreen>
       // Bemutató mód is for showing the app to someone right now; leaving
       // the app ends it (nobody needs it on for days).
       if (settings.presentationMode) settings.update(presentationMode: false);
+      // Automatic settings backup (on the phone only, see AutoBackup).
+      AutoBackup.save(Provider.of<DatabaseProvider>(context, listen: false),
+          settings, Provider.of<UserProvider>(context, listen: false).id);
     }
     if (state == AppLifecycleState.resumed &&
         DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {
