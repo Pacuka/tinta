@@ -60,6 +60,27 @@ class NavigationScreen extends StatefulWidget {
 
 class NavigationScreenState extends State<NavigationScreen>
     with WidgetsBindingObserver {
+  final ValueNotifier<bool> _navCompact = ValueNotifier(false);
+
+  double _scrollRun = 0; // distance scrolled in the current direction
+
+  bool _onPageScroll(ScrollUpdateNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    final d = n.scrollDelta ?? 0;
+    if (n.metrics.pixels <= 40) {
+      _scrollRun = 0;
+      _navCompact.value = false;
+      return false;
+    }
+    // a direction change starts a new run
+    if ((d > 0) != (_scrollRun > 0)) _scrollRun = 0;
+    _scrollRun += d;
+    if (_scrollRun > 24) _navCompact.value = true;
+    if (_scrollRun < -24) _navCompact.value = false;
+    return false;
+  }
+
+
   late NavigationRoute selected;
   List<String> initializers = [];
   // Own key per screen: a shared (singleton) key broke the second
@@ -188,6 +209,7 @@ class NavigationScreenState extends State<NavigationScreen>
 
   @override
   void dispose() {
+    _navCompact.dispose();
     UpdateNotifier.tapped.removeListener(_onNotificationTap);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -222,8 +244,8 @@ class NavigationScreenState extends State<NavigationScreen>
     // ünnepi ikon: csak háttérben váltunk (lásd AppIconService)
     if (state == AppLifecycleState.paused) {
       AppIconService.apply(
-          days: Provider.of<SchoolCalendarProvider>(context, listen: false)
-              .days,
+          days:
+              Provider.of<SchoolCalendarProvider>(context, listen: false).days,
           // az összes belépett fiók (szülőnél: gyerek) születésnapja
           birthdays: Provider.of<UserProvider>(context, listen: false)
               .getUsers()
@@ -337,46 +359,49 @@ class NavigationScreenState extends State<NavigationScreen>
                 child: GlassBackdrop(
                     background: Theme.of(context).scaffoldBackgroundColor),
               ),
-            Builder(builder: (context) {
-              final navigator = Navigator(
-                key: _navigatorState,
-                observers: [CNTabBarRouteObserver()],
-                initialRoute: selected.name,
-                onGenerateRoute: (settings) =>
-                    navigationRouteHandler(settings),
-              );
-              if (!isGlassTheme(context)) return navigator;
-              final theme = Theme.of(context);
-              return GlassPageBackground(
-                color: theme.scaffoldBackgroundColor,
-                child: Theme(
-                  data: theme.copyWith(
-                      scaffoldBackgroundColor: Colors.transparent),
-                  child: navigator,
-                ),
-              );
-            }),
+            NotificationListener<ScrollUpdateNotification>(
+              onNotification: _onPageScroll,
+              child: Builder(builder: (context) {
+                final navigator = Navigator(
+                  key: _navigatorState,
+                  observers: [CNTabBarRouteObserver()],
+                  initialRoute: selected.name,
+                  onGenerateRoute: (settings) =>
+                      navigationRouteHandler(settings),
+                );
+                if (!isGlassTheme(context)) return navigator;
+                final theme = Theme.of(context);
+                return GlassPageBackground(
+                  color: theme.scaffoldBackgroundColor,
+                  child: Theme(
+                    data: theme.copyWith(
+                        scaffoldBackgroundColor: Colors.transparent),
+                    child: navigator,
+                  ),
+                );
+              }),
+            ),
             // A lista elhalványul a lebegő menüsor mögött (üvegnél a
             // menüsor maga mossa el, ami mögötte van)
             if (!isGlassTheme(context))
-            IgnorePointer(
-              child: Container(
-                height: 96.0 + MediaQuery.of(context).padding.bottom,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Theme.of(context)
-                          .scaffoldBackgroundColor
-                          .withValues(alpha: 0.0),
-                      Theme.of(context).scaffoldBackgroundColor,
-                    ],
-                    stops: const [0.0, 0.55],
+              IgnorePointer(
+                child: Container(
+                  height: 96.0 + MediaQuery.of(context).padding.bottom,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Theme.of(context)
+                            .scaffoldBackgroundColor
+                            .withValues(alpha: 0.0),
+                        Theme.of(context).scaffoldBackgroundColor,
+                      ],
+                      stops: const [0.0, 0.55],
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
         bottomNavigationBar: Column(
@@ -386,58 +411,71 @@ class NavigationScreenState extends State<NavigationScreen>
             const StatusBar(),
 
             // Floating Bottom Navigation Bar
-            Navbar(
-              selectedIndex: selected.index,
-              onSelected: onPageSelected,
-              items: [
-                ...navbarOrder.map((page) => _buildNavItem(
-                      context,
-                      page: page,
-                      navFirstName: navFirstName,
-                      navUpdateProvider: navUpdateProvider,
-                      user: user,
-                    )),
-                NavItem(
-                  sfSymbol: 'person.crop.circle',
-                  title: "more".i18n,
-                  // several accounts: the picture is in the home header
-                  // (swipe to switch), so here a plain menu icon
-                  icon: user.getUsers().length > 1
-                      ? Badge(
-                          isLabelVisible: navUpdateProvider.available,
-                          smallSize: 8,
-                          child: Icon(Icons.menu_rounded,
-                              color: Theme.of(context).colorScheme.secondary,
-                              size: 24),
-                        )
-                      : ProfileImage(
-                    name: navFirstName,
-                    backgroundColor: Theme.of(context).colorScheme.tertiary,
-                    badge: navUpdateProvider.available,
-                    role: user.role,
-                    profilePictureString: user.picture,
-                    gradeStreak: (user.gradeStreak ?? 0) > 1,
-                    radius: 14.0,
+            ValueListenableBuilder<bool>(
+              valueListenable: _navCompact,
+              builder: (context, compact, child) => AnimatedScale(
+                // scrolling down shrinks the bar a little, up restores it
+                scale: compact ? 0.86 : 1.0,
+                alignment: Alignment.bottomCenter,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                child: child,
+              ),
+              child: Navbar(
+                selectedIndex: selected.index,
+                onSelected: onPageSelected,
+                items: [
+                  ...navbarOrder.map((page) => _buildNavItem(
+                        context,
+                        page: page,
+                        navFirstName: navFirstName,
+                        navUpdateProvider: navUpdateProvider,
+                        user: user,
+                      )),
+                  NavItem(
+                    sfSymbol: 'person.crop.circle',
+                    title: "more".i18n,
+                    // several accounts: the picture is in the home header
+                    // (swipe to switch), so here a plain menu icon
+                    icon: user.getUsers().length > 1
+                        ? Badge(
+                            isLabelVisible: navUpdateProvider.available,
+                            smallSize: 8,
+                            child: Icon(Icons.menu_rounded,
+                                color: Theme.of(context).colorScheme.secondary,
+                                size: 24),
+                          )
+                        : ProfileImage(
+                            name: navFirstName,
+                            backgroundColor:
+                                Theme.of(context).colorScheme.tertiary,
+                            badge: navUpdateProvider.available,
+                            role: user.role,
+                            profilePictureString: user.picture,
+                            gradeStreak: (user.gradeStreak ?? 0) > 1,
+                            radius: 14.0,
+                          ),
+                    activeIcon: user.getUsers().length > 1
+                        ? Badge(
+                            isLabelVisible: navUpdateProvider.available,
+                            smallSize: 8,
+                            child: Icon(Icons.menu_rounded,
+                                color: Theme.of(context).colorScheme.secondary,
+                                size: 24),
+                          )
+                        : ProfileImage(
+                            name: navFirstName,
+                            backgroundColor:
+                                Theme.of(context).colorScheme.tertiary,
+                            badge: navUpdateProvider.available,
+                            role: user.role,
+                            profilePictureString: user.picture,
+                            gradeStreak: (user.gradeStreak ?? 0) > 1,
+                            radius: 14.0,
+                          ),
                   ),
-                  activeIcon: user.getUsers().length > 1
-                      ? Badge(
-                          isLabelVisible: navUpdateProvider.available,
-                          smallSize: 8,
-                          child: Icon(Icons.menu_rounded,
-                              color: Theme.of(context).colorScheme.secondary,
-                              size: 24),
-                        )
-                      : ProfileImage(
-                    name: navFirstName,
-                    backgroundColor: Theme.of(context).colorScheme.tertiary,
-                    badge: navUpdateProvider.available,
-                    role: user.role,
-                    profilePictureString: user.picture,
-                    gradeStreak: (user.gradeStreak ?? 0) > 1,
-                    radius: 14.0,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -597,6 +635,7 @@ class NavigationScreenState extends State<NavigationScreen>
   List<String> _navOrder() => settings.navbarOrder;
 
   void onPageSelected(int index) {
+    _navCompact.value = false;
     final navbarOrder = _navOrder();
     // "Több" button is always the last item
     if (index == navbarOrder.length) {

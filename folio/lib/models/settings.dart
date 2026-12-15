@@ -761,7 +761,9 @@ class SettingsProvider extends ChangeNotifier {
       _adaptiveSeedColor == 0 ? null : Color(_adaptiveSeedColor);
   List<String> get navbarOrder {
     try {
-      return (jsonDecode(_navbarOrder) as List).cast<String>();
+      final order = (jsonDecode(_navbarOrder) as List).cast<String>();
+      // Home always stays in the bar: without it the app got buggy.
+      return order.contains("home") ? order : ["home", ...order.take(3)];
     } catch (_) {
       return ["home", "grades", "timetable"];
     }

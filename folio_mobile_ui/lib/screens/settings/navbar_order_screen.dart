@@ -112,7 +112,7 @@ class _NavbarOrderSheetState extends State<_NavbarOrderSheet> {
   }
 
   void _moveToMore(String page) {
-    if (_navbarItems.length <= 1) return;
+    if (_navbarItems.length <= 1 || page == "home") return;
     setState(() {
       _navbarItems.remove(page);
       _moreItems.insert(0, page);
@@ -220,11 +220,12 @@ class _NavbarOrderSheetState extends State<_NavbarOrderSheet> {
                       IconButton(
                         icon: Icon(
                           Icons.remove_circle_outline_rounded,
-                          color: _navbarItems.length > 1
+                          color: _navbarItems.length > 1 && page != "home"
                               ? colorScheme.error
                               : colorScheme.onSurface.withValues(alpha: 0.3),
                         ),
-                        onPressed: _navbarItems.length > 1
+                        // Home can be moved but not removed.
+                        onPressed: _navbarItems.length > 1 && page != "home"
                             ? () => _moveToMore(page)
                             : null,
                       ),
