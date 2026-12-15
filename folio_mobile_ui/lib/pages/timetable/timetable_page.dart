@@ -1,4 +1,4 @@
-﻿import 'dart:math';
+import 'dart:math';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:animations/animations.dart';
 import 'package:i18n_extension/i18n_extension.dart';
@@ -248,7 +248,8 @@ class TimetablePageState extends State<TimetablePage>
         ? List<bool>.generate(_controller.days!.length, (i) {
             final day = _controller.days![i];
             if (day.isEmpty) return false;
-            final swapCount = day.fold<int>(0, (s, l) => s + (l.swapDesc ? 1 : 0));
+            final swapCount =
+                day.fold<int>(0, (s, l) => s + (l.swapDesc ? 1 : 0));
             return swapCount >= day.length * .5;
           })
         : <bool>[];
@@ -260,130 +261,61 @@ class TimetablePageState extends State<TimetablePage>
         children: [
           // ─── Accent Header ─────────────────────────────────────────────
           Column(
-  mainAxisSize: MainAxisSize.min,
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(28.0)),
-            ),
-            child: SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Title row: spinner + "Órarend" + inline week selector + more
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20.0, 12.0, 8.0, 0.0),
-                    child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(28.0)),
+                  ),
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Loading spinner
-                        () {
-                          final show = _controller.days == null ||
-                              (_controller.loadType != LoadType.offline &&
-                                  _controller.loadType != LoadType.online);
-                          const duration = Duration(milliseconds: 150);
-                          return AnimatedOpacity(
-                            opacity: show ? 1.0 : 0.0,
-                            duration: duration,
-                            child: AnimatedContainer(
-                              duration: duration,
-                              width: show ? 26.0 : 0.0,
-                              child: Padding(
-                                padding: const EdgeInsets.only(right: 8.0),
-                                child: CupertinoActivityIndicator(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer),
-                              ),
-                            ),
-                          );
-                        }(),
-                        // "Órarend" title
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              "timetable".i18n,
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 28.0,
-                                fontWeight: FontWeight.w800,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onPrimaryContainer,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8.0),
-                        // Compact inline week selector
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer
-                                .withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(24.0),
-                          ),
+                        // Title row: spinner + "Órarend" + inline week selector + more
+                        Padding(
+                          padding:
+                              const EdgeInsets.fromLTRB(20.0, 12.0, 8.0, 0.0),
                           child: Row(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              GestureDetector(
-                                onTap: _controller.currentWeekId == 0
-                                    ? null
-                                    : () {
-                                        performHapticFeedback(settingsProvider.vibrate);
-                                        setState(() => _controller.previous(context));
-                                      },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12.0, vertical: 11.0),
-                                  child: Icon(
-                                    Icons.keyboard_arrow_left_rounded,
-                                    size: 20.0,
-                                    color: _controller.currentWeekId == 0
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryContainer
-                                            .withValues(alpha: 0.3)
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryContainer,
+                              // Loading spinner
+                              () {
+                                final show = _controller.days == null ||
+                                    (_controller.loadType != LoadType.offline &&
+                                        _controller.loadType !=
+                                            LoadType.online);
+                                const duration = Duration(milliseconds: 150);
+                                return AnimatedOpacity(
+                                  opacity: show ? 1.0 : 0.0,
+                                  duration: duration,
+                                  child: AnimatedContainer(
+                                    duration: duration,
+                                    width: show ? 26.0 : 0.0,
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsets.only(right: 8.0),
+                                      child: CupertinoActivityIndicator(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onPrimaryContainer),
+                                    ),
                                   ),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  performHapticFeedback(settingsProvider.vibrate);
-                                  setState(() {
-                                    _controller.current();
-                                    if (mounted) {
-                                      _controller.jump(
-                                        _controller.currentWeek,
-                                        context: context,
-                                        loader: _controller.currentWeekId !=
-                                            _controller.previousWeekId,
-                                      );
-                                    }
-                                    _tabController
-                                        .animateTo(_getDayIndex(DateTime.now()));
-                                  });
-                                },
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 250),
-                                  transitionBuilder: (Widget child, Animation<double> animation) {
-                                    return FadeTransition(opacity: animation, child: child);
-                                  },
+                                );
+                              }(),
+                              // "Órarend" title
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
                                   child: Text(
-                                    _weekTitle(context),
-                                    key: ValueKey<String>(_weekTitle(context)),
+                                    "timetable".i18n,
+                                    maxLines: 1,
                                     style: TextStyle(
-                                      fontSize: 15.0,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: 28.0,
+                                      fontWeight: FontWeight.w800,
                                       color: Theme.of(context)
                                           .colorScheme
                                           .onPrimaryContainer,
@@ -391,139 +323,224 @@ Container(
                                   ),
                                 ),
                               ),
-                              GestureDetector(
-                                onTap: _controller.currentWeekId == 51
-                                    ? null
-                                    : () {
-                                        performHapticFeedback(settingsProvider.vibrate);
-                                        setState(() => _controller.next(context));
-                                      },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12.0, vertical: 11.0),
-                                  child: Icon(
-                                    Icons.keyboard_arrow_right_rounded,
-                                    size: 20.0,
-                                    color: _controller.currentWeekId == 51
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryContainer
-                                            .withValues(alpha: 0.3)
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryContainer,
-                                  ),
+                              const SizedBox(width: 8.0),
+                              // Compact inline week selector
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onPrimaryContainer
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(24.0),
                                 ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: _controller.currentWeekId == 0
+                                          ? null
+                                          : () {
+                                              performHapticFeedback(
+                                                  settingsProvider.vibrate);
+                                              setState(() => _controller
+                                                  .previous(context));
+                                            },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12.0, vertical: 11.0),
+                                        child: Icon(
+                                          Icons.keyboard_arrow_left_rounded,
+                                          size: 20.0,
+                                          color: _controller.currentWeekId == 0
+                                              ? Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimaryContainer
+                                                  .withValues(alpha: 0.3)
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimaryContainer,
+                                        ),
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: () {
+                                        performHapticFeedback(
+                                            settingsProvider.vibrate);
+                                        setState(() {
+                                          _controller.current();
+                                          if (mounted) {
+                                            _controller.jump(
+                                              _controller.currentWeek,
+                                              context: context,
+                                              loader: _controller
+                                                      .currentWeekId !=
+                                                  _controller.previousWeekId,
+                                            );
+                                          }
+                                          _tabController.animateTo(
+                                              _getDayIndex(DateTime.now()));
+                                        });
+                                      },
+                                      child: AnimatedSwitcher(
+                                        duration:
+                                            const Duration(milliseconds: 250),
+                                        transitionBuilder: (Widget child,
+                                            Animation<double> animation) {
+                                          return FadeTransition(
+                                              opacity: animation, child: child);
+                                        },
+                                        child: Text(
+                                          _weekTitle(context),
+                                          key: ValueKey<String>(
+                                              _weekTitle(context)),
+                                          style: TextStyle(
+                                            fontSize: 15.0,
+                                            fontWeight: FontWeight.w600,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onPrimaryContainer,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: _controller.currentWeekId == 51
+                                          ? null
+                                          : () {
+                                              performHapticFeedback(
+                                                  settingsProvider.vibrate);
+                                              setState(() =>
+                                                  _controller.next(context));
+                                            },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12.0, vertical: 11.0),
+                                        child: Icon(
+                                          Icons.keyboard_arrow_right_rounded,
+                                          size: 20.0,
+                                          color: _controller.currentWeekId == 51
+                                              ? Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimaryContainer
+                                                  .withValues(alpha: 0.3)
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimaryContainer,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // More / settings button
+                              IconButton(
+                                splashRadius: 24.0,
+                                onPressed: () {
+                                  performHapticFeedback(
+                                      settingsProvider.vibrate);
+                                  showQuickSettings(context);
+                                },
+                                icon: Icon(Icons.more_horiz_rounded,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer),
                               ),
                             ],
                           ),
                         ),
-                        // More / settings button
-                        IconButton(
-                          splashRadius: 24.0,
-                          onPressed: () {
-                            performHapticFeedback(settingsProvider.vibrate);
-                            showQuickSettings(context);
-                          },
-                          icon: Icon(Icons.more_horiz_rounded,
-                              color: Theme.of(context)
+                        // Day tab bar
+                        if (_tabController.length > 0)
+                          ListenableBuilder(
+                            listenable: _tabController,
+                            builder: (context, _) => TabBar(
+                              controller: _tabController,
+                              dividerColor: Colors.transparent,
+                              labelPadding: EdgeInsets.zero,
+                              labelColor:
+                                  Theme.of(context).colorScheme.secondary,
+                              unselectedLabelColor: Theme.of(context)
                                   .colorScheme
-                                  .onPrimaryContainer),
-                        ),
+                                  .onPrimaryContainer
+                                  .withValues(alpha: 0.65),
+                              labelStyle: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              unselectedLabelStyle: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              indicatorPadding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0, vertical: 6.0),
+                              indicator: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .secondary
+                                    .withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(14.0),
+                              ),
+                              overlayColor: WidgetStateProperty.all(
+                                  const Color(0x00000000)),
+                              splashFactory: NoSplash.splashFactory,
+                              onTap: (_) => performHapticFeedback(
+                                  settingsProvider.vibrate),
+                              padding: const EdgeInsets.fromLTRB(
+                                  12.0, 8.0, 12.0, 14.0),
+                              tabs:
+                                  List.generate(_tabController.length, (index) {
+                                final isToday = _sameDate(
+                                    _controller.days![index].first.date, now);
+                                final label = dayLabels[index];
+                                return Tab(
+                                  height: 50.0,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          label,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: const TextStyle(
+                                            fontSize: 20.0,
+                                            fontWeight: FontWeight.w700,
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2.0),
+                                      Text(
+                                        _controller.days![index].first.date.day
+                                            .toString(),
+                                        style: const TextStyle(
+                                          height: 1.0,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14.0,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3.0),
+                                      SizedBox(
+                                        width: 18.0,
+                                        height: 3.0,
+                                        child: isToday
+                                            ? TodayUnderline(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .secondary)
+                                            : null,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                  // Day tab bar
-                  if (_tabController.length > 0)
-                    ListenableBuilder(
-                      listenable: _tabController,
-                      builder: (context, _) => TabBar(
-                        controller: _tabController,
-                        dividerColor: Colors.transparent,
-                        labelPadding: EdgeInsets.zero,
-                        labelColor: Theme.of(context).colorScheme.secondary,
-                        unselectedLabelColor: Theme.of(context)
-                            .colorScheme
-                            .onPrimaryContainer
-                            .withValues(alpha: 0.65),
-                        labelStyle: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                        ),
-                        unselectedLabelStyle: const TextStyle(
-                          fontWeight: FontWeight.w500,
-                        ),
-                        indicatorSize: TabBarIndicatorSize.tab,
-                        indicatorPadding: const EdgeInsets.symmetric(
-                            horizontal: 8.0, vertical: 6.0),
-                        indicator: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .secondary
-                              .withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14.0),
-                        ),
-                        overlayColor:
-                            WidgetStateProperty.all(const Color(0x00000000)),
-                        splashFactory: NoSplash.splashFactory,
-                        onTap: (_) =>
-                            performHapticFeedback(settingsProvider.vibrate),
-                        padding:
-                            const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 14.0),
-                        tabs: List.generate(_tabController.length, (index) {
-                          final isToday = _sameDate(
-                              _controller.days![index].first.date, now);
-                          final label = dayLabels[index];
-                          return Tab(
-                            height: 50.0,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    label,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: const TextStyle(
-                                      fontSize: 20.0,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.1,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 2.0),
-                                Text(
-                                  _controller.days![index].first.date.day
-                                      .toString(),
-                                  style: const TextStyle(
-                                    height: 1.0,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14.0,
-                                  ),
-                                ),
-                                const SizedBox(height: 3.0),
-                                SizedBox(
-                                  width: 18.0,
-                                  height: 3.0,
-                                  child: isToday
-                                      ? TodayUnderline(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .secondary)
-                                      : null,
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-  const InkStroke(style: InkStyle.still),
-]),
+                ),
+                const InkStroke(style: InkStyle.still),
+              ]),
           // ─── Timetable content ─────────────────────────────────────────
           Expanded(
             child: PageTransitionSwitcher(
@@ -560,14 +577,9 @@ Container(
                                       color: Theme.of(context)
                                           .colorScheme
                                           .secondary,
-                                      child: ListView.builder(
-                                        padding: EdgeInsets.fromLTRB(
-                                            10.0, 8.0, 10.0,
-                                            MediaQuery.of(context).padding.bottom + 8.0),
-                                        physics: const TintaScrollPhysics(),
-                                        itemCount:
-                                            _controller.days![tab].length,
-                                        itemBuilder: (context, index) {
+                                      child: LayoutBuilder(
+                                          builder: (context, box) {
+                                        Widget item(int index, [double? slot]) {
                                           if (_controller.days == null) {
                                             return Container();
                                           }
@@ -591,67 +603,128 @@ Container(
                                                   ? _controller.days![tab]
                                                       [index - 1]
                                                   : null;
-                                          final bool swapDescDay = swapDescPerDay[tab];
+                                          final bool swapDescDay =
+                                              swapDescPerDay[tab];
 
                                           return RepaintBoundary(
                                             child: Column(
                                               children: [
-                                              if (before != null &&
-                                                  settingsProvider.showBreaks &&
-                                                  gapMinutes(before, lesson) !=
-                                                      null)
-                                                Padding(
-                                                  padding: const EdgeInsets.only(
-                                                      left: 50.0,
-                                                      top: 2.0,
-                                                      bottom: 6.0),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.center,
-                                                    children: [
-                                                      Text(
-                                                        '${gapMinutes(before, lesson)} ${'break_minutes'.i18n}',
-                                                        style: TextStyle(
-                                                          fontSize: 11.0,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          color: AppColors.of(
-                                                                  context)
-                                                              .text
-                                                              .withValues(
-                                                                  alpha: 0.5),
-                                                        ),
-                                                      ),
-                                                      if (now.isBefore(lesson.start) &&
-                                                          now.isAfter(before.end)) ...[
-                                                        const SizedBox(width: 6.0),
-                                                        Dot(
-                                                          color: Theme.of(context)
-                                                              .colorScheme
-                                                              .secondary
-                                                              .withValues(alpha: .5),
-                                                          size: 8.0,
-                                                        ),
-                                                      ],
-                                                    ],
-                                                  ),
-                                                ),
-                                              LessonViewable(
-                                                lesson,
-                                                swapDesc: swapDescDay,
-                                                customDesc:
-                                                    customLessonDesc[
-                                                            lesson.id] ??
-                                                        lesson.description,
-                                                showSubTiles:
+                                                if (before != null &&
                                                     settingsProvider
-                                                        .qTimetableSubTiles,
-                                              ),
-                                            ],
+                                                        .showBreaks &&
+                                                    gapMinutes(
+                                                            before, lesson) !=
+                                                        null)
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            left: 50.0,
+                                                            top: 2.0,
+                                                            bottom: 6.0),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Text(
+                                                          '${gapMinutes(before, lesson)} ${'break_minutes'.i18n}',
+                                                          style: TextStyle(
+                                                            fontSize: 11.0,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            color: AppColors.of(
+                                                                    context)
+                                                                .text
+                                                                .withValues(
+                                                                    alpha: 0.5),
+                                                          ),
+                                                        ),
+                                                        if (now.isBefore(
+                                                                lesson.start) &&
+                                                            now.isAfter(before
+                                                                .end)) ...[
+                                                          const SizedBox(
+                                                              width: 6.0),
+                                                          Dot(
+                                                            color: Theme.of(
+                                                                    context)
+                                                                .colorScheme
+                                                                .secondary
+                                                                .withValues(
+                                                                    alpha: .5),
+                                                            size: 8.0,
+                                                          ),
+                                                        ],
+                                                      ],
+                                                    ),
+                                                  ),
+                                                _slot(
+                                                    slot,
+                                                    LessonViewable(
+                                                      fill: slot != null,
+                                                      lesson,
+                                                      swapDesc: swapDescDay,
+                                                      customDesc:
+                                                          customLessonDesc[
+                                                                  lesson.id] ??
+                                                              lesson
+                                                                  .description,
+                                                      showSubTiles:
+                                                          settingsProvider
+                                                              .qTimetableSubTiles,
+                                                    )),
+                                              ],
                                             ),
                                           );
-                                        },
-                                      ),
+                                        }
+
+                                        final day = _controller.days![tab];
+                                        final bottomPad = MediaQuery.of(context)
+                                                .padding
+                                                .bottom +
+                                            8.0;
+                                        // Tömör órarend: the lessons share the
+                                        // screen height (no scrolling), as
+                                        // long as each still gets enough room.
+                                        final slot = context.select<
+                                                    SettingsProvider, bool>(
+                                                (s) => s.compactTimetable) &&
+                                                !isNonSchoolDay(day)
+                                            ? compactSlotHeight(
+                                                available: box.maxHeight -
+                                                    8.0 -
+                                                    bottomPad,
+                                                lessons: day.length,
+                                                breakRows: settingsProvider
+                                                        .showBreaks
+                                                    ? [
+                                                        for (var i = 1;
+                                                            i < day.length;
+                                                            i++)
+                                                          if (gapMinutes(
+                                                                  day[i - 1],
+                                                                  day[i]) !=
+                                                              null)
+                                                            1
+                                                      ].length
+                                                    : 0,
+                                                breakRowHeight: 22.0,
+                                              )
+                                            : null;
+                                        return ListView.builder(
+                                          padding: EdgeInsets.fromLTRB(
+                                              10.0,
+                                              8.0,
+                                              10.0,
+                                              bottomPad),
+                                          physics: const TintaScrollPhysics(
+                                              parent:
+                                                  AlwaysScrollableScrollPhysics()),
+                                          itemCount: day.length,
+                                          itemBuilder: (context, index) =>
+                                              item(index, slot),
+                                        );
+                                      }),
                                     ),
                                   ),
                                 ),
@@ -861,7 +934,6 @@ Container(
 bool _sameDate(DateTime a, DateTime b) =>
     (a.year == b.year && a.month == b.month && a.day == b.day);
 
-
 /// The lessons hidden on every week, each with a "show again" button.
 class _HiddenLessonsSheet extends StatelessWidget {
   const _HiddenLessonsSheet();
@@ -919,4 +991,25 @@ class _HiddenLessonsSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+// MediaQuery's bottom padding already leaves room for the floating menu bar.
+
+Widget _slot(double? height, Widget child) =>
+    height == null ? child : SizedBox(height: height, child: child);
+
+/// Height of one lesson in the screen-filling tömör órarend, or null when
+/// the lessons would get too small (then the list scrolls as before).
+double? compactSlotHeight({
+  required double available,
+  required int lessons,
+  required int breakRows,
+  required double breakRowHeight,
+  double min = 50.0,
+  double max = 96.0,
+}) {
+  if (lessons <= 0 || !available.isFinite) return null;
+  final h = (available - breakRows * breakRowHeight) / lessons;
+  if (h < min) return null;
+  return h > max ? max : h;
 }

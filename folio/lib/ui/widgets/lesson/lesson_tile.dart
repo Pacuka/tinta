@@ -32,6 +32,7 @@ class LessonTile extends StatelessWidget {
     this.padding,
     this.contentPadding,
     this.showSubTiles = true,
+    this.fill = false,
   });
 
   final Lesson lesson;
@@ -44,6 +45,10 @@ class LessonTile extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? contentPadding;
   final bool showSubTiles;
+
+  /// Stretch the card to the height it is given (tömör órarend filling
+  /// the screen). Only with a bounded height, never inside a scroll list.
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +234,8 @@ class LessonTile extends StatelessWidget {
           child: PanelTitle(title: Text(lesson.name)),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment:
+              fill ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
           children: [
             // ── Left sidebar: index + times ──────────────────────────────
             SizedBox(
@@ -299,7 +305,8 @@ class LessonTile extends StatelessWidget {
                             ? 8.0
                             : (compact ? 9.0 : 13.0)),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Subject name + room badge on the same row

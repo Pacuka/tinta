@@ -66,6 +66,10 @@ class NavigationScreenState extends State<NavigationScreen>
 
   bool _onPageScroll(ScrollUpdateNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
+    // Only the finger counts: after a fling the momentum and the bounce at
+    // the ends made the bar grow and shrink again while slowing down.
+    if (n.dragDetails == null) return false;
+    if (n.metrics.pixels > n.metrics.maxScrollExtent) return false;
     final d = n.scrollDelta ?? 0;
     if (n.metrics.pixels <= 40) {
       _scrollRun = 0;

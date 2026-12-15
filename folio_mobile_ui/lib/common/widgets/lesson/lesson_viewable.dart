@@ -31,12 +31,14 @@ class LessonViewable extends StatefulWidget {
     this.swapDesc = false,
     required this.customDesc,
     this.showSubTiles = true,
+    this.fill = false,
   });
 
   final Lesson lesson;
   final bool swapDesc;
   final String customDesc;
   final bool showSubTiles;
+  final bool fill;
 
   @override
   State<LessonViewable> createState() => LessonViewableState();
@@ -66,6 +68,7 @@ class LessonViewableState extends State<LessonViewable> {
       lsn,
       swapDesc: widget.swapDesc,
       showSubTiles: widget.showSubTiles,
+      fill: widget.fill,
       onTap: isEmpty
           ? null
           : () => TimetableLessonPopup.show(context: context, lesson: lsn),
