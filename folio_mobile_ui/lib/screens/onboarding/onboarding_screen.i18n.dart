@@ -49,17 +49,17 @@ extension OnboardingLocalization on String {
               "A kezdőlapon ott vannak a legfrissebb jegyeid, dolgozataid, házijaid és üzeneteid a KRÉTA-ból. Reklám és követés nélkül.",
           "tour_grades_title": "Lásd, hol tartasz",
           "tour_grades_body":
-              "Minden tárgynál az átlagod, alatta az osztály- és az évfolyamátlag. Egy tárgyat megnyitva grafikont is látsz: a szaggatott vonal hónapról hónapra követi az osztályt.",
+              "Minden tárgynál az átlagod, alatta az osztály- és az évfolyamátlag. Egy tárgyat megnyitva grafikont is látsz: a szaggatott vonal hónapról hónapra követi az osztályátlagot.",
           "ob_scholarship_title": "Ösztöndíj-becslés",
           "ob_scholarship_body":
               "Ha technikumba vagy szakképzőbe jársz, a Tinta itt megbecsüli, mennyi ösztöndíjat hozna az átlagod.",
           "ob_scholarship_switch": "Ösztöndíj mutatása",
           "tour_timetable_title": "Az órarended, ahogy neked tetszik",
           "tour_timetable_body":
-              "Egy órát hosszan nyomva minden hétre elrejthetsz. A menüben: tömör nézet, és az órarend átküldése a telefonod naptárába.",
+              "Egy órát hosszan nyomva minden hétre elrejthetsz. A ••• menüben tömör nézetre válthatsz, és az órarendet a telefonod naptárába is átküldheted.",
           "tour_yours_title": "Legyen a tiéd",
           "tour_yours_body":
-              "Beállítások › Megjelenés: témák, üveghatás bármelyikhez, saját Több menü, és a témádat kódként is megoszthatod. Beállítások › Egyéb: a beállításaidat fájlba mentheted.",
+              "A Beállítások › Megjelenés alatt témát választhatsz, bármelyikhez kérhetsz üveghatást, és a témádat kódként is megoszthatod. A Beállítások › Egyéb alatt fájlba mentheted a beállításaidat.",
           "onboarding_again": "Ismerkedés a Tintával",
           "onboarding_again_sub": "Rövid séta az appban",
         },

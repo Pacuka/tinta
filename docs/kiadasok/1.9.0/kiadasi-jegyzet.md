@@ -1,6 +1,6 @@
 # Tinta 1.9: osztályátlag, feljegyzések, saját tárgyak
 
-Élő bemutató bejelentkezés nélkül, beállítások mentése fájlba, üveghatás bármelyik témához, témamegosztás kóddal, osztály- és évfolyamátlag akkor is, ha az iskola elrejtette (hónapról hónapra a grafikonon), új Feljegyzések és Bizonyítványjegyek oldal, saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, elrejthető órák, összesítő több gyerekes szülőknek, ösztöndíj-becslés, jegyek mentése Excelbe, egységes frissítési animáció és sok javítás a tesztelők visszajelzése alapján.
+Élő bemutató bejelentkezés nélkül, beállítások mentése fájlba, üveghatás bármelyik témához, témamegosztás kóddal, osztály- és évfolyamátlag akkor is, ha az iskola elrejtette (hónapról hónapra a grafikonon), új Feljegyzések és Bizonyítványjegyek oldal, saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, elrejthető órák, összesítő többgyerekes szülőknek, ösztöndíj-becslés, jegyek mentése Excelbe, egységes frissítési animáció és sok javítás a tesztelők visszajelzése alapján.
 
 ## Ismerkedés a Tintával
 - **Nézd meg bejelentkezés nélkül:** a bejelentkező képernyőn egy gombbal kipróbálhatod az appot egy kitalált diák adataival. Egy kis kártya öt lépésben végigvezet az igazi oldalakon, a végén pedig egy koppintással bejelentkezhetsz.
