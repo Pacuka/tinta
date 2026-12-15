@@ -201,6 +201,9 @@ class GradeProvider with ChangeNotifier {
     if (DemoData.isDemo(user.id)) {
       await store(DemoData.grades);
       await storeGroupAvg(DemoData.groupAverages);
+      _dktAvg = DemoData.dktAverages;
+      _dktMonthly = DemoData.dktMonthly;
+      notifyListeners();
       return;
     }
 

@@ -1,6 +1,7 @@
 import 'package:folio/models/user.dart';
 import 'package:folio_kreta_api/models/absence.dart';
 import 'package:folio_kreta_api/models/category.dart';
+import 'package:folio_kreta_api/models/dkt_subject_average.dart';
 import 'package:folio_kreta_api/models/exam.dart';
 import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_kreta_api/models/group_average.dart';
@@ -420,6 +421,43 @@ class DemoData {
       ),
     ];
   }
+
+  // Made-up DKT rows (class + year averages, and the class average month by
+  // month) so the demo shows the 1.9 average line and graph like a real
+  // account where the school's DKT data is available.
+  static const _dkt = [
+    // id, class, year, monthly class averages from September
+    ['demo-subject-math', 'Matematika', 4.2, 3.77, [4.05, 4.18, 4.12, 4.2]],
+    ['demo-subject-hun', 'Magyar nyelv és irodalom', 3.8, 3.92, [3.7, 3.86, 3.75, 3.8]],
+    ['demo-subject-hist', 'Történelem', 3.9, 3.81, [4.0, 3.84, 3.95, 3.9]],
+    ['demo-subject-eng', 'Angol nyelv', 4.5, 4.21, [4.38, 4.46, 4.55, 4.5]],
+    ['demo-subject-phy', 'Fizika', 3.6, 3.48, [3.42, 3.55, 3.66, 3.6]],
+    ['demo-subject-bio', 'Biológia', 4.1, 3.97, [4.2, 4.02, 4.1, 4.1]],
+    ['demo-subject-chem', 'Kémia', 3.7, 3.58, [3.55, 3.72, 3.64, 3.7]],
+    ['demo-subject-pe', 'Testnevelés', 4.8, 4.74, [4.85, 4.78, 4.82, 4.8]],
+    ['demo-subject-it', 'Informatika', 4.3, 4.12, [4.15, 4.24, 4.36, 4.3]],
+  ];
+
+  static List<DktSubjectAverage> get dktAverages => [
+        for (final r in _dkt)
+          DktSubjectAverage(
+            subjectId: r[0] as String,
+            subjectName: r[1] as String,
+            classAverage: r[2] as double,
+            yearAverage: r[3] as double,
+          ),
+      ];
+
+  static List<DktMonthlyAverage> get dktMonthly => [
+        for (final r in _dkt)
+          for (var i = 0; i < (r[4] as List).length; i++)
+            DktMonthlyAverage(
+              subjectId: r[0] as String,
+              subjectName: r[1] as String,
+              month: (8 + i) % 12 + 1,
+              classAverage: (r[4] as List)[i] as double,
+            ),
+      ];
 
   static List<GroupAverage> get groupAverages => [
         GroupAverage(uid: 'demo-avg-math', average: 4.2, subject: _subjectMath),
