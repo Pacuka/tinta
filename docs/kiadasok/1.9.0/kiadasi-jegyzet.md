@@ -1,6 +1,16 @@
-# Tinta 1.9 – osztályátlag, feljegyzések, saját tárgyak
+# Tinta 1.9: osztályátlag, feljegyzések, saját tárgyak
 
-Osztály- és évfolyamátlag akkor is, ha az iskola elrejtette, új Feljegyzések és Bizonyítványjegyek oldal, saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, elrejthető órák, összesítő több gyerekes szülőknek, ösztöndíj-becslés, jegyek mentése Excelbe, egységes frissítési animáció és sok javítás a tesztelők visszajelzése alapján.
+Élő bemutató bejelentkezés nélkül, beállítások mentése fájlba, üveghatás bármelyik témához, témamegosztás kóddal, osztály- és évfolyamátlag akkor is, ha az iskola elrejtette (hónapról hónapra a grafikonon), új Feljegyzések és Bizonyítványjegyek oldal, saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, elrejthető órák, összesítő több gyerekes szülőknek, ösztöndíj-becslés, jegyek mentése Excelbe, egységes frissítési animáció és sok javítás a tesztelők visszajelzése alapján.
+
+## Ismerkedés a Tintával
+- **Nézd meg bejelentkezés nélkül:** a bejelentkező képernyőn egy gombbal kipróbálhatod az appot egy kitalált diák adataival. Egy kis kártya öt lépésben végigvezet az igazi oldalakon, a végén pedig egy koppintással bejelentkezhetsz.
+- **Első indításkor** a belépés után megkérdezi, kérsz-e rövid bemutatót. Ha igen, ugyanez a séta jön, csak a saját adataiddal.
+- Bármikor újra megnézheted: Beállítások › Névjegy › **Ismerkedés a Tintával**.
+
+## Mentés, téma, üveg
+- **Beállítások mentése fájlba:** Beállítások › Egyéb. A beállításaid, a profilképed és az átnevezéseid (tárgyak, tanárok, termek, ikonok, színek, elrejtett órák) egy fájlba kerülnek, amit elmenthetsz vagy elküldhetsz magadnak. Újratelepítés után vagy új telefonon a **Visszatöltés fájlból** gombbal minden visszajön. Jegyek, jelszó és belépési adat nincs a fájlban.
+- **Üveghatás bármelyik témához:** Beállítások › Megjelenés › **Üveghatás**. Az áttetsző menüsor és lapok eddig csak az Üveg témában voltak, most bármelyik témához bekapcsolhatod.
+- **Témamegosztás kóddal:** Beállítások › Megjelenés › **Témám megosztása**. A témád egy rövid szöveges kód lesz, amit bárhová elküldhetsz (Discord, Messenger). A másik telefonon a **Téma betöltése kódból** gombbal töltheted be. A kódban csak színek vannak.
 
 ## Tantárgyak a saját ízlésed szerint
 - **Minden tárgy átnevezhető:** azok is, amelyekből még nincs jegyed. Most már minden tárgy és tanár megjelenik a listában, ami az órarendben, a dolgozatoknál, a házi feladatoknál vagy a hiányzásoknál szerepel.
@@ -22,7 +32,7 @@ Ha van olyan órád, amire nem jársz (például csak behívásra van, vagy fel 
 *Megjegyzés: az elérhetőség mentését, a megerősítő levelet és a jogosítvány-jóváhagyást élesben még nem teszteltük, csak próbakörnyezetben.*
 
 ## Osztály- és évfolyamátlag
-A Jegyek oldalon minden tárgy alatt látszik az osztályátlag és az évfolyamátlag, akkor is, ha az iskola a KRÉTA-ban elrejtette. Az adat a Digitális Kollaboratív Térből (DKT) jön, ugyanaz, amit ott a Tanulmányi profilban látsz. Ebből számolja a Tinta az összesített osztályátlagot és a grafikon osztályátlag-vonalát is. Ha nincs ilyen adat (például szülői fióknál), a sor nem jelenik meg.
+A Jegyek oldalon minden tárgy alatt látszik az osztályátlag és az évfolyamátlag, akkor is, ha az iskola a KRÉTA-ban elrejtette. Az adat a Digitális Kollaboratív Térből (DKT) jön, ugyanaz, amit ott a Tanulmányi profilban látsz. Ebből számolja a Tinta az összesített osztályátlagot és a grafikon osztályátlag-vonalát is. Egy tárgyat megnyitva a grafikon szaggatott vonala hónapról hónapra követi az osztályátlagot, így látod, hogyan alakult az osztály a te jegyeiddel együtt. Ha nincs ilyen adat (például szülői fióknál), a sor nem jelenik meg.
 
 ## Ösztöndíj-becslés (technikum, szakképző iskola)
 A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jövőre a mostani átlagod alapján, és mennyi hiányzik a következő sávig. A számítás a 12/2020. Korm. rendelet szerint történik. Ez csak becslés, mert az év végi jegyet a tanár adja. A kártya alapból ki van kapcsolva, a Beállítások › Jegyek alatt, az **Ösztöndíj mutatása** kapcsolóval kapcsolhatod be.
