@@ -3408,6 +3408,7 @@ class SettingsScreenState extends State<SettingsScreen>
           'license',
           'névjegy',
           'about',
+          'ismerkedés',
           'bemutató',
           'tour',
           'einführung'

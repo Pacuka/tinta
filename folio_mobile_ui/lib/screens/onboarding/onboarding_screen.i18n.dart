@@ -24,7 +24,7 @@ extension OnboardingLocalization on String {
           "ob_yours_title": "Make it yours",
           "ob_yours_body":
               "Themes, a glass effect for any of them, and your own Több menu. Share your theme as a code, and save your settings to a file.",
-          "onboarding_again": "Tour",
+          "onboarding_again": "Tinta tour",
           "onboarding_again_sub": "What Tinta can do, in five pages",
         },
         "hu-HU": {
@@ -48,7 +48,7 @@ extension OnboardingLocalization on String {
           "ob_yours_title": "Legyen a tiéd",
           "ob_yours_body":
               "Témák, üveghatás bármelyikhez, és saját Több menü. A témádat kódként megoszthatod, a beállításaidat fájlba mentheted.",
-          "onboarding_again": "Bemutató",
+          "onboarding_again": "Ismerkedés a Tintával",
           "onboarding_again_sub": "Mit tud a Tinta, öt lapon",
         },
         "de-DE": {
@@ -73,7 +73,7 @@ extension OnboardingLocalization on String {
           "ob_yours_title": "Mach es zu deinem",
           "ob_yours_body":
               "Designs, ein Glaseffekt für jedes davon und dein eigenes Több-Menü. Teile dein Design als Code und sichere deine Einstellungen in einer Datei.",
-          "onboarding_again": "Einführung",
+          "onboarding_again": "Tinta kennenlernen",
           "onboarding_again_sub": "Was Tinta kann, auf fünf Seiten",
         },
       };
