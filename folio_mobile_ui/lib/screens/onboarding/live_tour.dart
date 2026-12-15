@@ -50,7 +50,9 @@ class LiveTour {
     TourStep("grades", "tour_grades_title", "tour_grades_body",
         targets: ["grades_avg"]),
     TourStep("grades", "ob_scholarship_title", "ob_scholarship_body",
-        scholarship: true, targets: ["grades_avg", "scholarship"], joinTargets: true),
+        scholarship: true,
+        targets: ["grades_avg", "scholarship"],
+        joinTargets: true),
     TourStep("timetable", "tour_timetable_title", "tour_timetable_body",
         targets: ["timetable_menu"]),
     TourStep("home", "tour_yours_title", "tour_yours_body",
@@ -328,31 +330,38 @@ class _StepBody extends StatelessWidget {
                   color: text.withValues(alpha: .74))),
         ),
         if (step.scholarship)
-          Container(
-            margin: const EdgeInsets.only(top: 10, right: 8),
-            padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: .10),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text("ob_scholarship_switch".obI18n,
-                      style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: text)),
-                ),
-                TintaSwitch(
-                  value: settings.showScholarship,
-                  onChanged: (v) {
-                    HapticFeedback.selectionClick();
-                    settings.update(showScholarship: v);
-                  },
-                  activeColor: accent,
-                ),
-              ],
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              settings.update(showScholarship: !settings.showScholarship);
+            },
+            child: Container(
+              margin: const EdgeInsets.only(top: 10, right: 8),
+              padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: .10),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text("ob_scholarship_switch".obI18n,
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: text)),
+                  ),
+                  TintaSwitch(
+                    value: settings.showScholarship,
+                    onChanged: (v) {
+                      HapticFeedback.selectionClick();
+                      settings.update(showScholarship: v);
+                    },
+                    activeColor: accent,
+                  ),
+                ],
+              ),
             ),
           ),
       ],
@@ -502,8 +511,8 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
       final mq = MediaQuery.of(context);
       final top = mq.padding.top + 12;
       final bottom = root.size.height - mq.padding.bottom - 96;
-      final fits = found.bottom + 14 + cardH <= bottom ||
-          found.top - 14 - cardH >= top;
+      final fits =
+          found.bottom + 14 + cardH <= bottom || found.top - 14 - cardH >= top;
       if (!fits) found = last;
     }
 
