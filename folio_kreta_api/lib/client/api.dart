@@ -31,6 +31,8 @@ class KretaAPI {
   /// Needs the header `X-version: 2`.
   static String dktSubjectAverages(String iss) =>
       "${BaseKreta.kreta(iss)}/dktapi/intezmenyek/tanulok/tanulmanyi/riport/001";
+  static String dktMonthlyAverages(String iss) =>
+      "${BaseKreta.kreta(iss)}/dktapi/intezmenyek/tanulok/tanulmanyi/riport/002";
   static String averages(String iss, String uid) =>
       "${BaseKreta.kreta(iss)}${KretaApiEndpoints.averages}?oktatasiNevelesiFeladatUid=$uid";
   static String timetable(String iss, {DateTime? start, DateTime? end}) =>

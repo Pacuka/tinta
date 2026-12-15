@@ -15,10 +15,34 @@ class GradeGraph extends StatelessWidget {
     this.grades, {
     super.key,
     this.classAvg = 0.0,
+    this.classByMonth = const {},
   });
 
   final List<Grade> grades;
   final double classAvg;
+
+  /// DKT running class average by month (1..12). When there is one, the
+  /// dashed class line follows it under each grade instead of staying flat.
+  final Map<int, double> classByMonth;
+
+  /// Class average for a grade's date: that month, or the last earlier month
+  /// of the school year (Sept → Aug) DKT has a value for.
+  static double? classAvgAt(Map<int, double> byMonth, DateTime date) {
+    if (byMonth.isEmpty) return null;
+    // school-year order: 9,10,11,12,1,...,8
+    int order(int m) => (m + 3) % 12;
+    final target = order(date.month);
+    double? best;
+    int bestOrder = -1;
+    byMonth.forEach((m, v) {
+      final o = order(m);
+      if (o <= target && o > bestOrder) {
+        bestOrder = o;
+        best = v;
+      }
+    });
+    return best;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +68,20 @@ class GradeGraph extends StatelessWidget {
       final avg = AverageHelper.averageEvals(points.sublist(0, i + 1));
       spots.add(FlSpot(i.toDouble(), avg));
     }
+
+    // DKT monthly class line, one spot under each grade.
+    final classSpots = <FlSpot>[];
+    if (showClassAvg && classByMonth.isNotEmpty) {
+      for (int i = 0; i < points.length; i++) {
+        final v = classAvgAt(classByMonth, points[i].date);
+        if (v != null) classSpots.add(FlSpot(i.toDouble(), v.clamp(1.0, 5.0)));
+      }
+    }
+    final monthlyClass = classSpots.length >= 2;
+    // The label shows the newest class value (monthly) or the flat one.
+    final labelAvg = monthlyClass ? classSpots.last.y : classAvg;
+    final classLineColor =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45);
 
     // Grade-color gradient anchored to the ACTUAL data range (not chart height).
     // fl_chart applies the gradient relative to the line's bounding box in
@@ -149,14 +187,13 @@ class GradeGraph extends StatelessWidget {
           ),
           extraLinesData: ExtraLinesData(
             horizontalLines: [
-              if (classAvg >= 1.0 && showClassAvg)
+              if (labelAvg >= 1.0 && showClassAvg)
                 HorizontalLine(
-                  y: classAvg.clamp(1.0, 5.0),
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.45),
-                  strokeWidth: 1.5,
+                  y: labelAvg.clamp(1.0, 5.0),
+                  // Monthly: the dashed bar below draws the line, this one
+                  // only carries the label.
+                  color: monthlyClass ? Colors.transparent : classLineColor,
+                  strokeWidth: monthlyClass ? 0.0 : 1.5,
                   dashArray: [5, 5],
                   // Without a label nobody knows what the dashed line is.
                   label: HorizontalLineLabel(
@@ -172,7 +209,7 @@ class GradeGraph extends StatelessWidget {
                           .withValues(alpha: 0.7),
                     ),
                     labelResolver: (_) {
-                      final v = classAvg.toStringAsFixed(2);
+                      final v = labelAvg.toStringAsFixed(2);
                       final shown = I18n.of(context).locale.languageCode == "en"
                           ? v
                           : v.replaceAll(".", ",");
@@ -183,6 +220,15 @@ class GradeGraph extends StatelessWidget {
             ],
           ),
           lineBarsData: [
+            if (monthlyClass)
+              LineChartBarData(
+                spots: classSpots,
+                isCurved: false,
+                color: classLineColor,
+                barWidth: 1.5,
+                dashArray: [5, 5],
+                dotData: FlDotData(show: false),
+              ),
             LineChartBarData(
               spots: spots,
               isCurved: true,
@@ -203,6 +249,23 @@ class GradeGraph extends StatelessWidget {
               getTooltipColor: (_) =>
                   Theme.of(context).colorScheme.surfaceContainerHighest,
               getTooltipItems: (touchedSpots) => touchedSpots.map((spot) {
+                if (monthlyClass && spot.barIndex == 0) {
+                  final v = spot.y.toStringAsFixed(2);
+                  final shown = I18n.of(context).locale.languageCode == "en"
+                      ? v
+                      : v.replaceAll(".", ",");
+                  return LineTooltipItem(
+                    "${"dkt_class_avg".i18n} $shown",
+                    TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.7),
+                    ),
+                  );
+                }
                 return LineTooltipItem(
                   spot.y.toStringAsFixed(2),
                   TextStyle(

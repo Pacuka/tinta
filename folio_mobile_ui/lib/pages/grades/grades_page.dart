@@ -1201,7 +1201,12 @@ class _SubjectGradesView extends StatelessWidget {
             Panel(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(4, 12, 12, 4),
-                child: GradeGraph(subjectGrades, classAvg: groupAverage),
+                child: GradeGraph(
+                  subjectGrades,
+                  classAvg: groupAverage,
+                  classByMonth: DktMonthlyAverage.classByMonth(
+                      gradeProvider.dktMonthly, subject.id, subject.name),
+                ),
               ),
             ),
           ],

@@ -22,6 +22,7 @@ class GradeProvider with ChangeNotifier {
   List<GroupAverage> _groupAvg = [];
   List<SubjectAverage> _subjectAvg = [];
   List<DktSubjectAverage> _dktAvg = [];
+  List<DktMonthlyAverage> _dktMonthly = [];
   late final SettingsProvider _settings;
   late final UserProvider _user;
   late final DatabaseProvider _database;
@@ -37,6 +38,9 @@ class GradeProvider with ChangeNotifier {
 
   /// Class/year averages from DKT (in memory only, refreshed with grades).
   List<DktSubjectAverage> get dktAverages => _dktAvg;
+
+  /// Monthly running class/year averages from DKT (in memory only).
+  List<DktMonthlyAverage> get dktMonthly => _dktMonthly;
 
   GradeProvider({
     List<Grade> initialGrades = const [],
@@ -86,6 +90,7 @@ class GradeProvider with ChangeNotifier {
 
     // Other account's DKT averages must not show until the next fetch.
     _dktAvg = [];
+    _dktMonthly = [];
 
     // Load grades from the database
     if (userId != null) {
@@ -245,11 +250,20 @@ class GradeProvider with ChangeNotifier {
 
   Future<void> _fetchDktAverages(String iss) async {
     try {
-      final res = await _kreta.getAPI(KretaAPI.dktSubjectAverages(iss),
-          headers: {"X-version": "2"}, optional: true);
-      final list = DktSubjectAverage.listFromResponse(res);
-      if (list.isEmpty && _dktAvg.isEmpty) return;
+      final results = await Future.wait([
+        _kreta.getAPI(KretaAPI.dktSubjectAverages(iss),
+            headers: {"X-version": "2"}, optional: true),
+        _kreta.getAPI(KretaAPI.dktMonthlyAverages(iss),
+            headers: {"X-version": "2"}, optional: true),
+      ]);
+      final list = DktSubjectAverage.listFromResponse(results[0]);
+      final monthly = DktMonthlyAverage.listFromResponse(results[1]);
+      if (list.isEmpty && _dktAvg.isEmpty &&
+          monthly.isEmpty && _dktMonthly.isEmpty) {
+        return;
+      }
       _dktAvg = list;
+      _dktMonthly = monthly;
       notifyListeners();
     } catch (e) {
       print("DKT averages: ${e.runtimeType}");
