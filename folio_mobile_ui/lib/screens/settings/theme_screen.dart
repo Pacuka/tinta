@@ -40,9 +40,8 @@ import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:folio_mobile_ui/screens/settings/submenu/share_theme_popup.dart';
+import 'package:folio_mobile_ui/screens/settings/theme_share.dart';
 import 'theme_screen.i18n.dart';
-import 'package:share_plus/share_plus.dart';
 
 class PremiumCustomAccentColorSetting extends StatefulWidget {
   const PremiumCustomAccentColorSetting({super.key});
@@ -359,14 +358,9 @@ class _PremiumCustomAccentColorSettingState
                           //     ),
                           //   ),
                           // );
-                          if (settings.currentThemeId != '') {
-                            Share.share(
-                              settings.currentThemeId,
-                              subject: 'share_subj_theme'.i18n,
-                            );
-                          } else {
-                            ShareThemeDialog.show(context);
-                          }
+                          // The reFilc theme server is gone: share a text
+                          // code instead (1.9).
+                          await shareThemeCode(context);
                         },
                         icon: Icon(
                           AdaptiveIcons.share,

@@ -76,6 +76,9 @@ import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'package:folio_mobile_ui/common/tinta_switch.dart';
 import 'backup_actions.dart';
 import 'backup_actions.i18n.dart';
+import 'theme_share.dart';
+import 'package:folio_mobile_ui/common/adaptive_icons.dart';
+import 'theme_share.i18n.dart';
 
 class _SettingsSection {
   final String category;
@@ -2533,6 +2536,52 @@ class SettingsScreenState extends State<SettingsScreen>
               setState(() {});
             },
           ),
+        ),
+      ),
+
+      // Theme sharing as a text code, no server (1.9)
+      _SettingsSection(
+        category: 'appearance',
+        searchTerms: [
+          'téma megosztása',
+          'témakód',
+          'kód',
+          'megosztás',
+          'share theme',
+          'theme code',
+          'design teilen',
+        ],
+        widget: SplittedPanel(
+          padding: const EdgeInsets.only(bottom: 14.0, left: 24.0, right: 24.0),
+          cardPadding: const EdgeInsets.all(4.0),
+          children: [
+            Builder(
+              builder: (btnContext) => PanelButton(
+                leading: Icon(AdaptiveIcons.share,
+                    size: 22.0,
+                    color:
+                        AppColors.of(context).text.withValues(alpha: 0.95)),
+                title: _titleWithSub(context, "theme_share".themeI18n,
+                    "theme_share_sub".themeI18n),
+                onPressed: () => shareThemeCode(btnContext),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+              ),
+            ),
+            PanelButton(
+              leading: Icon(Icons.content_paste_rounded,
+                  size: 22.0,
+                  color: AppColors.of(context).text.withValues(alpha: 0.95)),
+              title: _titleWithSub(context, "theme_paste".themeI18n,
+                  "theme_paste_sub".themeI18n),
+              onPressed: () async {
+                await pasteThemeCode(context);
+                if (mounted) setState(() {});
+              },
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(4.0), bottom: Radius.circular(12.0)),
+            ),
+          ],
         ),
       ),
 
