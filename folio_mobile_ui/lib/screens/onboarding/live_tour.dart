@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
-import 'package:folio/theme/glass.dart';
 import 'package:folio_mobile_ui/common/tinta_switch.dart';
 import 'package:provider/provider.dart';
 
@@ -15,7 +14,7 @@ import 'onboarding_screen.i18n.dart';
 const onboardingFeatureKey = 'onboarding';
 
 class TourStep {
-  const TourStep(this.page, this.icon, this.title, this.body,
+  const TourStep(this.page, this.title, this.body,
       {this.scholarship = false, this.targets = const []});
 
   /// LiveTour.target ids to spotlight, the first one on screen wins.
@@ -23,7 +22,6 @@ class TourStep {
 
   /// Navbar page to show behind the card ("home", "grades", "timetable").
   final String page;
-  final IconData icon;
   final String title;
   final String body;
   final bool scholarship;
@@ -43,20 +41,15 @@ class LiveTour {
   static bool demo = false;
 
   static const steps = [
-    TourStep("home", Icons.auto_awesome_rounded, "tour_home_title",
-        "tour_home_body",
+    TourStep("home", "tour_home_title", "tour_home_body",
         targets: ["home_feed"]),
-    TourStep("grades", Icons.insights_rounded, "tour_grades_title",
-        "tour_grades_body",
+    TourStep("grades", "tour_grades_title", "tour_grades_body",
         targets: ["grades_avg"]),
-    TourStep("grades", Icons.school_rounded, "ob_scholarship_title",
-        "ob_scholarship_body",
+    TourStep("grades", "ob_scholarship_title", "ob_scholarship_body",
         scholarship: true, targets: ["scholarship", "grades_avg"]),
-    TourStep("timetable", Icons.view_agenda_rounded, "tour_timetable_title",
-        "tour_timetable_body",
+    TourStep("timetable", "tour_timetable_title", "tour_timetable_body",
         targets: ["timetable_menu"]),
-    TourStep("home", Icons.palette_rounded, "tour_yours_title",
-        "tour_yours_body",
+    TourStep("home", "tour_yours_title", "tour_yours_body",
         targets: ["profile"]),
   ];
 
@@ -86,8 +79,7 @@ class LiveTour {
 }
 
 /// The floating card of one tour step. Follows the theme: the accent tints
-/// the surface, the icon badge and the progress; with glass on it is a
-/// frosted pane like the navbar.
+/// the surface, the progress dots and the button.
 class LiveTourCard extends StatefulWidget {
   const LiveTourCard({
     super.key,
@@ -117,7 +109,6 @@ class _LiveTourCardState extends State<LiveTourCard> {
     final colors = AppColors.of(context);
     final accent = theme.colorScheme.secondary;
     final dark = theme.brightness == Brightness.dark;
-    final glass = isGlassThemeNow(context);
     final base = theme.scaffoldBackgroundColor;
     final surface = Color.alphaBlend(
         accent.withValues(alpha: dark ? .16 : .09),
@@ -149,12 +140,12 @@ class _LiveTourCardState extends State<LiveTourCard> {
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeOutCubic,
               layoutBuilder: (cur, prev) => Stack(
-                  alignment: Alignment.topLeft, children: [...prev, if (cur != null) cur]),
+                  alignment: Alignment.topLeft,
+                  children: [...prev, if (cur != null) cur]),
               transitionBuilder: (child, a) => FadeTransition(
                 opacity: a,
                 child: SlideTransition(
-                  position: Tween(
-                          begin: const Offset(.04, 0), end: Offset.zero)
+                  position: Tween(begin: const Offset(.04, 0), end: Offset.zero)
                       .animate(a),
                   child: child,
                 ),
@@ -240,25 +231,17 @@ class _LiveTourCardState extends State<LiveTourCard> {
     );
 
     final shape = BorderRadius.circular(_radius);
-    Widget card = Container(
+    // A plain surface: the overlay behind it already blurs the page.
+    final card = Container(
       decoration: BoxDecoration(
-        color: glass ? surface.withValues(alpha: dark ? .62 : .70) : surface,
+        color: surface,
         borderRadius: shape,
-        border: Border.fromBorderSide(glass
-            ? glassHairline(context)
-            : BorderSide(
-                color: (dark ? Colors.white : Colors.black)
-                    .withValues(alpha: .06))),
+        border: Border.fromBorderSide(BorderSide(
+            color:
+                (dark ? Colors.white : Colors.black).withValues(alpha: .06))),
       ),
       child: content,
     );
-    if (glass) {
-      card = ClipRRect(
-        borderRadius: shape,
-        child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: card),
-      );
-    }
 
     // Entrance: rises 24 px and fades in once; step changes animate inside.
     return TweenAnimationBuilder<double>(
@@ -267,7 +250,8 @@ class _LiveTourCardState extends State<LiveTourCard> {
       curve: Curves.easeOutCubic,
       builder: (context, t, child) => Opacity(
         opacity: t,
-        child: Transform.translate(offset: Offset(0, 24 * (1 - t)), child: child),
+        child:
+            Transform.translate(offset: Offset(0, 24 * (1 - t)), child: child),
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -314,16 +298,6 @@ class _StepBody extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(step.icon, color: accent, size: 24),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: Text(step.title.obI18n,
                   style: TextStyle(
@@ -525,7 +499,8 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
     final rootBox = _rootKey.currentContext?.findRenderObject() as RenderBox?;
     final size = rootBox?.hasSize == true ? rootBox!.size : mq.size;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final accent = Theme.of(context).colorScheme.secondary;
+    // Reduced motion: jump instead of gliding.
+    final glide = Duration(milliseconds: mq.disableAnimations ? 0 : 420);
 
     // Re-measure the card after this frame (its height changes per step).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -552,9 +527,8 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
         top = above;
       } else {
         // Neither fits whole: the side with more room.
-        top = (bottomLimit - hole.bottom) >= (hole.top - minTop)
-            ? below
-            : above;
+        top =
+            (bottomLimit - hole.bottom) >= (hole.top - minTop) ? below : above;
       }
     }
     top = top.clamp(minTop, maxTop < minTop ? minTop : maxTop);
@@ -576,7 +550,7 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
               onTap: () {},
               child: TweenAnimationBuilder<Rect?>(
                 tween: RectTween(end: holeRect),
-                duration: const Duration(milliseconds: 420),
+                duration: glide,
                 curve: Curves.easeOutCubic,
                 builder: (context, r, _) {
                   final rect = r ?? holeRect;
@@ -586,32 +560,13 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
                         child: ClipPath(
                           clipper: _HoleClipper(rect, 22),
                           child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                             child: ColoredBox(
                                 color: Colors.black
-                                    .withValues(alpha: dark ? .45 : .28)),
+                                    .withValues(alpha: dark ? .40 : .30)),
                           ),
                         ),
                       ),
-                      if (rect.width > 1)
-                        Positioned.fromRect(
-                          rect: rect,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(
-                                    color: accent.withValues(alpha: .9),
-                                    width: 2),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: accent.withValues(alpha: .35),
-                                      blurRadius: 18),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
                     ],
                   );
                 },
@@ -619,7 +574,7 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
             ),
           ),
           AnimatedPositioned(
-            duration: const Duration(milliseconds: 420),
+            duration: glide,
             curve: Curves.easeOutCubic,
             left: 14,
             right: 14,
