@@ -1,6 +1,6 @@
-# Tinta 1.8.3 – saját tárgyak, órarend a naptárban, szülőknek is
+# Tinta 1.9 – osztályátlag, feljegyzések, saját tárgyak
 
-Saját ikon és szín a tantárgyaknak, osztály- és évfolyamátlag, órarend a telefon naptárában, elrejthető órák, összesítő több gyerekes szülőknek, ösztöndíj-becslés, jegyek mentése Excelbe, és javított meglepetésjegyek.
+Osztály- és évfolyamátlag akkor is, ha az iskola elrejtette, új Feljegyzések és Bizonyítványjegyek oldal, saját ikon és szín a tantárgyaknak, órarend a telefon naptárában, elrejthető órák, összesítő több gyerekes szülőknek, ösztöndíj-becslés, jegyek mentése Excelbe, egységes frissítési animáció és sok javítás a tesztelők visszajelzése alapján.
 
 ## Tantárgyak a saját ízlésed szerint
 - **Minden tárgy átnevezhető:** azok is, amelyekből még nincs jegyed. Most már minden tárgy és tanár megjelenik a listában, ami az órarendben, a dolgozatoknál, a házi feladatoknál vagy a hiányzásoknál szerepel.
