@@ -1,5 +1,6 @@
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/pages/records/certificates_page.dart';
 import 'package:folio_mobile_ui/pages/records/kreta_notes_page.dart';
@@ -74,9 +75,7 @@ class MoreMenu extends StatelessWidget {
               performHapticFeedback(settings.vibrate);
               Navigator.of(context).pop();
               Navigator.of(outsideContext, rootNavigator: true).push(
-                CupertinoPageRoute(
-                  builder: (_) => const ProfileScreen(),
-                ),
+                moreMenuRoute(const ProfileScreen()),
               );
             },
             child: Container(
@@ -194,8 +193,7 @@ class MoreMenu extends StatelessWidget {
                               } else {
                                 Navigator.of(outsideContext,
                                         rootNavigator: true)
-                                    .push(CupertinoPageRoute(
-                                        builder: (_) => _buildPage(page)));
+                                    .push(moreMenuRoute(_buildPage(page)));
                               }
                             },
                           ),
@@ -222,7 +220,7 @@ class MoreMenu extends StatelessWidget {
               performHapticFeedback(settings.vibrate);
               Navigator.of(context).pop();
               Navigator.of(outsideContext, rootNavigator: true)
-                  .push(CupertinoPageRoute(builder: (_) => page));
+                  .push(moreMenuRoute(page));
             }
 
             final tiles = <_MenuTile>[
@@ -523,4 +521,24 @@ class _QsTile extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Pages opened from Több. On iPhone the menu bar is Apple's own native
+/// bar; under a normal (opaque) page Flutter drops it from the screen, and
+/// after going back it took about a second to show up again. Here the page
+/// below stays drawn, so the bar is simply still there on return.
+Route<T> moreMenuRoute<T>(Widget page) =>
+    defaultTargetPlatform == TargetPlatform.iOS
+        ? _KeepBarPageRoute<T>(
+            // solid base: some pages paint a see-through background
+            builder: (context) => ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor, child: page))
+        : CupertinoPageRoute<T>(builder: (_) => page);
+
+class _KeepBarPageRoute<T> extends CupertinoPageRoute<T> {
+  _KeepBarPageRoute({required super.builder});
+
+  @override
+  bool get opaque => false;
 }

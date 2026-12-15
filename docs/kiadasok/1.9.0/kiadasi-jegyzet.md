@@ -53,6 +53,7 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 - **Feljegyzések oldal:** a szaktanári és osztályfőnöki feljegyzések, intők és dicséretek mostantól a Több menüben is megnézhetők, hónapok szerint. Eddig csak egy kezdőlapi modulban látszottak.
 - **Félévi és év végi jegyek:** amint az iskola beírja őket, a Több menüben megjelenik a „Bizonyítványjegyek” oldal.
 - **Jegyek fül:** amíg nem választasz tantárgyat, a „Jegyek” fül halvány, és ha rákoppintasz, a képernyő finoman megrázkódik. Tárgy választása után a fülön a tárgy neve áll.
+- **Menüsor iPhone-on:** a Több menüből megnyitott oldalakról (pl. Beállítások) visszalépve a menüsor azonnal ott van, nem tűnik el egy másodpercre.
 - **Menüsor görgetéskor:** ha lefelé görgetsz, a menüsor kicsit összehúzódik, felfelé indulva visszanő.
 - **Menüsor testreszabása:** a Kezdőlap nem vehető ki a menüsorból (áthelyezni lehet), mert nélküle hibásan működött az app.
 - **Hibabejelentés:** a melléklet mellé odaírja, mi az a „tinta-token-naplo.txt” és mire jó.
