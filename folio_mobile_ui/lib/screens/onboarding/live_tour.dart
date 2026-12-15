@@ -15,10 +15,14 @@ const onboardingFeatureKey = 'onboarding';
 
 class TourStep {
   const TourStep(this.page, this.title, this.body,
-      {this.scholarship = false, this.targets = const []});
+      {this.scholarship = false,
+      this.targets = const [],
+      this.joinTargets = false});
 
-  /// LiveTour.target ids to spotlight, the first one on screen wins.
+  /// LiveTour.target ids to spotlight: the first one on screen, or with
+  /// [joinTargets] all of them on screen together in one window.
   final List<String> targets;
+  final bool joinTargets;
 
   /// Navbar page to show behind the card ("home", "grades", "timetable").
   final String page;
@@ -46,7 +50,7 @@ class LiveTour {
     TourStep("grades", "tour_grades_title", "tour_grades_body",
         targets: ["grades_avg"]),
     TourStep("grades", "ob_scholarship_title", "ob_scholarship_body",
-        scholarship: true, targets: ["scholarship", "grades_avg"]),
+        scholarship: true, targets: ["grades_avg", "scholarship"], joinTargets: true),
     TourStep("timetable", "tour_timetable_title", "tour_timetable_body",
         targets: ["timetable_menu"]),
     TourStep("home", "tour_yours_title", "tour_yours_body",
@@ -471,8 +475,9 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
     if (!mounted || gen != _gen) return;
     final root = _rootKey.currentContext?.findRenderObject() as RenderBox?;
     if (root == null || !root.hasSize) return;
-    Rect? found;
-    for (final id in LiveTour.steps[widget.index].targets) {
+    final step = LiveTour.steps[widget.index];
+    Rect? found, last;
+    for (final id in step.targets) {
       final box = LiveTour.targetKey(id)?.currentContext?.findRenderObject()
           as RenderBox?;
       if (box == null || !box.attached || !box.hasSize) continue;
@@ -480,11 +485,28 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
       final screen = Offset.zero & root.size;
       if (r.isEmpty || !screen.overlaps(r)) continue;
       final pad = r.shortestSide < 64 ? 6.0 : 8.0;
-      found = r.inflate(pad).intersect(screen.deflate(4));
-      break;
+      final hit = r.inflate(pad).intersect(screen.deflate(4));
+      if (!step.joinTargets) {
+        found = hit;
+        break;
+      }
+      found = found == null ? hit : found.expandToInclude(hit);
+      last = hit;
     }
     final cardBox = _cardKey.currentContext?.findRenderObject() as RenderBox?;
     final cardH = cardBox?.hasSize == true ? cardBox!.size.height : _cardH;
+
+    // A joined window too tall to fit beside the card (the scholarship card
+    // opened under the average): keep only the last target, the new one.
+    if (step.joinTargets && last != null && found != null) {
+      final mq = MediaQuery.of(context);
+      final top = mq.padding.top + 12;
+      final bottom = root.size.height - mq.padding.bottom - 96;
+      final fits = found.bottom + 14 + cardH <= bottom ||
+          found.top - 14 - cardH >= top;
+      if (!fits) found = last;
+    }
+
     if (found != _hole || cardH != _cardH) {
       setState(() {
         _hole = found;
@@ -493,8 +515,16 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
     }
   }
 
+  bool? _scholarship;
+
   @override
   Widget build(BuildContext context) {
+    final scholarship =
+        context.select<SettingsProvider, bool>((s) => s.showScholarship);
+    if (_scholarship != null && _scholarship != scholarship) {
+      _scheduleMeasure();
+    }
+    _scholarship = scholarship;
     final mq = MediaQuery.of(context);
     final rootBox = _rootKey.currentContext?.findRenderObject() as RenderBox?;
     final size = rootBox?.hasSize == true ? rootBox!.size : mq.size;

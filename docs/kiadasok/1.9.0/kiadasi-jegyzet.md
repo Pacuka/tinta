@@ -49,7 +49,6 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 ## Apróbb újdonságok
 - **Jegyek mentése:** a Beállításokban egy Excelben megnyitható fájlba mentheted az összes jegyedet.
 - **Saját köszöntés:** te írhatod meg, mivel köszönjön a kezdőlap. Például: „Hajrá, {név}!”
-- **DKT gomb a Füzet oldalon:** diákként egy koppintással eléred a Digitális Kollaboratív Teret.
 - **Hírek:** ha fontos tudnivaló van a Tintáról, egyszer, egy ablakban megjelenik az appban.
 - **Keresés a beállításokban:** ékezet nélkül is megtalálja, amit keresel (például: „koszontes”).
 - **Angol és német nyelv:** az értesítések, az iPhone-os élő kártya és a naptárbejegyzések is az app nyelvén jelennek meg.

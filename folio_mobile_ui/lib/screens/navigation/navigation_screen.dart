@@ -87,7 +87,6 @@ class NavigationScreenState extends State<NavigationScreen>
     return false;
   }
 
-
   late NavigationRoute selected;
   List<String> initializers = [];
   // Own key per screen: a shared (singleton) key broke the second
@@ -510,84 +509,99 @@ class NavigationScreenState extends State<NavigationScreen>
             ),
           ],
         ),
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Status bar
-            const StatusBar(),
-
-            // Floating Bottom Navigation Bar
-            ValueListenableBuilder<bool>(
-              valueListenable: _navCompact,
-              builder: (context, compact, child) => AnimatedScale(
-                // scrolling down shrinks the bar a little, up restores it.
-                // Not Apple's native glass bar on iPhone: it follows the
-                // resize with its own spring, so it bounced back and forth.
-                scale: compact && !(Platform.isIOS && isGlassTheme(context))
-                    ? 0.86
-                    : 1.0,
-                alignment: Alignment.bottomCenter,
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                child: child,
-              ),
-              child: Navbar(
-                selectedIndex: selected.index,
-                onSelected: onPageSelected,
-                items: [
-                  ...navbarOrder.map((page) => _buildNavItem(
-                        context,
-                        page: page,
-                        navFirstName: navFirstName,
-                        navUpdateProvider: navUpdateProvider,
-                        user: user,
-                      )),
-                  NavItem(
-                    sfSymbol: 'person.crop.circle',
-                    title: "more".i18n,
-                    // several accounts: the picture is in the home header
-                    // (swipe to switch), so here a plain menu icon
-                    icon: user.getUsers().length > 1
-                        ? Badge(
-                            isLabelVisible: navUpdateProvider.available,
-                            smallSize: 8,
-                            child: Icon(Icons.menu_rounded,
-                                color: Theme.of(context).colorScheme.secondary,
-                                size: 24),
-                          )
-                        : ProfileImage(
-                            name: navFirstName,
-                            backgroundColor:
-                                Theme.of(context).colorScheme.tertiary,
-                            badge: navUpdateProvider.available,
-                            role: user.role,
-                            profilePictureString: user.picture,
-                            gradeStreak: (user.gradeStreak ?? 0) > 1,
-                            radius: 14.0,
-                          ),
-                    activeIcon: user.getUsers().length > 1
-                        ? Badge(
-                            isLabelVisible: navUpdateProvider.available,
-                            smallSize: 8,
-                            child: Icon(Icons.menu_rounded,
-                                color: Theme.of(context).colorScheme.secondary,
-                                size: 24),
-                          )
-                        : ProfileImage(
-                            name: navFirstName,
-                            backgroundColor:
-                                Theme.of(context).colorScheme.tertiary,
-                            badge: navUpdateProvider.available,
-                            role: user.role,
-                            profilePictureString: user.picture,
-                            gradeStreak: (user.gradeStreak ?? 0) > 1,
-                            radius: 14.0,
-                          ),
-                  ),
-                ],
-              ),
+        // During the tour the bar is locked (and dimmed a little): the tour
+        // switches the pages itself.
+        bottomNavigationBar: ValueListenableBuilder<int?>(
+          valueListenable: LiveTour.step,
+          builder: (context, step, child) => IgnorePointer(
+            ignoring: step != null,
+            child: AnimatedOpacity(
+              opacity: step != null ? .55 : 1,
+              duration: const Duration(milliseconds: 200),
+              child: child,
             ),
-          ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Status bar
+              const StatusBar(),
+
+              // Floating Bottom Navigation Bar
+              ValueListenableBuilder<bool>(
+                valueListenable: _navCompact,
+                builder: (context, compact, child) => AnimatedScale(
+                  // scrolling down shrinks the bar a little, up restores it.
+                  // Not Apple's native glass bar on iPhone: it follows the
+                  // resize with its own spring, so it bounced back and forth.
+                  scale: compact && !(Platform.isIOS && isGlassTheme(context))
+                      ? 0.86
+                      : 1.0,
+                  alignment: Alignment.bottomCenter,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  child: child,
+                ),
+                child: Navbar(
+                  selectedIndex: selected.index,
+                  onSelected: onPageSelected,
+                  items: [
+                    ...navbarOrder.map((page) => _buildNavItem(
+                          context,
+                          page: page,
+                          navFirstName: navFirstName,
+                          navUpdateProvider: navUpdateProvider,
+                          user: user,
+                        )),
+                    NavItem(
+                      sfSymbol: 'person.crop.circle',
+                      title: "more".i18n,
+                      // several accounts: the picture is in the home header
+                      // (swipe to switch), so here a plain menu icon
+                      icon: user.getUsers().length > 1
+                          ? Badge(
+                              isLabelVisible: navUpdateProvider.available,
+                              smallSize: 8,
+                              child: Icon(Icons.menu_rounded,
+                                  color:
+                                      Theme.of(context).colorScheme.secondary,
+                                  size: 24),
+                            )
+                          : ProfileImage(
+                              name: navFirstName,
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.tertiary,
+                              badge: navUpdateProvider.available,
+                              role: user.role,
+                              profilePictureString: user.picture,
+                              gradeStreak: (user.gradeStreak ?? 0) > 1,
+                              radius: 14.0,
+                            ),
+                      activeIcon: user.getUsers().length > 1
+                          ? Badge(
+                              isLabelVisible: navUpdateProvider.available,
+                              smallSize: 8,
+                              child: Icon(Icons.menu_rounded,
+                                  color:
+                                      Theme.of(context).colorScheme.secondary,
+                                  size: 24),
+                            )
+                          : ProfileImage(
+                              name: navFirstName,
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.tertiary,
+                              badge: navUpdateProvider.available,
+                              role: user.role,
+                              profilePictureString: user.picture,
+                              gradeStreak: (user.gradeStreak ?? 0) > 1,
+                              radius: 14.0,
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
