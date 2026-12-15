@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/custom_snack_bar.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:flutter_custom_tabs/flutter_custom_tabs.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
@@ -92,19 +93,20 @@ class _MessagePopupState extends State<MessagePopup> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) {
-      messenger.showSnackBar(SnackBar(content: Text("action_failed".i18n)));
+      messenger.showSnackBar(CustomSnackBar(
+          context: context, content: Text("action_failed".i18n)));
       return;
     }
-    Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(
+    final bar = CustomSnackBar(
+      context: context,
       content: Text((trash ? "trashed" : "restored").i18n),
-      action: trash
-          ? SnackBarAction(
-              label: "undo".i18n,
-              onPressed: () => provider.setTrashed([message], trash: false),
-            )
+      actionLabel: trash ? "undo".i18n : null,
+      onAction: trash
+          ? () => provider.setTrashed([message], trash: false)
           : null,
-    ));
+    );
+    Navigator.of(context).pop();
+    messenger.showSnackBar(bar);
   }
 
   Future<void> _deleteForever() async {
@@ -142,7 +144,8 @@ class _MessagePopupState extends State<MessagePopup> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) {
-      messenger.showSnackBar(SnackBar(content: Text("action_failed".i18n)));
+      messenger.showSnackBar(CustomSnackBar(
+          context: context, content: Text("action_failed".i18n)));
       return;
     }
     Navigator.of(context).pop();

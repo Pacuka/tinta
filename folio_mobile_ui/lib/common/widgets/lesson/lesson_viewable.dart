@@ -21,6 +21,7 @@ import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.da
 import 'package:folio_mobile_ui/common/round_border_icon.dart';
 import 'package:folio/ui/widgets/lesson/lesson_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/custom_snack_bar.dart';
 import 'package:folio/theme/glass.dart';
 import 'lesson_view.i18n.dart';
 
@@ -582,12 +583,12 @@ class _HideLessonButton extends StatelessWidget {
           final key = SubjectExtras.hiddenKey(lesson);
           Navigator.of(context).pop();
           await timetable.hideLesson(lesson, label);
-          messenger.showSnackBar(SnackBar(
+          if (!outsideContext.mounted) return;
+          messenger.showSnackBar(CustomSnackBar(
+            context: outsideContext,
             content: Text("lesson_hidden".i18n.fill([label])),
-            action: SnackBarAction(
-              label: "undo".i18n,
-              onPressed: () => timetable.unhideLesson(key),
-            ),
+            actionLabel: "undo".i18n,
+            onAction: () => timetable.unhideLesson(key),
           ));
         },
         child: Padding(
