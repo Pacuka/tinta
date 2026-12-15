@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:folio/models/settings.dart';
-import 'package:folio/theme/colors/accent.dart';
 import 'package:folio/theme/glass_settings.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
@@ -9,8 +8,7 @@ import 'package:provider/provider.dart';
 /// counts as "not glass".
 bool _glass(BuildContext context) {
   try {
-    return Provider.of<SettingsProvider>(context).accentColor ==
-        AccentColor.uveg;
+    return Provider.of<SettingsProvider>(context).glassOn;
   } on ProviderNotFoundException {
     return false;
   }

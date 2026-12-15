@@ -2536,6 +2536,65 @@ class SettingsScreenState extends State<SettingsScreen>
         ),
       ),
 
+      // Glass effect with any theme (Üveg has it always) (1.9)
+      _SettingsSection(
+        category: 'appearance',
+        searchTerms: [
+          'üveg',
+          'üveghatás',
+          'áttetsző',
+          'glass',
+          'liquid glass',
+          'glas',
+        ],
+        widget: Builder(builder: (context) {
+          final isUveg = settings.accentColor == AccentColor.uveg;
+          final on = settings.glassOn;
+          void toggle(bool v) {
+            _haptic();
+            settings.update(glassEffect: v);
+            setState(() {});
+          }
+
+          return SplittedPanel(
+            padding:
+                const EdgeInsets.only(bottom: 14.0, left: 24.0, right: 24.0),
+            cardPadding: const EdgeInsets.all(4.0),
+            isSeparated: false,
+            children: [
+              PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                onPressed: isUveg ? null : () => toggle(!settings.glassEffect),
+                title: DefaultTextStyle.merge(
+                  style: TextStyle(
+                      color: AppColors.of(context)
+                          .text
+                          .withValues(alpha: on ? .95 : .25)),
+                  child: _titleWithSub(
+                      context,
+                      "glass_effect".i18n,
+                      isUveg
+                          ? "glass_effect_uveg".i18n
+                          : "glass_effect_sub".i18n),
+                ),
+                leading: Icon(Icons.blur_on_rounded,
+                    size: 22.0,
+                    color: AppColors.of(context)
+                        .text
+                        .withValues(alpha: on ? .95 : .25)),
+                trailing: TintaSwitch(
+                  onChanged: isUveg ? null : toggle,
+                  value: on,
+                  activeColor: Theme.of(context).colorScheme.secondary,
+                ),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12.0), bottom: Radius.circular(12.0)),
+              ),
+            ],
+          );
+        }),
+      ),
+
       // Shadow effect
       _SettingsSection(
         category: 'appearance',

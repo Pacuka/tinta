@@ -3,17 +3,17 @@ import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/accent.dart';
 import 'package:provider/provider.dart';
 
-/// True while the "Üveg" (Liquid Glass-like) theme is selected. Everything
-/// glassy is gated by this, so other themes stay untouched.
+/// True while the glass look is on: the "Üveg" (Liquid Glass-like) theme, or
+/// the "Üveghatás" switch with any other theme. Everything glassy is gated by
+/// this, so with the switch off other themes stay untouched.
 bool isGlassTheme(BuildContext context) =>
-    Provider.of<SettingsProvider>(context).accentColor == AccentColor.uveg;
+    Provider.of<SettingsProvider>(context).glassOn;
 
 /// [isGlassTheme] for callbacks (no listening). A tree without settings
 /// (some widget tests) counts as "not glass".
 bool isGlassThemeNow(BuildContext context) {
   try {
-    return Provider.of<SettingsProvider>(context, listen: false).accentColor ==
-        AccentColor.uveg;
+    return Provider.of<SettingsProvider>(context, listen: false).glassOn;
   } on ProviderNotFoundException {
     return false;
   }

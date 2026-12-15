@@ -2,7 +2,6 @@ import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/models/settings.dart';
-import 'package:folio/theme/colors/accent.dart';
 import 'package:provider/provider.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 
@@ -10,8 +9,7 @@ import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 /// widget tests) counts as "not glass".
 bool _glass(BuildContext context) {
   try {
-    return Provider.of<SettingsProvider>(context, listen: false).accentColor ==
-        AccentColor.uveg;
+    return Provider.of<SettingsProvider>(context, listen: false).glassOn;
   } on ProviderNotFoundException {
     return false;
   }
