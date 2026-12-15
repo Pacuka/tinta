@@ -1446,7 +1446,9 @@ class SettingsScreenState extends State<SettingsScreen>
                                 future: futureRelease,
                                 builder: (context, snapshot) {
                                   final version = snapshot.hasData
-                                      ? 'v${snapshot.data!['version']}+${snapshot.data!['build_number']}'
+                                      // the "+17" build number only confused
+                                      // people; it goes in bug reports
+                                      ? 'v${snapshot.data!['version']}'
                                       : '...';
                                   return Container(
                                     padding: const EdgeInsets.symmetric(

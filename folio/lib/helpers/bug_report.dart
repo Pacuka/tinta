@@ -27,7 +27,10 @@ String bugReportText({
       "Tinta $appVersion ($build)",
       "$device, $os",
       if (hasLog)
-        "Mellékelve: a belépés frissítéseinek naplója (nincs benne jelszó, név vagy kulcs).",
+        "Mellékelve: tinta-token-naplo.txt. Ebből látszik, mikor és sikeresen "
+            "frissítette-e a Tinta a KRÉTA-belépést, így kideríthető, ha "
+            "magától kijelentkeztet. Nincs benne jelszó, név vagy kulcs, csak "
+            "időpontok és 6 jeles ujjlenyomatok.",
       "Küldd el a hello@tintaapp.hu címre, vagy írj Discordon.",
     ].join("\n");
 

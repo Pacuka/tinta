@@ -13,7 +13,7 @@ void main() {
     expect(t, contains("Tinta 1.8.1 (15)"));
     expect(t, contains("Xiaomi 22101316G, Android 16"));
     expect(t, contains("hello@tintaapp.hu"));
-    expect(t, contains("napló"));
+    expect(t, contains("tinta-token-naplo.txt"));
   });
 
   test('no log file: says nothing about an attachment', () {
@@ -23,7 +23,7 @@ void main() {
         device: "iPhone",
         os: "iOS 18",
         hasLog: false);
-    expect(t, isNot(contains("napló")));
+    expect(t, isNot(contains("tinta-token-naplo.txt")));
   });
 
   test('subject carries the version', () {

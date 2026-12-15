@@ -55,6 +55,8 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 - **Jegyek fül:** amíg nem választasz tantárgyat, a „Jegyek” fül halvány, és ha rákoppintasz, a képernyő finoman megrázkódik. Tárgy választása után a fülön a tárgy neve áll.
 - **Menüsor görgetéskor:** ha lefelé görgetsz, a menüsor kicsit összehúzódik, felfelé indulva visszanő.
 - **Menüsor testreszabása:** a Kezdőlap nem vehető ki a menüsorból (áthelyezni lehet), mert nélküle hibásan működött az app.
+- **Hibabejelentés:** a melléklet mellé odaírja, mi az a „tinta-token-naplo.txt” és mire jó.
+- **Verziószám:** a Beállítások alján csak a verzió látszik (pl. v1.8.3), a belső buildszám („+17”) nem.
 - **Görgetés az egész appban:** a listákat (Jegyek, Beállítások stb.) már nem lehet többszöri gyors húzással messzire, üresre tolni, se felfelé, se lefelé. A kis rugózás és a lehúzós frissítés megmaradt.
 - **Hiányzások:** a százalék minden tárgynál látszik, nem csak azoknál, amelyek ezen a héten már voltak. A tárgy lapja lehúzással is bezárható.
 - **iPhone-ikonok:** iPhone-on a megosztás és a „több” gomb az Apple-féle ikont használja, a menüsor ikonjai kisebbek, a kiválasztott pedig kitöltött.
