@@ -2877,32 +2877,61 @@ class SettingsScreenState extends State<SettingsScreen>
                   setState(() => _tempRounding = null);
                 },
               ),
-              PanelButton(
-                padding: const EdgeInsets.only(left: 14.0, right: 6.0),
-                onPressed: () {
-                  settings.update(graphClassAvg: !settings.graphClassAvg);
-                  setState(() {});
-                },
-                title: Text("graph_class_avg".i18n,
-                    style: TextStyle(
-                        color: AppColors.of(context).text.withValues(
-                            alpha: settings.graphClassAvg ? .95 : .25))),
-                leading: Icon(Icons.bar_chart_rounded,
-                    size: 22.0,
-                    color: AppColors.of(context)
-                        .text
-                        .withValues(alpha: settings.graphClassAvg ? .95 : .25)),
-                trailing: TintaSwitch(
-                  onChanged: (v) {
-                    _haptic();
-                    settings.update(graphClassAvg: v);
-                  },
-                  value: settings.graphClassAvg,
-                  activeColor: Theme.of(context).colorScheme.secondary,
-                ),
-                borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
-              ),
+              Builder(builder: (context) {
+                // No official and no DKT class average: nothing to draw, so
+                // the switch is greyed out and says why.
+                final gp = Provider.of<GradeProvider>(context);
+                final available = gp.groupAverages.isNotEmpty ||
+                    gp.dktAverages.any((a) => a.classAverage != null);
+                final on = settings.graphClassAvg && available;
+                return PanelButton(
+                  padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                  onPressed: available
+                      ? () {
+                          settings.update(
+                              graphClassAvg: !settings.graphClassAvg);
+                          setState(() {});
+                        }
+                      : null,
+                  title: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("graph_class_avg".i18n,
+                          style: TextStyle(
+                              color: AppColors.of(context)
+                                  .text
+                                  .withValues(alpha: on ? .95 : .25))),
+                      if (!available)
+                        Text("graph_class_avg_none".i18n,
+                            style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.of(context)
+                                    .text
+                                    .withValues(alpha: .45))),
+                    ],
+                  ),
+                  leading: Icon(Icons.bar_chart_rounded,
+                      size: 22.0,
+                      color: AppColors.of(context)
+                          .text
+                          .withValues(alpha: on ? .95 : .25)),
+                  trailing: Opacity(
+                    opacity: available ? 1 : 0.4,
+                    child: TintaSwitch(
+                      onChanged: available
+                          ? (v) {
+                              _haptic();
+                              settings.update(graphClassAvg: v);
+                            }
+                          : null,
+                      value: on,
+                      activeColor: Theme.of(context).colorScheme.secondary,
+                    ),
+                  ),
+                  borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
+                );
+              }),
               PanelButton(
                 padding: const EdgeInsets.only(left: 14.0, right: 6.0),
                 onPressed: () {

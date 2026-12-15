@@ -414,8 +414,12 @@ class NavigationScreenState extends State<NavigationScreen>
             ValueListenableBuilder<bool>(
               valueListenable: _navCompact,
               builder: (context, compact, child) => AnimatedScale(
-                // scrolling down shrinks the bar a little, up restores it
-                scale: compact ? 0.86 : 1.0,
+                // scrolling down shrinks the bar a little, up restores it.
+                // Not Apple's native glass bar on iPhone: it follows the
+                // resize with its own spring, so it bounced back and forth.
+                scale: compact && !(Platform.isIOS && isGlassTheme(context))
+                    ? 0.86
+                    : 1.0,
                 alignment: Alignment.bottomCenter,
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,

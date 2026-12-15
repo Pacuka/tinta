@@ -49,7 +49,7 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 ## Javítások
 - **Üveg téma:** az órarend és a Füzet hárompöttyös menüjének nem volt háttere, ezért nehéz volt olvasni.
 - **Fekvő telefon:** nincs többé szürke sáv a két oldalon.
-- **Osztályátlag a grafikonon:** a kapcsoló eddig nem hatott a Jegyek grafikonjára. Mostantól igen, és a szaggatott vonal mellett ott áll, hogy ez az osztályátlag.
+- **Osztályátlag a grafikonon:** a kapcsoló eddig nem hatott a Jegyek grafikonjára. Mostantól igen, és a szaggatott vonal mellett ott áll, hogy ez az osztályátlag. Ha az iskolából nincs osztályátlag, a kapcsoló szürke, és ki is írja, miért.
 - **Feljegyzések oldal:** a szaktanári és osztályfőnöki feljegyzések, intők és dicséretek mostantól a Több menüben is megnézhetők, hónapok szerint. Eddig csak egy kezdőlapi modulban látszottak.
 - **Félévi és év végi jegyek:** amint az iskola beírja őket, a Több menüben megjelenik a „Bizonyítványjegyek” oldal.
 - **Jegyek fül:** amíg nem választasz tantárgyat, a „Jegyek” fül halvány, és ha rákoppintasz, a képernyő finoman megrázkódik. Tárgy választása után a fülön a tárgy neve áll.
