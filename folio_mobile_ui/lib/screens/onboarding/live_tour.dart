@@ -16,7 +16,10 @@ const onboardingFeatureKey = 'onboarding';
 
 class TourStep {
   const TourStep(this.page, this.icon, this.title, this.body,
-      {this.scholarship = false});
+      {this.scholarship = false, this.targets = const []});
+
+  /// LiveTour.target ids to spotlight, the first one on screen wins.
+  final List<String> targets;
 
   /// Navbar page to show behind the card ("home", "grades", "timetable").
   final String page;
@@ -41,17 +44,30 @@ class LiveTour {
 
   static const steps = [
     TourStep("home", Icons.auto_awesome_rounded, "tour_home_title",
-        "tour_home_body"),
+        "tour_home_body",
+        targets: ["home_feed"]),
     TourStep("grades", Icons.insights_rounded, "tour_grades_title",
-        "tour_grades_body"),
+        "tour_grades_body",
+        targets: ["grades_avg"]),
     TourStep("grades", Icons.school_rounded, "ob_scholarship_title",
         "ob_scholarship_body",
-        scholarship: true),
+        scholarship: true, targets: ["scholarship", "grades_avg"]),
     TourStep("timetable", Icons.view_agenda_rounded, "tour_timetable_title",
-        "tour_timetable_body"),
+        "tour_timetable_body",
+        targets: ["timetable_menu"]),
     TourStep("home", Icons.palette_rounded, "tour_yours_title",
-        "tour_yours_body"),
+        "tour_yours_body",
+        targets: ["profile"]),
   ];
+
+  static final Map<String, GlobalKey> _targets = {};
+
+  /// Marks [child] as a spotlight target of the tour (a plain wrapper
+  /// otherwise).
+  static Widget target(String id, Widget child) =>
+      KeyedSubtree(key: _targets.putIfAbsent(id, GlobalKey.new), child: child);
+
+  static GlobalKey? targetKey(String id) => _targets[id];
 
   static void start({bool demo = false}) {
     LiveTour.demo = demo;
@@ -424,4 +440,221 @@ class _PressScaleState extends State<_PressScale> {
       ),
     );
   }
+}
+
+/// The whole tour layer: the screen is blurred and dimmed except a rounded
+/// window over the step's target, and the card sits next to that window
+/// (below it when there is room, otherwise above). Both glide to the next
+/// target when the step changes.
+class LiveTourOverlay extends StatefulWidget {
+  const LiveTourOverlay({
+    super.key,
+    required this.index,
+    required this.onNext,
+    required this.onBack,
+    required this.onClose,
+  });
+
+  final int index;
+  final VoidCallback onNext;
+  final VoidCallback onBack;
+  final VoidCallback onClose;
+
+  @override
+  State<LiveTourOverlay> createState() => _LiveTourOverlayState();
+}
+
+class _LiveTourOverlayState extends State<LiveTourOverlay> {
+  final _rootKey = GlobalKey();
+  final _cardKey = GlobalKey();
+  Rect? _hole;
+  double _cardH = 240;
+  int _gen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleMeasure();
+  }
+
+  @override
+  void didUpdateWidget(LiveTourOverlay old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) _scheduleMeasure();
+  }
+
+  /// The page under the overlay may still be switching or loading, so the
+  /// target is measured a few times after a step change.
+  void _scheduleMeasure() {
+    final gen = ++_gen;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure(gen));
+    for (final ms in [150, 400, 800]) {
+      Future.delayed(Duration(milliseconds: ms), () => _measure(gen));
+    }
+  }
+
+  void _measure(int gen) {
+    if (!mounted || gen != _gen) return;
+    final root = _rootKey.currentContext?.findRenderObject() as RenderBox?;
+    if (root == null || !root.hasSize) return;
+    Rect? found;
+    for (final id in LiveTour.steps[widget.index].targets) {
+      final box = LiveTour.targetKey(id)?.currentContext?.findRenderObject()
+          as RenderBox?;
+      if (box == null || !box.attached || !box.hasSize) continue;
+      final r = root.globalToLocal(box.localToGlobal(Offset.zero)) & box.size;
+      final screen = Offset.zero & root.size;
+      if (r.isEmpty || !screen.overlaps(r)) continue;
+      final pad = r.shortestSide < 64 ? 6.0 : 8.0;
+      found = r.inflate(pad).intersect(screen.deflate(4));
+      break;
+    }
+    final cardBox = _cardKey.currentContext?.findRenderObject() as RenderBox?;
+    final cardH = cardBox?.hasSize == true ? cardBox!.size.height : _cardH;
+    if (found != _hole || cardH != _cardH) {
+      setState(() {
+        _hole = found;
+        _cardH = cardH;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final rootBox = _rootKey.currentContext?.findRenderObject() as RenderBox?;
+    final size = rootBox?.hasSize == true ? rootBox!.size : mq.size;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = Theme.of(context).colorScheme.secondary;
+
+    // Re-measure the card after this frame (its height changes per step).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final b = _cardKey.currentContext?.findRenderObject() as RenderBox?;
+      if (mounted && b != null && b.hasSize && b.size.height != _cardH) {
+        setState(() => _cardH = b.size.height);
+      }
+    });
+
+    final hole = _hole;
+    final minTop = mq.padding.top + 12;
+    // Keep the card clear of the navbar at the bottom.
+    final bottomLimit = size.height - mq.padding.bottom - 96;
+    final maxTop = bottomLimit - _cardH;
+    double top;
+    if (hole == null) {
+      top = (size.height - _cardH) / 2;
+    } else {
+      final below = hole.bottom + 14;
+      final above = hole.top - 14 - _cardH;
+      if (below <= maxTop) {
+        top = below;
+      } else if (above >= minTop) {
+        top = above;
+      } else {
+        // Neither fits whole: the side with more room.
+        top = (bottomLimit - hole.bottom) >= (hole.top - minTop)
+            ? below
+            : above;
+      }
+    }
+    top = top.clamp(minTop, maxTop < minTop ? minTop : maxTop);
+
+    final holeRect = hole ??
+        Rect.fromCenter(
+            center: Offset(size.width / 2, top + _cardH / 2),
+            width: 0,
+            height: 0);
+
+    return SizedBox.expand(
+      key: _rootKey,
+      child: Stack(
+        children: [
+          // Blur + dim with a window; taps on the page are held back.
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {},
+              child: TweenAnimationBuilder<Rect?>(
+                tween: RectTween(end: holeRect),
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.easeOutCubic,
+                builder: (context, r, _) {
+                  final rect = r ?? holeRect;
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ClipPath(
+                          clipper: _HoleClipper(rect, 22),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                            child: ColoredBox(
+                                color: Colors.black
+                                    .withValues(alpha: dark ? .45 : .28)),
+                          ),
+                        ),
+                      ),
+                      if (rect.width > 1)
+                        Positioned.fromRect(
+                          rect: rect,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                    color: accent.withValues(alpha: .9),
+                                    width: 2),
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: accent.withValues(alpha: .35),
+                                      blurRadius: 18),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 420),
+            curve: Curves.easeOutCubic,
+            left: 14,
+            right: 14,
+            top: top,
+            child: LiveTourCard(
+              key: _cardKey,
+              index: widget.index,
+              onNext: widget.onNext,
+              onBack: widget.onBack,
+              onClose: widget.onClose,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HoleClipper extends CustomClipper<Path> {
+  _HoleClipper(this.hole, this.radius);
+  final Rect hole;
+  final double radius;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size);
+    if (hole.width > 1) {
+      path.addRRect(RRect.fromRectAndRadius(hole, Radius.circular(radius)));
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_HoleClipper old) =>
+      old.hole != hole || old.radius != radius;
 }

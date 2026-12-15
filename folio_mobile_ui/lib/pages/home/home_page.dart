@@ -28,6 +28,7 @@ import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/api/providers/status_provider.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:folio_kreta_api/models/week.dart';
+import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
 import 'package:folio_mobile_ui/common/empty.dart';
 import 'package:folio_mobile_ui/common/filter_bar.dart';
 import 'package:folio_mobile_ui/common/widgets/update/update_dialog.dart';
@@ -245,7 +246,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
             const InkStroke(
                 padding: EdgeInsets.fromLTRB(24.0, 0, 24.0, 4.0),
                 motionKey: "home"),
-            bar,
+            LiveTour.target("home_feed", bar),
           ],
         ),
       );
@@ -335,7 +336,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             centerTitle: false,
                             titleSpacing: 0.0,
                             // several accounts: swipe the picture to switch
-                            actions: const [AccountSwipeAvatar()],
+                            actions: [LiveTour.target("profile", const AccountSwipeAvatar())],
                             // Welcome text
                             title: Padding(
                               padding:

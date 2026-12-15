@@ -500,47 +500,11 @@ class NavigationScreenState extends State<NavigationScreen>
               builder: (context, i, _) => i == null
                   ? const SizedBox.shrink()
                   : Positioned.fill(
-                      child: Stack(
-                        children: [
-                          // Soft fade under the card so it reads on any page
-                          // (does not block taps on the page above it).
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            height: MediaQuery.of(context).size.height * .5,
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      Theme.of(context)
-                                          .scaffoldBackgroundColor
-                                          .withValues(alpha: 0),
-                                      Theme.of(context)
-                                          .scaffoldBackgroundColor
-                                          .withValues(alpha: .85),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: 14,
-                            right: 14,
-                            bottom:
-                                100 + MediaQuery.of(context).padding.bottom,
-                            child: LiveTourCard(
-                              index: i,
-                              onNext: () => LiveTour.step.value = i + 1,
-                              onBack: () => LiveTour.step.value = i - 1,
-                              onClose: _closeTour,
-                            ),
-                          ),
-                        ],
+                      child: LiveTourOverlay(
+                        index: i,
+                        onNext: () => LiveTour.step.value = i + 1,
+                        onBack: () => LiveTour.step.value = i - 1,
+                        onClose: _closeTour,
                       ),
                     ),
             ),

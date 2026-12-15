@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio/helpers/average_helper.dart';
@@ -636,7 +637,9 @@ class _SubjectsTab extends StatelessWidget {
           // bukás csak az egész évre értelmes, egy 30 napos átlagra nem
           if (periodDays == 0) FailWarning(subjectAvgs: subjectAvgMap),
           // ösztöndíj-becslés: csak az egész év átlaga számít
-          if (periodDays == 0) ScholarshipCard(average: subjectAvg),
+          if (periodDays == 0)
+            LiveTour.target(
+                "scholarship", ScholarshipCard(average: subjectAvg)),
           const SizedBox(height: 8),
           if (subjects.isEmpty)
             Padding(
@@ -780,7 +783,7 @@ class _HeroCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Container(
+      child: LiveTour.target("grades_avg", Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primaryContainer,
           borderRadius: BorderRadius.circular(28),
@@ -913,7 +916,7 @@ class _HeroCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
+import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/bottom_sheet_menu.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
 import 'package:folio_mobile_ui/common/dot.dart';
@@ -433,17 +434,20 @@ class TimetablePageState extends State<TimetablePage>
                                 ),
                               ),
                               // More / settings button
-                              IconButton(
-                                splashRadius: 24.0,
-                                onPressed: () {
-                                  performHapticFeedback(
-                                      settingsProvider.vibrate);
-                                  showQuickSettings(context);
-                                },
-                                icon: Icon(Icons.more_horiz_rounded,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimaryContainer),
+                              LiveTour.target(
+                                "timetable_menu",
+                                IconButton(
+                                  splashRadius: 24.0,
+                                  onPressed: () {
+                                    performHapticFeedback(
+                                        settingsProvider.vibrate);
+                                    showQuickSettings(context);
+                                  },
+                                  icon: Icon(Icons.more_horiz_rounded,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer),
+                                ),
                               ),
                             ],
                           ),
