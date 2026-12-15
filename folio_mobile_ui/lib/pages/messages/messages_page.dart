@@ -12,6 +12,7 @@ import 'package:folio_mobile_ui/common/empty.dart';
 import 'package:folio/ui/filter/sort.dart';
 import 'package:folio_mobile_ui/common/widgets/message/message_viewable.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
@@ -295,7 +296,7 @@ Container(
 
     return Padding(
       padding: const EdgeInsets.only(top: 12.0),
-      child: RefreshIndicator.adaptive(
+      child: TintaRefresh(
         color: Theme.of(context).colorScheme.secondary,
         onRefresh: () {
           return Future.wait([

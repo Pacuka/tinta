@@ -1,5 +1,6 @@
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_kreta_api/models/consulting_hour.dart';
 import 'package:folio_kreta_api/providers/consulting_provider.dart';
 import 'package:folio_mobile_ui/common/empty.dart';
@@ -77,7 +78,7 @@ class _ConsultingPageState extends State<ConsultingPage> {
           ),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator.adaptive(
+            child: TintaRefresh(
               color: scheme.secondary,
               onRefresh: provider.fetch,
               child: _body(context, provider),

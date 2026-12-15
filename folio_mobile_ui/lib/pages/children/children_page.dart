@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/helpers/children_overview.dart';
@@ -88,7 +89,7 @@ class _ChildrenPageState extends State<ChildrenPage> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
+        child: TintaRefresh(
           onRefresh: _refresh,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),

@@ -1,10 +1,9 @@
-import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/utils/format.dart';
 import 'package:folio_kreta_api/models/message.dart';
 import 'package:folio_mobile_ui/common/round_border_icon.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:folio/utils/presentation.dart';
 
 class MessageTile extends StatelessWidget {
   const MessageTile(
@@ -69,10 +68,7 @@ class MessageTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        !Provider.of<SettingsProvider>(context, listen: false)
-                                .presentationMode
-                            ? message.author
-                            : "Béla",
+                        Presentation.teacher(message.author),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

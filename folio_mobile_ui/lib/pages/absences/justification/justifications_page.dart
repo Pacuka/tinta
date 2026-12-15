@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_kreta_api/models/justification.dart';
 import 'package:folio_kreta_api/providers/case_provider.dart';
 import 'package:folio_mobile_ui/common/empty.dart';
@@ -93,7 +94,7 @@ class _JustificationsPageState extends State<JustificationsPage> {
             onChanged: cases.loading ? null : cases.setIncludeClosed,
           ),
           Expanded(
-            child: RefreshIndicator.adaptive(
+            child: TintaRefresh(
               color: scheme.secondary,
               onRefresh: cases.load,
               child: _body(context, cases),

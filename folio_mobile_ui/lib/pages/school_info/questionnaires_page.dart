@@ -1,5 +1,6 @@
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/questionnaire.dart';
 import 'package:folio_kreta_api/providers/questionnaire_provider.dart';
@@ -146,7 +147,7 @@ class _QuestionnairesPageState extends State<QuestionnairesPage> {
           _header(context, "questionnaires".i18n),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator.adaptive(
+            child: TintaRefresh(
                 color: scheme.secondary, onRefresh: provider.fetch, child: body),
           ),
         ],

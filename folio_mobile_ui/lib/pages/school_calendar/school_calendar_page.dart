@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/school_calendar.dart';
 import 'package:folio_kreta_api/providers/school_calendar_provider.dart';
@@ -78,7 +79,7 @@ class _SchoolCalendarPageState extends State<SchoolCalendarPage> {
           ),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator.adaptive(
+            child: TintaRefresh(
               color: scheme.secondary,
               onRefresh: provider.fetch,
               child: _body(context, provider),

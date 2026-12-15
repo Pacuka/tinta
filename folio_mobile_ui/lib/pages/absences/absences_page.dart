@@ -20,6 +20,7 @@ import 'package:folio_mobile_ui/common/widgets/miss_tile.dart';
 import 'package:folio_mobile_ui/pages/absences/absence_subject_modal.dart';
 import 'package:folio/ui/filter/sort.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio/models/settings.dart';
@@ -572,7 +573,7 @@ class AbsencesPageState extends State<AbsencesPage>
       );
     }
 
-    return RefreshIndicator.adaptive(
+    return TintaRefresh(
       color: colorScheme.secondary,
       onRefresh: () async {
         await absenceProvider.fetch();

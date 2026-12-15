@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/program_event.dart';
@@ -77,7 +78,7 @@ class _ProgramsPageState extends State<ProgramsPage> {
           ),
           const InkStroke(style: InkStyle.drop),
           Expanded(
-            child: RefreshIndicator.adaptive(
+            child: TintaRefresh(
               color: scheme.secondary,
               onRefresh: provider.fetch,
               child: _body(context, provider),

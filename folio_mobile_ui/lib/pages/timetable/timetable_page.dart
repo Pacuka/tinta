@@ -22,6 +22,7 @@ import 'package:folio_mobile_ui/screens/navigation/navigation_route_handler.dart
 import 'package:folio_mobile_ui/screens/navigation/navigation_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:flutter/services.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
@@ -548,7 +549,7 @@ Container(
                                   controller: _tabController,
                                   children: List.generate(
                                     _controller.days!.length,
-                                    (tab) => RefreshIndicator.adaptive(
+                                    (tab) => TintaRefresh(
                                       onRefresh: () => mounted
                                           ? _controller.jump(
                                               _controller.currentWeek,

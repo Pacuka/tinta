@@ -2,6 +2,7 @@ import 'package:folio/utils/presentation.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio/helpers/average_helper.dart';
 import 'package:folio/helpers/grade_insights.dart';
@@ -556,7 +557,7 @@ class _SubjectsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator.adaptive(
+    return TintaRefresh(
       onRefresh: () => gradeProvider.fetch(),
       color: Theme.of(context).colorScheme.secondary,
       child: ListView(

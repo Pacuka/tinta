@@ -210,16 +210,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
         : Localization(greeting.i18n).fill([firstName]);
   }
 
-  bool _refreshing = false;
 
-  Future<void> _refreshWithPulse() async {
-    setState(() => _refreshing = true);
-    try {
-      await syncAll(context);
-    } finally {
-      if (mounted) setState(() => _refreshing = false);
-    }
-  }
 
   int _upcomingExamCount(BuildContext context) {
     final now = DateTime.now();
@@ -551,21 +542,9 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                                 updateProvider.update!),
                                           ),
                                         ),
-                                      // Breathing ink blot while syncing.
-                                      AnimatedSize(
-                                        duration:
-                                            const Duration(milliseconds: 200),
-                                        child: _refreshing
-                                            ? const Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                    vertical: 8.0),
-                                                child: InkPulse(),
-                                              )
-                                            : const SizedBox(width: double.infinity),
-                                      ),
                                       Expanded(
-                                        child: RefreshIndicator.noSpinner(
-                                          onRefresh: _refreshWithPulse,
+                                        child: TintaRefresh(
+                                          onRefresh: () => syncAll(context),
                                           child: ImplicitlyAnimatedList<Widget>(
                                             items: [
                                               if (index == 0)
@@ -656,7 +635,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     return Padding(
       padding: const EdgeInsets.only(top: 12.0),
-      child: RefreshIndicator.adaptive(
+      child: TintaRefresh(
         color: Theme.of(context).colorScheme.secondary,
         onRefresh: () => syncAll(context),
         child: ListView.builder(

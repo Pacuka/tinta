@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_kreta_api/client/api.dart';
 import 'package:folio_kreta_api/models/justification.dart';
 import 'package:folio_kreta_api/providers/case_provider.dart';
@@ -91,7 +92,7 @@ class _JustificationDetailPageState extends State<JustificationDetailPage> {
               ? Center(
                   child:
                       TextButton(onPressed: _load, child: Text("retry".i18n)))
-              : RefreshIndicator.adaptive(
+              : TintaRefresh(
                   onRefresh: _load,
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),

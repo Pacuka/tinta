@@ -42,6 +42,7 @@ import 'package:folio_mobile_ui/common/soon_alert/soon_alert.dart';
 import 'package:folio_mobile_ui/common/widgets/tick_tile.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
@@ -399,7 +400,7 @@ Container(
   const InkStroke(style: InkStyle.blot, motionKey: "notes"),
 ]),
           Expanded(
-            child: RefreshIndicator.adaptive(
+            child: TintaRefresh(
               onRefresh: () async {
                 await Provider.of<HomeworkProvider>(context, listen: false)
                     .fetch(from: DateTime.now().subtract(const Duration(days: 30)));
