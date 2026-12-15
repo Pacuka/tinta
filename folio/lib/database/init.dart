@@ -1,6 +1,5 @@
 // ignore_for_file: avoid_print
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:folio/api/providers/database_provider.dart';
@@ -223,24 +222,10 @@ Future<Database> initDB(DatabaseProvider database) async {
     print("ERROR: migrateDB: $error");
   }
 
-  // One-time migration: add 'live_activity_consent' to unseen_new_features for existing users
-  // Only if they haven't already accepted or dismissed it
-  try {
-    final rows = await db.query('settings', columns: ['unseen_new_features', 'live_activity_consent_accepted']);
-    if (rows.isNotEmpty) {
-      final consentAccepted = rows.first['live_activity_consent_accepted'] as int? ?? 0;
-      if (consentAccepted == 0) {
-        final raw = rows.first['unseen_new_features'] as String? ?? '[]';
-        final list = (jsonDecode(raw) as List).cast<String>();
-        if (!list.contains('live_activity_consent')) {
-          list.add('live_activity_consent');
-          await db.update('settings', {'unseen_new_features': jsonEncode(list)});
-        }
-      }
-    }
-  } catch (e) {
-    print("ERROR: live_activity_consent migration: $e");
-  }
+  // (Removed: a "one-time" migration here re-added 'live_activity_consent'
+  // on EVERY start while consent was 0, so "Most nem" brought the Live
+  // Activity prompt back at each launch. New installs get it once from the
+  // defaults in settings.dart.)
 
   return db;
 }
