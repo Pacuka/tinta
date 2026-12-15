@@ -35,6 +35,7 @@ import 'package:folio/helpers/hyper_os.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/app.dart';
+import 'package:folio/utils/app_restart.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/utils/service_locator.dart';
 import 'package:folio_mobile_ui/screens/error_screen.dart';
@@ -102,10 +103,13 @@ void main() async {
     await HyperOS.init();
     runApp(LiquidGlassWidgets.wrap(
       brightnessResolver: Theme.maybeBrightnessOf,
-      child: App(
-        database: startup.database,
-        settings: startup.settings,
-        user: startup.user,
+      child: AppRestart(
+        reload: startup.reload,
+        builder: (_) => App(
+          database: startup.database,
+          settings: startup.settings,
+          user: startup.user,
+        ),
       ),
     ));
   } catch (error, stackTrace) {
@@ -145,6 +149,12 @@ class Startup {
     if (!kIsWeb) {
       initAdditionalBackgroundFetch();
     }
+  }
+
+  /// After a backup restore: read settings and users again.
+  Future<void> reload() async {
+    settings = await database.query.getSettings(database);
+    user = await database.query.getUsers(settings);
   }
 }
 

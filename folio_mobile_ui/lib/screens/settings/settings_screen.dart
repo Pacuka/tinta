@@ -74,6 +74,8 @@ import 'settings_screen.i18n.dart';
 import 'submenu/submenu_screen.i18n.dart' hide SettingsLocalization;
 import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'package:folio_mobile_ui/common/tinta_switch.dart';
+import 'backup_actions.dart';
+import 'backup_actions.i18n.dart';
 
 class _SettingsSection {
   final String category;
@@ -3234,6 +3236,50 @@ class SettingsScreenState extends State<SettingsScreen>
         ),
       ),
 
+      // Backup: settings + profile picture to a file and back (1.9)
+      _SettingsSection(
+        category: 'other',
+        searchTerms: [
+          'mentés',
+          'biztonsági mentés',
+          'visszatöltés',
+          'visszaállítás',
+          'profilkép',
+          'backup',
+          'restore',
+          'sicherung',
+        ],
+        widget: SplittedPanel(
+          padding: const EdgeInsets.only(bottom: 14.0, left: 24.0, right: 24.0),
+          cardPadding: const EdgeInsets.all(4.0),
+          children: [
+            Builder(
+              builder: (btnContext) => PanelButton(
+                leading: Icon(Icons.save_alt_rounded,
+                    size: 22.0,
+                    color:
+                        AppColors.of(context).text.withValues(alpha: 0.95)),
+                title: _titleWithSub(context, "backup_save".backupI18n,
+                    "backup_save_sub".backupI18n),
+                onPressed: () => saveBackupToFile(btnContext),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+              ),
+            ),
+            PanelButton(
+              leading: Icon(Icons.settings_backup_restore_rounded,
+                  size: 22.0,
+                  color: AppColors.of(context).text.withValues(alpha: 0.95)),
+              title: _titleWithSub(context, "backup_restore".backupI18n,
+                  "backup_restore_sub".backupI18n),
+              onPressed: () => restoreBackupFromFile(context),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(4.0), bottom: Radius.circular(12.0)),
+            ),
+          ],
+        ),
+      ),
+
       // (Analytics toggle removed: Tinta sends no analytics.)
 
       // About
@@ -3327,6 +3373,19 @@ class SettingsScreenState extends State<SettingsScreen>
   }
 
   void _openPrivacy(BuildContext context) => PrivacyView.show(context);
+
+  Widget _titleWithSub(BuildContext context, String title, String sub) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title),
+          Text(sub,
+              style: TextStyle(
+                  fontSize: 12.0,
+                  color: AppColors.of(context).text.withValues(alpha: .5))),
+        ],
+      );
 
   // ── WearOS sync section ──────────────────────────────────────────────────
 
