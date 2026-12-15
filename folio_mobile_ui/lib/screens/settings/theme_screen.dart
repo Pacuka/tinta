@@ -36,6 +36,7 @@ import 'package:folio_mobile_ui/common/widgets/homework/homework_tile.dart';
 import 'package:folio_kreta_api/providers/share_provider.dart';
 import 'package:folio/ui/flutter_colorpicker/colorpicker.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:folio_mobile_ui/screens/settings/submenu/share_theme_popup.dart';
@@ -366,8 +367,8 @@ class _PremiumCustomAccentColorSettingState
                             ShareThemeDialog.show(context);
                           }
                         },
-                        icon: const Icon(
-                          Icons.share_rounded,
+                        icon: Icon(
+                          AdaptiveIcons.share,
                           size: 22.0,
                         ),
                       ),

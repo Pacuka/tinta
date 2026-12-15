@@ -52,8 +52,6 @@ import 'package:folio_mobile_ui/pages/notes/submenu/note_view_screen.dart';
 import 'package:folio_mobile_ui/pages/notes/submenu/self_note_tile.dart';
 import 'package:uuid/uuid.dart';
 import 'notes_page.i18n.dart';
-import 'package:folio_mobile_ui/common/dkt.dart';
-import 'package:folio/models/user.dart';
 
 enum AbsenceFilter { absences, delays, misses }
 
@@ -455,20 +453,6 @@ Container(
                             builder: (context) => ImageNoteEditor(user.user!));
                       },
                     ),
-                    // DKT used to be hidden in the profile edit panel.
-                    if (user.user?.role == Role.student) ...[
-                      const SizedBox(width: 8.0),
-                      _QuickChip(
-                        icon: Icons.open_in_new_rounded,
-                        label: "DKT",
-                        color: colorScheme.surfaceContainerHighest,
-                        iconColor: colorScheme.onSurface,
-                        onTap: () {
-                          performHapticFeedback(settings.vibrate);
-                          openDKT(context);
-                        },
-                      ),
-                    ],
                   ],
                 ),
               ),

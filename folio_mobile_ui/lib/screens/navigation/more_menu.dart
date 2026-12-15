@@ -1,6 +1,9 @@
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/pages/records/certificates_page.dart';
+import 'package:folio_mobile_ui/pages/records/kreta_notes_page.dart';
+import 'package:folio_mobile_ui/pages/records/records.i18n.dart' show recordsText;
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
@@ -252,6 +255,15 @@ class MoreMenu extends StatelessWidget {
                 _MenuTile(Icons.theater_comedy_rounded, programsShortTitle,
                     () => push(const ProgramsPage()),
                     badge: pending),
+              // KRÉTA notes (szaktanári, intők…), only when there are some
+              if (KretaNotesPage.shown(context))
+                _MenuTile(Icons.sticky_note_2_rounded, recordsText("kreta_notes"),
+                    () => push(const KretaNotesPage())),
+              // Half-year / final grades, once the school has given any
+              if (CertificatesPage.shown(context))
+                _MenuTile(Icons.workspace_premium_rounded,
+                    recordsText("certificates_short"),
+                    () => push(const CertificatesPage())),
               _MenuTile(Icons.calendar_month_rounded, schoolCalendarTitle,
                   () => push(const SchoolCalendarPage())),
               _MenuTile(Icons.settings_rounded, "settings".i18n,

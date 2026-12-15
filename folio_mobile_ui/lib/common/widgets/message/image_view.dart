@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:folio/helpers/share_helper.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 import 'package:photo_view/photo_view.dart';
 
 /// Full-screen picture. The buttons float above it: a solid app bar would
@@ -40,7 +41,7 @@ class ImageView extends StatelessWidget {
                     _FloatingButton(
                       child: IconButton(
                         onPressed: () => ShareHelper.shareFile(path),
-                        icon: const Icon(Icons.share_rounded,
+                        icon: Icon(AdaptiveIcons.share,
                             color: Colors.white),
                         splashRadius: 24.0,
                       ),

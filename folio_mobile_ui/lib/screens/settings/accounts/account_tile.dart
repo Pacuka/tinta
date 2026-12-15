@@ -1,5 +1,6 @@
 import 'package:folio/theme/colors/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 
 class AccountTile extends StatelessWidget {
   const AccountTile(
@@ -35,7 +36,7 @@ class AccountTile extends StatelessWidget {
                 child: IconButton(
                   splashRadius: 24.0,
                   onPressed: onTapMenu,
-                  icon: Icon(Icons.more_vert_rounded,
+                  icon: Icon(AdaptiveIcons.more,
                       color: AppColors.of(context).text.withValues(alpha: 0.8)),
                 ),
               )

@@ -50,6 +50,12 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 - **Üveg téma:** az órarend és a Füzet hárompöttyös menüjének nem volt háttere, ezért nehéz volt olvasni.
 - **Fekvő telefon:** nincs többé szürke sáv a két oldalon.
 - **Osztályátlag a grafikonon:** a kapcsoló eddig nem hatott a Jegyek grafikonjára. Mostantól igen, és a szaggatott vonal mellett ott áll, hogy ez az osztályátlag.
+- **Feljegyzések oldal:** a szaktanári és osztályfőnöki feljegyzések, intők és dicséretek mostantól a Több menüben is megnézhetők, hónapok szerint. Eddig csak egy kezdőlapi modulban látszottak.
+- **Félévi és év végi jegyek:** amint az iskola beírja őket, a Több menüben megjelenik a „Bizonyítványjegyek” oldal.
+- **Jegyek fül:** amíg nem választasz tantárgyat, a „Jegyek” fül halvány, és ha rákoppintasz, a képernyő finoman megrázkódik. Tárgy választása után a fülön a tárgy neve áll.
+- **Hiányzások:** a százalék minden tárgynál látszik, nem csak azoknál, amelyek ezen a héten már voltak. A tárgy lapja lehúzással is bezárható.
+- **iPhone-ikonok:** iPhone-on a megosztás és a „több” gomb az Apple-féle ikont használja, a menüsor ikonjai kisebbek, a kiválasztott pedig kitöltött.
+- **DKT gomb:** csak a Profilban maradt, a Füzetből kikerült, mert ott dupla volt.
 - **Egységes lehúzós frissítés:** minden oldalon ugyanúgy frissít a lehúzás: a tintafolt az ujjaddal együtt jön le felülről, és frissítés közben lüktet.
 - **Bemutató mód az üzeneteknél:** a feladó neve helyett is „Tanár” áll.
 - **Gyorsabb indulás:** megszűnt a dupla logó induláskor, csak a rendszer indulóképe maradt.

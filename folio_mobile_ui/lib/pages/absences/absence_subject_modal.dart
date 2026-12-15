@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/pull_down_to_close.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
 import 'package:flutter_svg/svg.dart';
@@ -138,202 +139,205 @@ class AbsenceSubjectModal extends StatelessWidget {
               ),
             ),
 
-            // Scrollable content
-            SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 0.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Handle
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: handleColor,
-                        borderRadius: BorderRadius.circular(2.0),
+            // Scrollable content; pull down at the top closes the sheet
+            PullDownToClose(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 0.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Handle
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: handleColor,
+                          borderRadius: BorderRadius.circular(2.0),
+                        ),
                       ),
                     ),
-                  ),
 
-                  const SizedBox(height: 22.0),
+                    const SizedBox(height: 22.0),
 
-                  // Subject name
-                  Text(
-                    subjectName,
-                    style: TextStyle(
-                      color: AppColors.of(context).text,
-                      fontSize: 22.0,
-                      fontWeight: FontWeight.w700,
-                      fontStyle:
-                          subject.isRenamed && settings.renamedSubjectsItalics
-                              ? FontStyle.italic
-                              : null,
+                    // Subject name
+                    Text(
+                      subjectName,
+                      style: TextStyle(
+                        color: AppColors.of(context).text,
+                        fontSize: 22.0,
+                        fontWeight: FontWeight.w700,
+                        fontStyle:
+                            subject.isRenamed && settings.renamedSubjectsItalics
+                                ? FontStyle.italic
+                                : null,
+                      ),
                     ),
-                  ),
 
-                  const SizedBox(height: 18.0),
+                    const SizedBox(height: 18.0),
 
-                  // Day groups
-                  ...dayGroups.asMap().entries.map((groupEntry) {
-                    final groupIdx = groupEntry.key;
-                    final dayAbsences = groupEntry.value.value;
-                    final date = dayAbsences.first.date;
+                    // Day groups
+                    ...dayGroups.asMap().entries.map((groupEntry) {
+                      final groupIdx = groupEntry.key;
+                      final dayAbsences = groupEntry.value.value;
+                      final date = dayAbsences.first.date;
 
-                    return Padding(
-                      padding: EdgeInsets.only(top: groupIdx == 0 ? 0.0 : 10.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Date header
-                          Padding(
-                            padding:
-                                const EdgeInsets.only(bottom: 6.0, left: 2.0),
-                            child: Text(
-                              date.format(context, weekday: true),
-                              style: TextStyle(
-                                color: AppColors.of(context)
-                                    .text
-                                    .withValues(alpha: 0.5),
-                                fontSize: 12.0,
-                                fontWeight: FontWeight.w600,
+                      return Padding(
+                        padding:
+                            EdgeInsets.only(top: groupIdx == 0 ? 0.0 : 10.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Date header
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(bottom: 6.0, left: 2.0),
+                              child: Text(
+                                date.format(context, weekday: true),
+                                style: TextStyle(
+                                  color: AppColors.of(context)
+                                      .text
+                                      .withValues(alpha: 0.5),
+                                  fontSize: 12.0,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
 
-                          // Absence tiles with connected borders
-                          ...dayAbsences.asMap().entries.map((e) {
-                            final idx = e.key;
-                            final absence = e.value;
-                            final isFirst = idx == 0;
-                            final isLast = idx == dayAbsences.length - 1;
-                            final topRadius = isFirst ? 12.0 : 3.0;
-                            final bottomRadius = isLast ? 12.0 : 3.0;
+                            // Absence tiles with connected borders
+                            ...dayAbsences.asMap().entries.map((e) {
+                              final idx = e.key;
+                              final absence = e.value;
+                              final isFirst = idx == 0;
+                              final isLast = idx == dayAbsences.length - 1;
+                              final topRadius = isFirst ? 12.0 : 3.0;
+                              final bottomRadius = isLast ? 12.0 : 3.0;
 
-                            final justColor = AbsenceTile.justificationColor(
-                                absence.state,
-                                context: context);
-                            final justIcon =
-                                AbsenceTile.justificationIcon(absence.state);
-                            final stateLabel = _stateLabel(absence.state);
+                              final justColor = AbsenceTile.justificationColor(
+                                  absence.state,
+                                  context: context);
+                              final justIcon =
+                                  AbsenceTile.justificationIcon(absence.state);
+                              final stateLabel = _stateLabel(absence.state);
 
-                            return Padding(
-                              padding:
-                                  EdgeInsets.only(top: isFirst ? 0.0 : 2.0),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => AbsencePopup.show(
-                                  context: outsideContext,
-                                  absence: absence,
-                                ),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color:
-                                        Theme.of(context).colorScheme.surface,
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(topRadius),
-                                      bottom: Radius.circular(bottomRadius),
-                                    ),
+                              return Padding(
+                                padding:
+                                    EdgeInsets.only(top: isFirst ? 0.0 : 2.0),
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => AbsencePopup.show(
+                                    context: outsideContext,
+                                    absence: absence,
                                   ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 14.0, vertical: 12.0),
-                                  child: Row(
-                                    children: [
-                                      // State icon
-                                      Container(
-                                        width: 36.0,
-                                        height: 36.0,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color:
-                                              justColor.withValues(alpha: 0.18),
-                                        ),
-                                        child: Center(
-                                          child: Icon(justIcon,
-                                              color: justColor, size: 19.0),
-                                        ),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Theme.of(context).colorScheme.surface,
+                                      borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(topRadius),
+                                        bottom: Radius.circular(bottomRadius),
                                       ),
-                                      const SizedBox(width: 12.0),
-
-                                      // Lesson info
-                                      Expanded(
-                                        child: absence.lessonIndex != null
-                                            ? Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    "${absence.lessonIndex}. ${"lesson".i18n}",
-                                                    style: TextStyle(
-                                                      color:
-                                                          AppColors.of(context)
-                                                              .text,
-                                                      fontSize: 14.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    "${absence.lessonStart.format(context, timeOnly: true)} – ${absence.lessonEnd.format(context, timeOnly: true)}",
-                                                    style: TextStyle(
-                                                      color:
-                                                          AppColors.of(context)
-                                                              .text
-                                                              .withValues(
-                                                                  alpha: 0.55),
-                                                      fontSize: 12.0,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ],
-                                              )
-                                            : Text(
-                                                stateLabel,
-                                                style: TextStyle(
-                                                  color: AppColors.of(context)
-                                                      .text,
-                                                  fontSize: 14.5,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                      ),
-
-                                      const SizedBox(width: 8.0),
-
-                                      // State badge
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8.0, vertical: 4.0),
-                                        decoration: BoxDecoration(
-                                          color:
-                                              justColor.withValues(alpha: 0.15),
-                                          borderRadius:
-                                              BorderRadius.circular(8.0),
-                                        ),
-                                        child: Text(
-                                          stateLabel,
-                                          style: TextStyle(
-                                            color: justColor,
-                                            fontSize: 12.0,
-                                            fontWeight: FontWeight.w600,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14.0, vertical: 12.0),
+                                    child: Row(
+                                      children: [
+                                        // State icon
+                                        Container(
+                                          width: 36.0,
+                                          height: 36.0,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: justColor.withValues(
+                                                alpha: 0.18),
+                                          ),
+                                          child: Center(
+                                            child: Icon(justIcon,
+                                                color: justColor, size: 19.0),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 12.0),
+
+                                        // Lesson info
+                                        Expanded(
+                                          child: absence.lessonIndex != null
+                                              ? Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "${absence.lessonIndex}. ${"lesson".i18n}",
+                                                      style: TextStyle(
+                                                        color: AppColors.of(
+                                                                context)
+                                                            .text,
+                                                        fontSize: 14.5,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "${absence.lessonStart.format(context, timeOnly: true)} – ${absence.lessonEnd.format(context, timeOnly: true)}",
+                                                      style: TextStyle(
+                                                        color: AppColors.of(
+                                                                context)
+                                                            .text
+                                                            .withValues(
+                                                                alpha: 0.55),
+                                                        fontSize: 12.0,
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )
+                                              : Text(
+                                                  stateLabel,
+                                                  style: TextStyle(
+                                                    color: AppColors.of(context)
+                                                        .text,
+                                                    fontSize: 14.5,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                        ),
+
+                                        const SizedBox(width: 8.0),
+
+                                        // State badge
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8.0, vertical: 4.0),
+                                          decoration: BoxDecoration(
+                                            color: justColor.withValues(
+                                                alpha: 0.15),
+                                            borderRadius:
+                                                BorderRadius.circular(8.0),
+                                          ),
+                                          child: Text(
+                                            stateLabel,
+                                            style: TextStyle(
+                                              color: justColor,
+                                              fontSize: 12.0,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                    );
-                  }),
+                              );
+                            }),
+                          ],
+                        ),
+                      );
+                    }),
 
-                  SizedBox(
-                      height: MediaQuery.of(context).padding.bottom + 18.0),
-                ],
+                    SizedBox(
+                        height: MediaQuery.of(context).padding.bottom + 18.0),
+                  ],
+                ),
               ),
             ),
           ],

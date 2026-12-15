@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
@@ -98,7 +99,7 @@ class _ChildrenPageState extends State<ChildrenPage> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: Icon(AdaptiveIcons.back),
                   ),
                   Expanded(
                     child: Text(

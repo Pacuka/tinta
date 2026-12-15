@@ -7,6 +7,16 @@ import 'package:folio/theme/glass_settings.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:folio_mobile_ui/screens/navigation/navbar_item.dart';
 
+/// SF Symbols that have a `.fill` variant.
+const _filled = {
+  'house',
+  'bookmark',
+  'person.crop.circle',
+  'person.2',
+  'tray',
+  'square.grid.2x2',
+};
+
 class Navbar extends StatelessWidget {
   const Navbar({
     super.key,
@@ -49,7 +59,17 @@ class Navbar extends StatelessWidget {
           child: CNTabBar(
             items: [
               for (final i in items)
-                CNTabBarItem(label: i.title, icon: CNSymbol(i.sfSymbol)),
+                CNTabBarItem(
+                  label: i.title,
+                  // Apple's own tab bars use ~20 pt symbols, filled when
+                  // selected; 24 pt outlines looked oversized.
+                  icon: CNSymbol(i.sfSymbol, size: 20),
+                  activeIcon: CNSymbol(
+                      _filled.contains(i.sfSymbol)
+                          ? "${i.sfSymbol}.fill"
+                          : i.sfSymbol,
+                      size: 20),
+                ),
             ],
             currentIndex: selectedIndex,
             onTap: onSelected,

@@ -20,6 +20,7 @@ import 'package:folio_mobile_ui/common/widgets/miss_tile.dart';
 import 'package:folio_mobile_ui/pages/absences/absence_subject_modal.dart';
 import 'package:folio/ui/filter/sort.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_kreta_api/models/week.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
@@ -67,6 +68,24 @@ class AbsencesPageState extends State<AbsencesPage>
   late List<SubjectAbsence> absences = [];
   final Map<GradeSubject, Lesson> _lessonCount = {};
 
+  /// Latest held lesson per subject: its yearly index = lessons so far.
+  void _countLessons() {
+    final lessons = timetableProvider.lessons.values.expand((e) => e);
+    for (final lesson in lessonsHeldBy(lessons, DateTime.now())) {
+      if (!lesson.isEmpty &&
+          lesson.subject.id != '' &&
+          lesson.lessonYearIndex != null) {
+        _lessonCount.update(
+          lesson.subject,
+          (value) => lesson.lessonYearIndex! > value.lessonYearIndex!
+              ? lesson
+              : value,
+          ifAbsent: () => lesson,
+        );
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -75,25 +94,24 @@ class AbsencesPageState extends State<AbsencesPage>
     timetableProvider = Provider.of<TimetableProvider>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
-      final lessons = timetableProvider.lessons.values.expand((e) => e);
-      for (final lesson in lessonsHeldBy(lessons, DateTime.now())) {
-        if (!lesson.isEmpty &&
-            lesson.subject.id != '' &&
-            lesson.lessonYearIndex != null) {
-          _lessonCount.update(
-            lesson.subject,
-            (value) {
-              if (lesson.lessonYearIndex! > value.lessonYearIndex!) {
-                return lesson;
-              } else {
-                return value;
-              }
-            },
-            ifAbsent: () => lesson,
-          );
-        }
+      _countLessons();
+      if (mounted) setState(() {});
+      // A subject only gets a percentage if it was held in a loaded week.
+      // Early in the week many weren't yet, so load the 2 weeks before.
+      final now = DateTime.now();
+      var loaded = false;
+      for (final back in [7, 14]) {
+        final week = Week.fromDate(now.subtract(Duration(days: back)));
+        if (timetableProvider.getWeek(week) != null) continue;
+        try {
+          await timetableProvider.fetch(week: week);
+          loaded = true;
+        } catch (_) {}
       }
-      setState(() {});
+      if (loaded && mounted) {
+        _countLessons();
+        setState(() {});
+      }
     });
   }
 

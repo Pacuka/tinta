@@ -6,6 +6,7 @@ import 'package:folio_mobile_ui/common/personality_card/empty_card.dart';
 import 'package:folio_mobile_ui/common/personality_card/personality_card.dart';
 import 'package:folio_mobile_ui/screens/summary/summary_screen.i18n.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
@@ -99,7 +100,7 @@ class PersonalityBodyState extends State<PersonalityBody> {
                   onPressed: () async {
                     await sharePersonality();
                   },
-                  icon: const Icon(Icons.share_rounded, size: 30),
+                  icon: Icon(AdaptiveIcons.share, size: 30),
                   style: IconButton.styleFrom(
                     backgroundColor: colorScheme.secondaryContainer,
                     foregroundColor: colorScheme.onSecondaryContainer,
