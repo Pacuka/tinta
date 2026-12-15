@@ -212,10 +212,12 @@ class NavigationScreenState extends State<NavigationScreen>
     // The live tour switches pages as it goes.
     LiveTour.step.addListener(_onTourStep);
 
-    // First start: the live tour (unless one is already running, e.g. the
-    // demo from the login screen); the iOS Live Activity consent comes
+    // First start: the live tour (unless one is already running); the iOS Live Activity consent comes
     // after it closes.
+    // Not on the demo account (10 taps / Bemutató mód): the tour only
+    // starts there from the "Nézd meg bejelentkezés nélkül" button.
     final showTour = LiveTour.step.value == null &&
+        !Provider.of<UserProvider>(context, listen: false).isDemo &&
         settings.unseenNewFeatures.contains(onboardingFeatureKey);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
