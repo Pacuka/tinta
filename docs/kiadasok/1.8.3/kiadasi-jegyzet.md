@@ -53,6 +53,7 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 - **Feljegyzések oldal:** a szaktanári és osztályfőnöki feljegyzések, intők és dicséretek mostantól a Több menüben is megnézhetők, hónapok szerint. Eddig csak egy kezdőlapi modulban látszottak.
 - **Félévi és év végi jegyek:** amint az iskola beírja őket, a Több menüben megjelenik a „Bizonyítványjegyek” oldal.
 - **Jegyek fül:** amíg nem választasz tantárgyat, a „Jegyek” fül halvány, és ha rákoppintasz, a képernyő finoman megrázkódik. Tárgy választása után a fülön a tárgy neve áll.
+- **Jegyek görgetése:** a lista alján már nem lehet többszöri húzással üresre tolni a jegyeket, felül megmaradt a rugózás a frissítéshez.
 - **Hiányzások:** a százalék minden tárgynál látszik, nem csak azoknál, amelyek ezen a héten már voltak. A tárgy lapja lehúzással is bezárható.
 - **iPhone-ikonok:** iPhone-on a megosztás és a „több” gomb az Apple-féle ikont használja, a menüsor ikonjai kisebbek, a kiválasztott pedig kitöltött.
 - **DKT gomb:** csak a Profilban maradt, a Füzetből kikerült, mert ott dupla volt.

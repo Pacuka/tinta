@@ -618,7 +618,7 @@ class _SubjectsTab extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).padding.bottom + 72 + bottomExtra),
-        physics: const BouncingScrollPhysics(
+        physics: const TopBounceScrollPhysics(
             parent: AlwaysScrollableScrollPhysics()),
         children: [
           if (currentAvg > 0)
@@ -1098,7 +1098,7 @@ class _SubjectGradesView extends StatelessWidget {
           right: 16,
           bottom: MediaQuery.of(context).padding.bottom + 72,
         ),
-        physics: const BouncingScrollPhysics(),
+        physics: const TopBounceScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         children: [
           const SizedBox(height: 8),
 
