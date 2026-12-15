@@ -650,7 +650,8 @@ class SettingsProvider extends ChangeNotifier {
       newColors: true,
       uwuMode: false,
       newPopups: false,
-      unseenNewFeatures: ['live_activity_consent'],
+      // 'onboarding': the first-start tour (new installs only)
+      unseenNewFeatures: ['live_activity_consent', 'onboarding'],
       liveActivityEnabled: false,
       liveActivityConsentAccepted: false,
       cloudSyncEnabled: false,

@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:folio_mobile_ui/screens/onboarding/onboarding_screen.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:folio/api/providers/update_provider.dart';
 import 'package:folio/helpers/quick_actions.dart';
@@ -202,11 +203,14 @@ class NavigationScreenState extends State<NavigationScreen>
     syncAll(context);
     setupQuickActions();
 
-    // Show live activity consent dialog on iOS
-    if (Platform.isIOS &&
-        settings.unseenNewFeatures.contains('live_activity_consent')) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        LiveActivityConsentDialog.show(context);
+    // First start: the tour, then (iOS) the Live Activity consent.
+    final showTour = settings.unseenNewFeatures.contains(onboardingFeatureKey);
+    final showConsent = Platform.isIOS &&
+        settings.unseenNewFeatures.contains('live_activity_consent');
+    if (showTour || showConsent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (showTour) await OnboardingScreen.show(context);
+        if (showConsent && mounted) LiveActivityConsentDialog.show(context);
       });
     }
   }
