@@ -1,6 +1,8 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:folio_mobile_ui/screens/onboarding/onboarding_screen.dart';
+import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
+import 'package:folio_mobile_ui/common/tinta_confirm.dart';
+import 'package:folio_mobile_ui/screens/onboarding/onboarding_screen.i18n.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:folio/api/providers/update_provider.dart';
 import 'package:folio/helpers/quick_actions.dart';
@@ -191,7 +193,11 @@ class NavigationScreenState extends State<NavigationScreen>
     });
 
     // Local notifications need the Android 13+ permission.
-    if (settings.notificationsEnabled) UpdateNotifier.requestPermission();
+    // (Not in the demo: nothing to notify about there.)
+    if (settings.notificationsEnabled &&
+        !Provider.of<UserProvider>(context, listen: false).isDemo) {
+      UpdateNotifier.requestPermission();
+    }
 
     // A tapped notification opens what it is about.
     UpdateNotifier.tapped.addListener(_onNotificationTap);
@@ -203,20 +209,96 @@ class NavigationScreenState extends State<NavigationScreen>
     syncAll(context);
     setupQuickActions();
 
-    // First start: the tour, then (iOS) the Live Activity consent.
-    final showTour = settings.unseenNewFeatures.contains(onboardingFeatureKey);
-    final showConsent = Platform.isIOS &&
-        settings.unseenNewFeatures.contains('live_activity_consent');
-    if (showTour || showConsent) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (showTour) await OnboardingScreen.show(context);
-        if (showConsent && mounted) LiveActivityConsentDialog.show(context);
-      });
+    // The live tour switches pages as it goes.
+    LiveTour.step.addListener(_onTourStep);
+
+    // First start: the live tour (unless one is already running, e.g. the
+    // demo from the login screen); the iOS Live Activity consent comes
+    // after it closes.
+    final showTour = LiveTour.step.value == null &&
+        settings.unseenNewFeatures.contains(onboardingFeatureKey);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (showTour) {
+        _askTour();
+      } else if (LiveTour.step.value != null) {
+        _onTourStep();
+      } else {
+        _maybeConsent();
+      }
+    });
+  }
+
+  /// First start after login: ask before the tour (skippable for good).
+  Future<void> _askTour() async {
+    final yes = await showTintaConfirm(
+      context,
+      title: "tour_ask_title".obI18n,
+      message: "tour_ask_body".obI18n,
+      confirmLabel: "tour_ask_yes".obI18n,
+      cancelLabel: "tour_ask_no".obI18n,
+      fallback: (c) => AlertDialog(
+        title: Text("tour_ask_title".obI18n),
+        content: Text("tour_ask_body".obI18n),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text("tour_ask_no".obI18n)),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text("tour_ask_yes".obI18n)),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (yes) {
+      LiveTour.start();
+    } else {
+      LiveTour.markSeen(settings);
+      _maybeConsent();
+    }
+  }
+
+  void _maybeConsent() {
+    if (Platform.isIOS &&
+        settings.unseenNewFeatures.contains('live_activity_consent')) {
+      LiveActivityConsentDialog.show(context);
+    }
+  }
+
+  void _onTourStep() {
+    final i = LiveTour.step.value;
+    if (i == null || !mounted) return;
+    final page = LiveTour.steps[i].page;
+    if (_navOrder().contains(page) && selected.name != page) {
+      navigateToPage(page);
+    }
+  }
+
+  /// Skip or the last step: demo → back to the login, else stay here.
+  Future<void> _closeTour() async {
+    final wasDemo = LiveTour.demo;
+    LiveTour.stop();
+    LiveTour.markSeen(settings);
+    if (!wasDemo) {
+      _maybeConsent();
+      return;
+    }
+    LiveTour.demo = false;
+    final user = Provider.of<UserProvider>(context, listen: false);
+    final demoId = user.id;
+    if (demoId != null && user.isDemo) user.removeUser(demoId);
+    if (user.getUsers().isNotEmpty) {
+      await switchToAccount(context, user.getUsers().first);
+      if (mounted) Navigator.of(context).pushNamed("login_back");
+    } else {
+      Navigator.of(context).pushNamedAndRemoveUntil("login", (_) => false);
     }
   }
 
   @override
   void dispose() {
+    LiveTour.step.removeListener(_onTourStep);
     _navCompact.dispose();
     UpdateNotifier.tapped.removeListener(_onNotificationTap);
     WidgetsBinding.instance.removeObserver(this);
@@ -410,6 +492,22 @@ class NavigationScreenState extends State<NavigationScreen>
                   ),
                 ),
               ),
+            // Live tour card, above the navbar.
+            ValueListenableBuilder<int?>(
+              valueListenable: LiveTour.step,
+              builder: (context, i, _) => i == null
+                  ? const SizedBox.shrink()
+                  : Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 104 + MediaQuery.of(context).padding.bottom,
+                      child: LiveTourCard(
+                        index: i,
+                        onNext: () => LiveTour.step.value = i + 1,
+                        onClose: _closeTour,
+                      ),
+                    ),
+            ),
           ],
         ),
         bottomNavigationBar: Column(

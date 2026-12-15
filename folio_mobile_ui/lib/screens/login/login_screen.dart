@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
+import 'package:folio_mobile_ui/screens/onboarding/onboarding_screen.i18n.dart';
 import 'package:folio/helpers/fake_kreta.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
@@ -279,7 +281,29 @@ class LoginScreenState extends State<LoginScreen> {
                                 ),
                         ),
                       ),
-                      const SizedBox(height: 14.0),
+                      const SizedBox(height: 6.0),
+                      // Live tour on the demo account, no login needed (1.9)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48.0,
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: cs.onSurface.withValues(alpha: 0.75),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18.0),
+                            ),
+                          ),
+                          onPressed: _loginState == LoginState.inProgress
+                              ? null
+                              : _startDemoTour,
+                          child: Text(
+                            'tour_try'.obI18n,
+                            style: const TextStyle(
+                                fontSize: 15.0, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8.0),
                       // Test builds: switch to the fake KRÉTA server
                       if (FakeKreta.available)
                         SwitchListTile.adaptive(
@@ -313,6 +337,18 @@ class LoginScreenState extends State<LoginScreen> {
         ],
       ),
     );
+  }
+
+  /// "Nézd meg bejelentkezés nélkül": the demo account with the live tour
+  /// on top; the tour's last button comes back here.
+  void _startDemoTour() {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final demoUser = User.demo();
+    userProvider.addUser(demoUser);
+    userProvider.setUser(demoUser.id);
+    LiveTour.start(demo: true);
+    setSystemChrome(context);
+    _openNavigation(context);
   }
 
   /// Login on the official KRÉTA page (idp.e-kreta.hu) shown in-app, so

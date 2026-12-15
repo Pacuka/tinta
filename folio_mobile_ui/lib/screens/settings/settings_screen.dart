@@ -77,7 +77,7 @@ import 'package:folio_mobile_ui/common/tinta_switch.dart';
 import 'backup_actions.dart';
 import 'backup_actions.i18n.dart';
 import 'theme_share.dart';
-import 'package:folio_mobile_ui/screens/onboarding/onboarding_screen.dart';
+import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
 import 'package:folio_mobile_ui/screens/onboarding/onboarding_screen.i18n.dart';
 import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 import 'theme_share.i18n.dart';
@@ -3423,7 +3423,12 @@ class SettingsScreenState extends State<SettingsScreen>
                   color: AppColors.of(context).text.withValues(alpha: 0.95)),
               title: _titleWithSub(context, "onboarding_again".obI18n,
                   "onboarding_again_sub".obI18n),
-              onPressed: () => OnboardingScreen.show(context),
+              onPressed: () {
+                // Back to the main screens, the tour runs on top of them.
+                Navigator.of(context, rootNavigator: true)
+                    .popUntil((r) => r.isFirst);
+                LiveTour.start();
+              },
               borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
             ),
