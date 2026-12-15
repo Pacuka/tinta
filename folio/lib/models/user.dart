@@ -187,7 +187,7 @@ class User {
         name: 'Demo Diák',
         school: School(
           instituteCode: 'demo',
-          name: 'Demo Iskola',
+          name: 'Demo Technikum',
           city: 'Budapest',
         ),
         birth: DateTime(2005, 9, 1),
