@@ -22,7 +22,7 @@ extension Localization on String {
           "Draft": "Piszkozat",
           "empty": "Nincsenek üzeneteid.",
           "Send": "Küldés",
-          "new_message_blocked": "Az iskolád a KRÉTÁban nem enged új üzenetet írni, csak a tanárok üzeneteire válaszolni.",
+          "new_message_blocked": "Az iskolád a KRÉTA-ban nem enged új üzenetet írni, csak a tanárok üzeneteire válaszolni.",
           "recipients_failed": "Nem sikerült betölteni a címzetteket. Lehet, hogy nincs net, vagy az iskolád kikapcsolta az üzenetküldést.",
         },
         "de-DE": {

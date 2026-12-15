@@ -53,7 +53,7 @@ Androidon az app magától szól, ha új verzió érhető el.
 - Értesítés új jegyről, üzenetről, házi feladatról és órarend-változásról –
   push-szerver nélkül, minden a telefonon fut, órák előtt is ránéz
 - Belépés a KRÉTA hivatalos oldalán (a jelszót nem a Tinta kéri be), captchával is
-- Az appban megnyitott üzenet a KRÉTÁ-ban is olvasottá válik
+- Az appban megnyitott üzenet a KRÉTA-ban is olvasottá válik
 - Saját dizájn: tintacsík minden oldalon, amit egy kis toll rajzol meg; témák
   (Kobalt, Fekete-sárga, Petrol, Üveg, Material You)
 - Névnapi és szülinapi köszöntés, vicces napi köszöntések

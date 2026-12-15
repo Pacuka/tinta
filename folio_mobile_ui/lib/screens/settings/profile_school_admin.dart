@@ -37,7 +37,7 @@ class _ProfileSchoolAdminState extends State<ProfileSchoolAdmin> {
 
   Future<dynamic> _get(KretaClient k, String url) async {
     try {
-      return await k.getAPI(url);
+      return await k.getAPI(url, optional: true);
     } catch (_) {
       return null;
     }

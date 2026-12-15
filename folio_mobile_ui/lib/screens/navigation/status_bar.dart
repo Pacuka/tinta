@@ -67,7 +67,10 @@ class StatusBarState extends State<StatusBar> {
           ? GestureDetector(
               onTap: currentStatus == Status.sessionExpired
                   ? () => _askToLogInAgain(context)
-                  : null,
+                  : (currentStatus == Status.apiError ||
+                          currentStatus == Status.maintenance)
+                      ? () => _explainKretaError(context, currentStatus!)
+                      : null,
               child: Container(
               decoration: BoxDecoration(
                 color: barColor,
@@ -160,6 +163,36 @@ class StatusBarState extends State<StatusBar> {
   /// Opens the login screen. With "keep my data" on (default) the account
   /// stays and the new login takes over its id; otherwise it is removed
   /// first, as on the profile screen.
+  /// KRÉTA errors are on KRÉTA's side; say so, and that it passes.
+  Future<void> _explainKretaError(BuildContext context, Status status) async {
+    final title = (status == Status.maintenance
+            ? "KRETA Maintenance title"
+            : "KRETA API error title")
+        .i18n;
+    final body = (status == Status.maintenance
+            ? "KRETA Maintenance body"
+            : "KRETA API error body")
+        .i18n;
+    await showTintaConfirm(
+      context,
+      title: title,
+      message: body,
+      confirmLabel: "OK",
+      fallback: (dialogContext) => AlertDialog(
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _askToLogInAgain(BuildContext context) async {
     final ok = await showTintaConfirm(
       context,

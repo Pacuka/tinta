@@ -27,7 +27,7 @@ extension Localization on String {
           "restored": "Üzenet visszaállítva.",
           "delete_forever": "Végleges törlés",
           "delete_forever_q": "Végleg törlöd?",
-          "delete_forever_body": "Az üzenet a KRÉTÁ-ból is törlődik. Ezt nem lehet visszavonni.",
+          "delete_forever_body": "Az üzenet a KRÉTA-ból is törlődik. Ezt nem lehet visszavonni.",
           "deleted": "Üzenet törölve.",
           "cancel": "Mégse",
           "undo": "Visszavonás",

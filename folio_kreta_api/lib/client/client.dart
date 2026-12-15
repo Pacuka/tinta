@@ -121,12 +121,16 @@ class KretaClient {
     return kDebugMode && _settings.developerMode;
   }
 
+  /// [optional]: a call for a feature the school may not have (study kit,
+  /// licence, DKT…). Its 400/403/empty answers mean "not here", not "KRÉTA
+  /// is broken", so it doesn't touch the status bar.
   Future<dynamic> getAPI(
     String url, {
     Map<String, String>? headers,
     bool autoHeader = true,
     bool json = true,
     bool rawResponse = false,
+    bool optional = false,
   }) async {
     Map<String, String> headerMap;
 
@@ -168,7 +172,7 @@ class KretaClient {
         res = await client
             .get(Uri.parse(url), headers: headerMap)
             .timeout(requestTimeout);
-        _status.triggerRequest(res);
+        if (!optional) _status.triggerRequest(res);
 
         if (res.statusCode != 401 ||
             !await _retryAfter401(url, autoHeader, i, headerMap)) {

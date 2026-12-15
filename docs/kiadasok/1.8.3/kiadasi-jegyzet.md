@@ -22,7 +22,7 @@ Ha van olyan órád, amire nem jársz (például csak behívásra van, vagy fel 
 *Megjegyzés: az elérhetőség mentését, a megerősítő levelet és a jogosítvány-jóváhagyást élesben még nem teszteltük, csak próbakörnyezetben.*
 
 ## Osztály- és évfolyamátlag
-A Jegyek oldalon minden tárgy alatt látszik az osztályátlag és az évfolyamátlag, akkor is, ha az iskola a KRÉTÁ-ban elrejtette. Az adat a Digitális Kollaboratív Térből (DKT) jön, ugyanaz, amit ott a Tanulmányi profilban látsz. Ha nincs ilyen adat (például szülői fióknál), a sor nem jelenik meg.
+A Jegyek oldalon minden tárgy alatt látszik az osztályátlag és az évfolyamátlag, akkor is, ha az iskola a KRÉTA-ban elrejtette. Az adat a Digitális Kollaboratív Térből (DKT) jön, ugyanaz, amit ott a Tanulmányi profilban látsz. Ha nincs ilyen adat (például szülői fióknál), a sor nem jelenik meg.
 
 ## Ösztöndíj-becslés (technikum, szakképző iskola)
 A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jövőre a mostani átlagod alapján, és mennyi hiányzik a következő sávig. A számítás a 12/2020. Korm. rendelet szerint történik. Ez csak becslés, mert az év végi jegyet a tanár adja. A kártya alapból ki van kapcsolva, a Beállítások › Jegyek alatt, az **Ösztöndíj mutatása** kapcsolóval kapcsolhatod be.

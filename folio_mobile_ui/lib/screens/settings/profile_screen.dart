@@ -103,7 +103,7 @@ class ProfileScreenState extends State<ProfileScreen>
 
     // Contact
     try {
-      final res = await kreta.getAPI(KretaAPI.contact(iss));
+      final res = await kreta.getAPI(KretaAPI.contact(iss), optional: true);
       if (mounted) {
         setState(() {
           _contactData = res != null ? Map<String, dynamic>.from(res) : {};

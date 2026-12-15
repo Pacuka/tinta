@@ -246,7 +246,7 @@ class GradeProvider with ChangeNotifier {
   Future<void> _fetchDktAverages(String iss) async {
     try {
       final res = await _kreta.getAPI(KretaAPI.dktSubjectAverages(iss),
-          headers: {"X-version": "2"});
+          headers: {"X-version": "2"}, optional: true);
       final list = DktSubjectAverage.listFromResponse(res);
       if (list.isEmpty && _dktAvg.isEmpty) return;
       _dktAvg = list;
