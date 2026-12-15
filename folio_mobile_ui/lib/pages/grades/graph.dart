@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:folio/models/settings.dart';
+import 'package:provider/provider.dart';
 import 'package:folio/helpers/average_helper.dart';
 import 'package:folio/ui/widgets/grade/grade_tile.dart';
 import 'package:folio_kreta_api/models/grade.dart';
@@ -18,6 +20,8 @@ class GradeGraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final showClassAvg =
+        Provider.of<SettingsProvider>(context).graphClassAvg;
     final points = grades
         .where((g) =>
             (g.type == GradeType.midYear || g.type == GradeType.ghost) &&
@@ -143,7 +147,7 @@ class GradeGraph extends StatelessWidget {
           ),
           extraLinesData: ExtraLinesData(
             horizontalLines: [
-              if (classAvg >= 1.0)
+              if (classAvg >= 1.0 && showClassAvg)
                 HorizontalLine(
                   y: classAvg.clamp(1.0, 5.0),
                   color: Theme.of(context)

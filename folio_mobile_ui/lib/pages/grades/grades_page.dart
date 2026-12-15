@@ -282,12 +282,16 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
             g.date.isBefore(DateTime.now().subtract(const Duration(days: 30))))
         .toList());
 
-    final totalClassAvg = gradeProvider.groupAverages.isEmpty
+    // Official class averages; if the school hides them, the DKT ones.
+    final classAvgs = gradeProvider.groupAverages.isNotEmpty
+        ? gradeProvider.groupAverages.map((e) => e.average).toList()
+        : gradeProvider.dktAverages
+            .map((e) => e.classAverage)
+            .whereType<double>()
+            .toList();
+    final totalClassAvg = classAvgs.isEmpty
         ? 0.0
-        : gradeProvider.groupAverages
-                .map((e) => e.average)
-                .fold(0.0, (a, b) => a + b) /
-            gradeProvider.groupAverages.length;
+        : classAvgs.fold(0.0, (a, b) => a + b) / classAvgs.length;
 
     final subjectAvg = subjectAvgMap.isEmpty
         ? 0.0

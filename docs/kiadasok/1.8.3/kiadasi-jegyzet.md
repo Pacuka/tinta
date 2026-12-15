@@ -22,7 +22,7 @@ Ha van olyan órád, amire nem jársz (például csak behívásra van, vagy fel 
 *Megjegyzés: az elérhetőség mentését, a megerősítő levelet és a jogosítvány-jóváhagyást élesben még nem teszteltük, csak próbakörnyezetben.*
 
 ## Osztály- és évfolyamátlag
-A Jegyek oldalon minden tárgy alatt látszik az osztályátlag és az évfolyamátlag, akkor is, ha az iskola a KRÉTA-ban elrejtette. Az adat a Digitális Kollaboratív Térből (DKT) jön, ugyanaz, amit ott a Tanulmányi profilban látsz. Ha nincs ilyen adat (például szülői fióknál), a sor nem jelenik meg.
+A Jegyek oldalon minden tárgy alatt látszik az osztályátlag és az évfolyamátlag, akkor is, ha az iskola a KRÉTA-ban elrejtette. Az adat a Digitális Kollaboratív Térből (DKT) jön, ugyanaz, amit ott a Tanulmányi profilban látsz. Ebből számolja a Tinta az összesített osztályátlagot és a grafikon osztályátlag-vonalát is. Ha nincs ilyen adat (például szülői fióknál), a sor nem jelenik meg.
 
 ## Ösztöndíj-becslés (technikum, szakképző iskola)
 A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jövőre a mostani átlagod alapján, és mennyi hiányzik a következő sávig. A számítás a 12/2020. Korm. rendelet szerint történik. Ez csak becslés, mert az év végi jegyet a tanár adja. A kártya alapból ki van kapcsolva, a Beállítások › Jegyek alatt, az **Ösztöndíj mutatása** kapcsolóval kapcsolhatod be.
@@ -49,5 +49,6 @@ A Jegyek oldalon egy kártya mutatja, mekkora ösztöndíjra számíthatsz jöv�
 ## Javítások
 - **Üveg téma:** az órarend és a Füzet hárompöttyös menüjének nem volt háttere, ezért nehéz volt olvasni.
 - **Fekvő telefon:** nincs többé szürke sáv a két oldalon.
+- **Osztályátlag a grafikonon:** a kapcsoló eddig nem hatott a Jegyek grafikonjára. Mostantól igen.
 - **DKT gomb:** gyakran a KRÉTA belépőoldalára dobott, és hibát írt ki. Mostantól megnyitás előtt friss belépést kér, így rögtön bejelentkezve nyílik meg.
 - **Jegygrafikon:** ha az első jegy 0%-os súlyú vagy százalékos volt, a grafikon 0-ról indult. Mostantól csak az átlagba számító jegyek kerülnek rá.
