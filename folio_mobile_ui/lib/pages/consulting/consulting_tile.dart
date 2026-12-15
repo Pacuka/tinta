@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_kreta_api/models/consulting_hour.dart';
 import 'package:folio_mobile_ui/common/round_border_icon.dart';
@@ -33,7 +34,7 @@ class ConsultingTile extends StatelessWidget {
             width: 1.0,
           ),
           title: Text(
-            hour.teacherName,
+            Presentation.teacher(hour.teacherName),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w600),

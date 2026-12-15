@@ -228,6 +228,9 @@ class NavigationScreenState extends State<NavigationScreen>
           birthdays: Provider.of<UserProvider>(context, listen: false)
               .getUsers()
               .map((u) => u.student.birth));
+      // Bemutató mód is for showing the app to someone right now; leaving
+      // the app ends it (nobody needs it on for days).
+      if (settings.presentationMode) settings.update(presentationMode: false);
     }
     if (state == AppLifecycleState.resumed &&
         DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {

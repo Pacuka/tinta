@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -336,7 +337,9 @@ class SettingsProvider extends ChangeNotifier {
         _liveCountdownDuringBreak = liveCountdownDuringBreak,
         _adaptiveSeedColor = adaptiveSeedColor,
         _navbarOrder = navbarOrder,
-        _homeLayout = homeLayout;
+        _homeLayout = homeLayout {
+    Presentation.on = presentationMode;
+  }
 
   factory SettingsProvider.fromMap(Map map,
       {required DatabaseProvider database}) {
@@ -927,6 +930,7 @@ class SettingsProvider extends ChangeNotifier {
     if (goodStudent != null) _goodStudent = goodStudent;
     if (presentationMode != null && presentationMode != _presentationMode) {
       _presentationMode = presentationMode;
+      Presentation.on = presentationMode;
     }
     if (bellDelay != null && bellDelay != _bellDelay) _bellDelay = bellDelay;
     if (bellDelayEnabled != null && bellDelayEnabled != _bellDelayEnabled) {

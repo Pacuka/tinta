@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:folio/models/subject_extras.dart';
 import 'package:folio/helpers/hidden_lessons.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
@@ -331,15 +332,14 @@ class TimetableLessonPopup extends StatelessWidget {
                           height: 8.0,
                         ),
                         Text(
-                          ((lesson.substituteTeacher == null ||
+                          Presentation.teacher((lesson.substituteTeacher == null ||
                                       lesson.substituteTeacher!.name == "")
                                   ? (lesson.teacher.isRenamed
                                       ? lesson.teacher.renamedTo
                                       : lesson.teacher.name)
                                   : (lesson.substituteTeacher!.isRenamed
                                       ? lesson.substituteTeacher!.renamedTo
-                                      : lesson.substituteTeacher!.name)) ??
-                              '',
+                                      : lesson.substituteTeacher!.name)),
                           style: TextStyle(
                             color: AppColors.of(context)
                                 .text

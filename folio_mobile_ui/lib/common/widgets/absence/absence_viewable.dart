@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:intl/intl.dart';
@@ -72,10 +73,7 @@ class AbsencePopup extends StatelessWidget {
             ? absence.subject.renamedTo ?? absence.subject.name.capital()
             : absence.subject.name.capital();
 
-    final teacherName = (absence.teacher.isRenamed
-            ? absence.teacher.renamedTo
-            : absence.teacher.name) ??
-        '';
+    final teacherName = Presentation.teacher(absence.teacher.renamedTo ?? absence.teacher.name);
 
     final justColor =
         AbsenceTile.justificationColor(absence.state, context: context);

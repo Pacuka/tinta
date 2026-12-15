@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/questionnaire.dart';
@@ -121,7 +122,7 @@ class _QuestionnairesPageState extends State<QuestionnairesPage> {
                 child: ListTile(
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                  title: Text(q.teacherName,
+                  title: Text(Presentation.teacher(q.teacherName),
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text([
                     if (q.subjects.isNotEmpty) q.subjects,
@@ -225,7 +226,7 @@ class _QuestionnaireFillPageState extends State<QuestionnaireFillPage> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _header(context, q.teacherName),
+            _header(context, Presentation.teacher(q.teacherName)),
             if (q.subjects.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(70.0, 2.0, 20.0, 0.0),

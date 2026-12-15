@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:folio/helpers/subject.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/exam.dart';
@@ -43,10 +44,7 @@ class ExamView extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              (exam.teacher.isRenamed
-                      ? exam.teacher.renamedTo
-                      : exam.teacher.name) ??
-                  '',
+              Presentation.teacher(exam.teacher.renamedTo ?? exam.teacher.name),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w500),

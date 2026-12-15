@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:folio/helpers/subject.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -34,9 +35,8 @@ class MissedExamViewTile extends StatelessWidget {
   Widget build(BuildContext context) {
     SettingsProvider settingsProvider = Provider.of<SettingsProvider>(context);
 
-    String? teacherName = lesson.teacher.isRenamed
-        ? lesson.teacher.renamedTo
-        : lesson.teacher.name;
+    String teacherName =
+        Presentation.teacher(lesson.teacher.renamedTo ?? lesson.teacher.name);
 
     return Material(
       type: MaterialType.transparency,
@@ -62,7 +62,7 @@ class MissedExamViewTile extends StatelessWidget {
                     : null),
           ),
           subtitle: Text(
-            "missed_exam_contact".i18n.fill([teacherName ?? '']),
+            "missed_exam_contact".i18n.fill([teacherName]),
             style: const TextStyle(fontWeight: FontWeight.w500),
           ),
           trailing: const Icon(Icons.arrow_forward_rounded),

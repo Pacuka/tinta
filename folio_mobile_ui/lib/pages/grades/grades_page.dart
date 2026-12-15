@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -1065,11 +1066,11 @@ class _SubjectGradesView extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        ((subject.teacher?.isRenamed ?? false) &&
+                        Presentation.teacher(
+                            (subject.teacher?.isRenamed ?? false) &&
                                     settings.renamedTeachersEnabled
                                 ? subject.teacher?.renamedTo
-                                : subject.teacher?.name.capital()) ??
-                            '',
+                                : subject.teacher?.name.capital()),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,

@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
@@ -234,7 +235,7 @@ class MoreMenu extends StatelessWidget {
               if (masters.isNotEmpty)
                 _MenuTile(
                   Icons.person_pin_rounded,
-                  "$classMasterTitle: ${masters.map((m) => m.name).join(", ")}",
+                  "$classMasterTitle: ${Presentation.on ? Presentation.teacherPlaceholder : masters.map((m) => m.name).join(", ")}",
                   () {
                     performHapticFeedback(settings.vibrate);
                     showClassMasterSheet(context, masters);

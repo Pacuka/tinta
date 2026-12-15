@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_kreta_api/models/consulting_hour.dart';
 import 'package:folio_kreta_api/providers/consulting_provider.dart';
@@ -221,7 +222,7 @@ class _MyBookings extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(h.teacherName,
+                        Text(Presentation.teacher(h.teacherName),
                             style: TextStyle(
                                 color: scheme.onPrimaryContainer,
                                 fontWeight: FontWeight.w700)),
@@ -267,7 +268,7 @@ class _HourTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(hour.teacherName,
+            Text(Presentation.teacher(hour.teacherName),
                 style: const TextStyle(
                     fontSize: 16.0, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),

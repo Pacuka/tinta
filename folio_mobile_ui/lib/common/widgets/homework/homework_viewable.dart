@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
@@ -66,10 +67,7 @@ class HomeworkPopup extends StatelessWidget {
             ? homework.subject.renamedTo ?? homework.subject.name.capital()
             : homework.subject.name.capital();
 
-    final teacherName = (homework.teacher.isRenamed
-            ? homework.teacher.renamedTo
-            : homework.teacher.name) ??
-        '';
+    final teacherName = Presentation.teacher(homework.teacher.renamedTo ?? homework.teacher.name);
 
     final hasDeadline = homework.deadline.year != 0;
     final hasAttachments = homework.attachments.isNotEmpty;

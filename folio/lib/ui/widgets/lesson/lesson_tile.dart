@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio_kreta_api/providers/exam_provider.dart';
@@ -377,7 +378,7 @@ class LessonTile extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 2.0),
                             child: Text(
-                              lesson.teacher.renamedTo ?? lesson.teacher.name,
+                              Presentation.teacher(lesson.teacher.renamedTo ?? lesson.teacher.name),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -394,7 +395,7 @@ class LessonTile extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Text(
-                              "substitute_by".i18n.replaceFirst("%s", lesson.substituteTeacher!.renamedTo ?? lesson.substituteTeacher!.name),
+                              "substitute_by".i18n.replaceFirst("%s", Presentation.teacher(lesson.substituteTeacher!.renamedTo ?? lesson.substituteTeacher!.name)),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

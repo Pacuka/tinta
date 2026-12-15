@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:folio/helpers/subject.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio_kreta_api/models/homework.dart';
@@ -68,10 +69,7 @@ class HomeworkView extends StatelessWidget {
                           : null),
                 ),
                 subtitle: Text(
-                  (homework.teacher.isRenamed
-                          ? homework.teacher.renamedTo
-                          : homework.teacher.name) ??
-                      '',
+                  Presentation.teacher(homework.teacher.renamedTo ?? homework.teacher.name),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w500),

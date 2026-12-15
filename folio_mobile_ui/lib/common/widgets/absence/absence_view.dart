@@ -1,5 +1,6 @@
 // ignore_for_file: empty_catches
 
+import 'package:folio/utils/presentation.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio_kreta_api/models/absence.dart';
@@ -71,10 +72,7 @@ class AbsenceView extends StatelessWidget {
                       : null),
             ),
             subtitle: Text(
-              (absence.teacher.isRenamed
-                      ? absence.teacher.renamedTo
-                      : absence.teacher.name) ??
-                  '',
+              Presentation.teacher(absence.teacher.renamedTo ?? absence.teacher.name),
               // DateFormat("MM. dd. (EEEEE)", I18n.of(context).locale.toString()).format(absence.date),
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),

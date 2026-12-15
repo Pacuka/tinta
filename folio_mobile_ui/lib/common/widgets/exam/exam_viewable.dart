@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:intl/intl.dart';
@@ -238,7 +239,7 @@ class ExamPopup extends StatelessWidget {
                             if (exam.teacher.name.isNotEmpty) ...[
                               const SizedBox(height: 6.0),
                               Text(
-                                exam.teacher.name,
+                                Presentation.teacher(exam.teacher.renamedTo ?? exam.teacher.name),
                                 style: TextStyle(
                                   color: AppColors.of(context)
                                       .text

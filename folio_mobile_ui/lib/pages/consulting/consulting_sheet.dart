@@ -1,3 +1,4 @@
+import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_kreta_api/models/consulting_hour.dart';
 import 'package:folio_kreta_api/providers/case_provider.dart';
@@ -194,7 +195,7 @@ class _ConsultingSheetState extends State<ConsultingSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(hour.teacherName,
+          Text(Presentation.teacher(hour.teacherName),
               style:
                   const TextStyle(fontSize: 22.0, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
