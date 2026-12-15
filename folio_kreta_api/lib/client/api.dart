@@ -27,6 +27,10 @@ class KretaAPI {
       BaseKreta.kreta(iss) + KretaApiEndpoints.groups;
   static String groupAverages(String iss, String uid) =>
       "${BaseKreta.kreta(iss)}${KretaApiEndpoints.groupAverages}?oktatasiNevelesiFeladatUid=$uid";
+  /// DKT study report: per-subject student/class/year averages.
+  /// Needs the header `X-version: 2`.
+  static String dktSubjectAverages(String iss) =>
+      "${BaseKreta.kreta(iss)}/dktapi/intezmenyek/tanulok/tanulmanyi/riport/001";
   static String averages(String iss, String uid) =>
       "${BaseKreta.kreta(iss)}${KretaApiEndpoints.averages}?oktatasiNevelesiFeladatUid=$uid";
   static String timetable(String iss, {DateTime? start, DateTime? end}) =>

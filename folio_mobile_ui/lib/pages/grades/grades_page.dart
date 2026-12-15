@@ -9,6 +9,7 @@ import 'package:folio/theme/glass.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/ui/widgets/grade/grade_tile.dart';
 import 'package:folio/utils/format.dart';
+import 'package:folio_kreta_api/models/dkt_subject_average.dart';
 import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_kreta_api/models/group_average.dart';
 import 'package:folio_kreta_api/models/subject.dart';
@@ -34,6 +35,7 @@ import 'package:folio_mobile_ui/screens/navigation/navigation_screen.dart';
 import 'package:provider/provider.dart';
 
 import 'grades_page.i18n.dart';
+import 'package:i18n_extension/i18n_extension.dart' show I18n;
 import 'scholarship_card.dart';
 
 class GradesPage extends StatefulWidget {
@@ -595,10 +597,14 @@ class _SubjectsTab extends StatelessWidget {
               final avg = subjectAvgMap[subject] ?? 0.0;
               final nullAvg =
                   GroupAverage(average: 0.0, subject: subject, uid: '0');
-              final groupAvg = gradeProvider.groupAverages
+              final dkt = DktSubjectAverage.find(
+                  gradeProvider.dktAverages, subject.id, subject.name);
+              var groupAvg = gradeProvider.groupAverages
                   .firstWhere((ga) => ga.subject == subject,
                       orElse: () => nullAvg)
                   .average;
+              // KRÉTA may hide class averages; DKT still has them.
+              if (groupAvg == 0.0) groupAvg = dkt?.classAverage ?? 0.0;
 
               return Padding(
                 padding:
@@ -622,16 +628,22 @@ class _SubjectsTab extends StatelessWidget {
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                    child: GradeSubjectTile(
-                      subject,
-                      average: avg,
-                      // az osztályátlag csak a tárgy oldalán látszik,
-                      // felirattal (a listán összekeverhető volt)
-                      groupAverage: 0.0,
-                      onTap: () {
-                        performHapticFeedback(settings.vibrate);
-                        onSubjectTap(subject, groupAvg);
-                      },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        GradeSubjectTile(
+                          subject,
+                          average: avg,
+                          // az osztályátlag csak a tárgy oldalán látszik,
+                          // felirattal (a listán összekeverhető volt)
+                          groupAverage: 0.0,
+                          onTap: () {
+                            performHapticFeedback(settings.vibrate);
+                            onSubjectTap(subject, groupAvg);
+                          },
+                        ),
+                        if (dkt != null) _DktAverageLine(dkt),
+                      ],
                     ),
                   ),
                 ),
@@ -639,6 +651,42 @@ class _SubjectsTab extends StatelessWidget {
             }),
           const SizedBox(height: 32),
         ],
+      ),
+    );
+  }
+}
+
+/// "Osztály 3,34 · Évfolyam 3,89" under a subject (data from DKT).
+class _DktAverageLine extends StatelessWidget {
+  const _DktAverageLine(this.dkt);
+
+  final DktSubjectAverage dkt;
+
+  @override
+  Widget build(BuildContext context) {
+    final comma = I18n.of(context).locale.languageCode != "en";
+    String fmt(double v) {
+      final t = v.toStringAsFixed(2);
+      return comma ? t.replaceAll(".", ",") : t;
+    }
+
+    final parts = [
+      if (dkt.classAverage != null)
+        "${"dkt_class_avg".i18n} ${fmt(dkt.classAverage!)}",
+      if (dkt.yearAverage != null)
+        "${"dkt_year_avg".i18n} ${fmt(dkt.yearAverage!)}",
+    ];
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Text(
+        parts.join("  ·  "),
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
+          color: cs.onSurface.withValues(alpha: 0.6),
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
       ),
     );
   }

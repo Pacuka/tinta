@@ -7,6 +7,7 @@ import 'package:folio_kreta_api/client/api.dart';
 import 'package:folio_kreta_api/client/client.dart';
 import 'package:folio_kreta_api/demo/demo_data.dart';
 import 'package:folio_kreta_api/models/grade.dart';
+import 'package:folio_kreta_api/models/dkt_subject_average.dart';
 import 'package:folio_kreta_api/models/group_average.dart';
 import 'package:folio_kreta_api/models/subject_average.dart';
 import 'package:folio_kreta_api/providers/grade_provider.i18n.dart';
@@ -20,6 +21,7 @@ class GradeProvider with ChangeNotifier {
   late String _groups;
   List<GroupAverage> _groupAvg = [];
   List<SubjectAverage> _subjectAvg = [];
+  List<DktSubjectAverage> _dktAvg = [];
   late final SettingsProvider _settings;
   late final UserProvider _user;
   late final DatabaseProvider _database;
@@ -32,6 +34,9 @@ class GradeProvider with ChangeNotifier {
   String get groups => _groups;
   List<GroupAverage> get groupAverages => _groupAvg;
   List<SubjectAverage> get subjectAverages => _subjectAvg;
+
+  /// Class/year averages from DKT (in memory only, refreshed with grades).
+  List<DktSubjectAverage> get dktAverages => _dktAvg;
 
   GradeProvider({
     List<Grade> initialGrades = const [],
@@ -78,6 +83,9 @@ class GradeProvider with ChangeNotifier {
 
   Future<void> restore() async {
     String? userId = _user.id;
+
+    // Other account's DKT averages must not show until the next fetch.
+    _dktAvg = [];
 
     // Load grades from the database
     if (userId != null) {
@@ -216,6 +224,8 @@ class GradeProvider with ChangeNotifier {
       _kreta.getAPI(KretaAPI.groupAverages(iss, _groups)),
       _kreta.getAPI(KretaAPI.averages(iss, _groups)),
     ]);
+    // Optional, never fails the grade refresh (parents / no DKT: no data).
+    _fetchDktAverages(iss);
 
     final List? groupAvgJson = avgFetched[0];
     if (groupAvgJson == null) {
@@ -230,6 +240,19 @@ class GradeProvider with ChangeNotifier {
       final subjectAvgs = parseEach(subjectAvgJson, SubjectAverage.fromJson,
           what: "subject average");
       await storeSubjectAvg(subjectAvgs);
+    }
+  }
+
+  Future<void> _fetchDktAverages(String iss) async {
+    try {
+      final res = await _kreta.getAPI(KretaAPI.dktSubjectAverages(iss),
+          headers: {"X-version": "2"});
+      final list = DktSubjectAverage.listFromResponse(res);
+      if (list.isEmpty && _dktAvg.isEmpty) return;
+      _dktAvg = list;
+      notifyListeners();
+    } catch (e) {
+      print("DKT averages: ${e.runtimeType}");
     }
   }
 

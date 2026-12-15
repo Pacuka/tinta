@@ -4,6 +4,8 @@ extension Localization on String {
   static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
+          "dkt_class_avg": "Class",
+          "dkt_year_avg": "Year",
           "page_title_grades": "Grades",
           "your_average": "Your average",
           "fail_title": "You are failing %d subject(s)",
@@ -32,6 +34,8 @@ extension Localization on String {
           "empty": "No subjects yet.",
         },
         "hu-HU": {
+          "dkt_class_avg": "Osztály",
+          "dkt_year_avg": "Évfolyam",
           "page_title_grades": "Jegyek",
           "your_average": "Átlagod",
           "fail_title": "Bukásra állsz %d tárgyból",
@@ -58,6 +62,8 @@ extension Localization on String {
           "empty": "Még nincs tárgyad.",
         },
         "de-DE": {
+          "dkt_class_avg": "Klasse",
+          "dkt_year_avg": "Jahrgang",
           "page_title_grades": "Noten",
           "your_average": "Dein Schnitt",
           "fail_title": "Du fällst in %d Fach/Fächern durch",
