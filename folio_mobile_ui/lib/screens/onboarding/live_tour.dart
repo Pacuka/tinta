@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/models/settings.dart';
@@ -13,11 +15,12 @@ import 'onboarding_screen.i18n.dart';
 const onboardingFeatureKey = 'onboarding';
 
 class TourStep {
-  const TourStep(this.page, this.title, this.body,
+  const TourStep(this.page, this.icon, this.title, this.body,
       {this.scholarship = false});
 
   /// Navbar page to show behind the card ("home", "grades", "timetable").
   final String page;
+  final IconData icon;
   final String title;
   final String body;
   final bool scholarship;
@@ -37,12 +40,17 @@ class LiveTour {
   static bool demo = false;
 
   static const steps = [
-    TourStep("home", "tour_home_title", "tour_home_body"),
-    TourStep("grades", "tour_grades_title", "tour_grades_body"),
-    TourStep("grades", "ob_scholarship_title", "ob_scholarship_body",
+    TourStep("home", Icons.auto_awesome_rounded, "tour_home_title",
+        "tour_home_body"),
+    TourStep("grades", Icons.insights_rounded, "tour_grades_title",
+        "tour_grades_body"),
+    TourStep("grades", Icons.school_rounded, "ob_scholarship_title",
+        "ob_scholarship_body",
         scholarship: true),
-    TourStep("timetable", "tour_timetable_title", "tour_timetable_body"),
-    TourStep("home", "tour_yours_title", "tour_yours_body"),
+    TourStep("timetable", Icons.view_agenda_rounded, "tour_timetable_title",
+        "tour_timetable_body"),
+    TourStep("home", Icons.palette_rounded, "tour_yours_title",
+        "tour_yours_body"),
   ];
 
   static void start({bool demo = false}) {
@@ -61,154 +69,358 @@ class LiveTour {
   }
 }
 
-/// The floating card of one tour step.
-class LiveTourCard extends StatelessWidget {
+/// The floating card of one tour step. Follows the theme: the accent tints
+/// the surface, the icon badge and the progress; with glass on it is a
+/// frosted pane like the navbar.
+class LiveTourCard extends StatefulWidget {
   const LiveTourCard({
     super.key,
     required this.index,
     required this.onNext,
+    required this.onBack,
     required this.onClose,
   });
 
   final int index;
   final VoidCallback onNext;
+  final VoidCallback onBack;
 
   /// Skip (×) or the last step's button.
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final accent = Theme.of(context).colorScheme.secondary;
-    final settings = Provider.of<SettingsProvider>(context);
-    final s = LiveTour.steps[index];
-    final last = index == LiveTour.steps.length - 1;
-    final dark = Theme.of(context).brightness == Brightness.dark;
+  State<LiveTourCard> createState() => _LiveTourCardState();
+}
 
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(
-              accent.withValues(alpha: dark ? .10 : .06), colors.highlight),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.fromBorderSide(glassHairline(context) == BorderSide.none
-              ? BorderSide(color: accent.withValues(alpha: .25))
-              : glassHairline(context)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? .45 : .14),
-              blurRadius: 32,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.fromLTRB(18, 6, 8, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  "${index + 1} / ${LiveTour.steps.length}",
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: accent),
-                ),
-                const Spacer(),
-                IconButton(
-                  tooltip: "ob_skip".obI18n,
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onClose,
-                  icon: Icon(Icons.close_rounded,
-                      size: 20, color: colors.text.withValues(alpha: .5)),
-                ),
-              ],
-            ),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: Padding(
-                key: ValueKey(index),
-                padding: const EdgeInsets.only(right: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(s.title.obI18n,
-                        style: TextStyle(
-                            fontSize: 18,
-                            height: 1.2,
-                            fontWeight: FontWeight.w800,
-                            color: colors.text)),
-                    const SizedBox(height: 6),
-                    Text(s.body.obI18n,
-                        style: TextStyle(
-                            fontSize: 14,
-                            height: 1.4,
-                            color: colors.text.withValues(alpha: .72))),
-                    if (s.scholarship)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text("ob_scholarship_switch".obI18n,
-                                  style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      color: colors.text)),
-                            ),
-                            TintaSwitch(
-                              value: settings.showScholarship,
-                              onChanged: (v) {
-                                HapticFeedback.selectionClick();
-                                settings.update(showScholarship: v);
-                              },
-                              activeColor: accent,
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+class _LiveTourCardState extends State<LiveTourCard> {
+  static const _radius = 26.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    final accent = theme.colorScheme.secondary;
+    final dark = theme.brightness == Brightness.dark;
+    final glass = isGlassThemeNow(context);
+    final base = theme.scaffoldBackgroundColor;
+    final surface = Color.alphaBlend(
+        accent.withValues(alpha: dark ? .16 : .09),
+        Color.alphaBlend(
+            (dark ? Colors.white : Colors.black)
+                .withValues(alpha: dark ? .05 : .0),
+            base));
+    final onAccent =
+        ThemeData.estimateBrightnessForColor(accent) == Brightness.dark
+            ? Colors.white
+            : Colors.black;
+
+    final i = widget.index;
+    final s = LiveTour.steps[i];
+    final last = i == LiveTour.steps.length - 1;
+
+    Widget content = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AnimatedSize(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeOutCubic,
+              layoutBuilder: (cur, prev) => Stack(
+                  alignment: Alignment.topLeft, children: [...prev, if (cur != null) cur]),
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(
+                          begin: const Offset(.04, 0), end: Offset.zero)
+                      .animate(a),
+                  child: child,
                 ),
               ),
+              child: _StepBody(
+                key: ValueKey(i),
+                step: s,
+                accent: accent,
+                colors: colors,
+                onClose: widget.onClose,
+              ),
             ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              const SizedBox(width: 2),
+              _Dots(count: LiveTour.steps.length, index: i, accent: accent),
+              const Spacer(),
+              AnimatedOpacity(
+                opacity: i > 0 ? 1 : 0,
+                duration: const Duration(milliseconds: 180),
+                child: IgnorePointer(
+                  ignoring: i == 0,
+                  child: TextButton(
+                    onPressed: widget.onBack,
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.text.withValues(alpha: .7),
+                      minimumSize: const Size(44, 44),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: Text("tour_back".obI18n,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              _PressScale(
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: accent,
-                    foregroundColor:
-                        ThemeData.estimateBrightnessForColor(accent) ==
-                                Brightness.dark
-                            ? Colors.white
-                            : Colors.black,
+                    foregroundColor: onAccent,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    minimumSize: const Size(0, 40),
+                    minimumSize: const Size(0, 44),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(16)),
                   ),
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    last ? onClose() : onNext();
+                    last ? widget.onClose() : widget.onNext();
                   },
-                  child: Text(
-                    (last
-                            ? (LiveTour.demo ? "tour_login" : "ob_start")
-                            : "ob_next")
-                        .obI18n,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    child: Row(
+                      key: ValueKey(last),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          (last
+                                  ? (LiveTour.demo ? "tour_login" : "ob_start")
+                                  : "ob_next")
+                              .obI18n,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                            last
+                                ? Icons.check_rounded
+                                : Icons.arrow_forward_rounded,
+                            size: 18),
+                      ],
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 6),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final shape = BorderRadius.circular(_radius);
+    Widget card = Container(
+      decoration: BoxDecoration(
+        color: glass ? surface.withValues(alpha: dark ? .62 : .70) : surface,
+        borderRadius: shape,
+        border: Border.fromBorderSide(glass
+            ? glassHairline(context)
+            : BorderSide(
+                color: (dark ? Colors.white : Colors.black)
+                    .withValues(alpha: .06))),
+      ),
+      child: content,
+    );
+    if (glass) {
+      card = ClipRRect(
+        borderRadius: shape,
+        child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: card),
+      );
+    }
+
+    // Entrance: rises 24 px and fades in once; step changes animate inside.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(offset: Offset(0, 24 * (1 - t)), child: child),
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: shape,
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? .35 : .08),
+                blurRadius: 6,
+                offset: const Offset(0, 2)),
+            BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? .40 : .12),
+                blurRadius: 36,
+                offset: const Offset(0, 14)),
+          ],
+        ),
+        child: Material(color: Colors.transparent, child: card),
+      ),
+    );
+  }
+}
+
+class _StepBody extends StatelessWidget {
+  const _StepBody({
+    super.key,
+    required this.step,
+    required this.accent,
+    required this.colors,
+    required this.onClose,
+  });
+
+  final TourStep step;
+  final Color accent;
+  final ThemeAppColors colors;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = Provider.of<SettingsProvider>(context);
+    final Color text = colors.text;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: .16),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(step.icon, color: accent, size: 24),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(step.title.obI18n,
+                  style: TextStyle(
+                      fontSize: 18,
+                      height: 1.2,
+                      fontWeight: FontWeight.w800,
+                      color: text)),
+            ),
+            IconButton(
+              tooltip: "ob_skip".obI18n,
+              onPressed: onClose,
+              icon: Icon(Icons.close_rounded,
+                  size: 20, color: text.withValues(alpha: .5)),
             ),
           ],
         ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Text(step.body.obI18n,
+              style: TextStyle(
+                  fontSize: 14.5,
+                  height: 1.42,
+                  color: text.withValues(alpha: .74))),
+        ),
+        if (step.scholarship)
+          Container(
+            margin: const EdgeInsets.only(top: 10, right: 8),
+            padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: .10),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text("ob_scholarship_switch".obI18n,
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: text)),
+                ),
+                TintaSwitch(
+                  value: settings.showScholarship,
+                  onChanged: (v) {
+                    HapticFeedback.selectionClick();
+                    settings.update(showScholarship: v);
+                  },
+                  activeColor: accent,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Progress: the current step is a stretched pill, done steps are solid.
+class _Dots extends StatelessWidget {
+  const _Dots({required this.count, required this.index, required this.accent});
+
+  final int count;
+  final int index;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: "${index + 1} / $count",
+      child: Row(
+        children: [
+          for (var k = 0; k < count; k++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              margin: const EdgeInsets.only(right: 5),
+              width: k == index ? 20 : 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: k <= index ? 1 : .25),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Scales to 0.96 while pressed.
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.child});
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => setState(() => _down = true),
+      onPointerUp: (_) => setState(() => _down = false),
+      onPointerCancel: (_) => setState(() => _down = false),
+      child: AnimatedScale(
+        scale: _down ? .96 : 1,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: widget.child,
       ),
     );
   }

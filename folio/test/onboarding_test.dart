@@ -11,7 +11,10 @@ Widget _card(SettingsProvider s, int i,
       child: MaterialApp(
         home: Scaffold(
           body: LiveTourCard(
-              index: i, onNext: onNext ?? () {}, onClose: onClose ?? () {}),
+              index: i,
+              onNext: onNext ?? () {},
+              onBack: () {},
+              onClose: onClose ?? () {}),
         ),
       ),
     );
@@ -38,7 +41,11 @@ void main() {
     var next = 0, closed = 0;
     await tester.pumpWidget(_card(SettingsProvider.defaultSettings(), 0,
         onNext: () => next++, onClose: () => closed++));
-    expect(find.text('1 / ${LiveTour.steps.length}'), findsOneWidget);
+    expect(
+        find.byWidgetPredicate((w) =>
+            w is Semantics &&
+            w.properties.label == '1 / ${LiveTour.steps.length}'),
+        findsOneWidget);
     await tester.tap(find.text('Next'));
     expect(next, 1);
     await tester.tap(find.byIcon(Icons.close_rounded));
