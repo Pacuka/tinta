@@ -92,16 +92,22 @@ class _DktProgressCardState extends State<DktProgressCard> {
     final cs = Theme.of(context).colorScheme;
     final accent = cs.secondary;
     final muted = cs.onSurface.withValues(alpha: 0.6);
-    final title = p.level > 0
-        ? "dkt_level".i18n.fill([p.level, p.points])
-        : "dkt_hw".i18n.fill([p.hwDone, p.hwAll]);
+    // The rank leads: "1. szint" alone sounds like a beginner.
+    final title = p.rank > 0
+        ? "dkt_rank".i18n.fill([p.rank])
+        : p.level > 0
+            ? "dkt_points".i18n.fill([p.points])
+            : "dkt_hw".i18n.fill([p.hwDone, p.hwAll]);
     final sub = [
-      if (p.rank > 0) "dkt_rank".i18n.fill([p.rank]),
+      if (p.level > 0)
+        p.rank > 0
+            ? "dkt_points_level".i18n.fill([p.points, p.level])
+            : "dkt_level_only".i18n.fill([p.level]),
       if (p.level > 0 && p.showHw) "dkt_hw".i18n.fill([p.hwDone, p.hwAll]),
     ].join(" · ");
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
       child: Material(
         color: Color.alphaBlend(accent.withValues(alpha: 0.10), cs.surface),
         shape: RoundedRectangleBorder(

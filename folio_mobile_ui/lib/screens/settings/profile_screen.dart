@@ -42,6 +42,7 @@ import 'package:folio_mobile_ui/common/splitted_panel/splitted_panel.dart';
 import 'package:folio_mobile_ui/screens/settings/accounts/account_tile.dart';
 import 'profile_screen.i18n.dart';
 import 'profile_school_admin.dart';
+import 'package:folio_mobile_ui/pages/grades/dkt_progress_card.dart';
 import 'package:folio_mobile_ui/common/tinta_confirm.dart';
 import 'package:folio_mobile_ui/common/tinta_switch.dart';
 
@@ -694,6 +695,10 @@ Container(
               ),
             ],
           ),
+
+          // ── DKT: level, points, rank in class (hidden when empty) ──
+          const SizedBox(height: 8.0),
+          const DktProgressCard(),
 
           SizedBox(height: MediaQuery.of(context).padding.bottom + 24.0),
         ],

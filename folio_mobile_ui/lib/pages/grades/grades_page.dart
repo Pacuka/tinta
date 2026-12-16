@@ -42,7 +42,6 @@ import 'package:provider/provider.dart';
 import 'grades_page.i18n.dart';
 import 'package:i18n_extension/i18n_extension.dart' show I18n;
 import 'scholarship_card.dart';
-import 'dkt_progress_card.dart';
 
 class GradesPage extends StatefulWidget {
   const GradesPage({super.key});
@@ -641,7 +640,6 @@ class _SubjectsTab extends StatelessWidget {
           if (periodDays == 0)
             LiveTour.target(
                 "scholarship", ScholarshipCard(average: subjectAvg)),
-          if (periodDays == 0) const DktProgressCard(),
           const SizedBox(height: 8),
           if (subjects.isEmpty)
             Padding(
