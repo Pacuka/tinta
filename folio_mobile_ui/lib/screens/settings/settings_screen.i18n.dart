@@ -4,6 +4,8 @@ extension SettingsLocalization on String {
   static final _t = Translations.byLocale("hu-HU") +
       {
         "en-US": {
+          "show_dkt_progress": "DKT progress",
+          "show_dkt_progress_sub": "Level, points, rank in class, homework handed in",
           "show_scholarship": "Show scholarship",
           "show_scholarship_sub":
               "Estimate on the Grades page (technikum, vocational school)",
@@ -290,6 +292,8 @@ extension SettingsLocalization on String {
           "legendary": "Legendary"
         },
         "hu-HU": {
+          "show_dkt_progress": "DKT-haladás",
+          "show_dkt_progress_sub": "Szint, pontok, helyezés az osztályban, beadott házik",
           "show_scholarship": "Ösztöndíj mutatása",
           "show_scholarship_sub":
               "Becslés a Jegyek oldalon (technikum, szakképző)",
@@ -576,6 +580,8 @@ extension SettingsLocalization on String {
           "legendary": "Legendás"
         },
         "de-DE": {
+          "show_dkt_progress": "DKT-Fortschritt",
+          "show_dkt_progress_sub": "Stufe, Punkte, Platz in der Klasse, abgegebene Hausaufgaben",
           "show_scholarship": "Stipendium anzeigen",
           "show_scholarship_sub":
               "Schätzung auf der Notenseite (Technikum, Berufsschule)",

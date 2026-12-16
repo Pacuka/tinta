@@ -72,6 +72,7 @@ const settingsDB = DatabaseStruct("settings", {
   "glass_effect": int,
   "auto_backup": int,
   "notifications_break": int,
+  "show_dkt_progress": int,
   "android_live_notification_type": String,
   // countdown settings
   "live_countdown_enabled": int,

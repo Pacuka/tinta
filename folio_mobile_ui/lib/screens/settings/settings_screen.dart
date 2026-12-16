@@ -3156,6 +3156,46 @@ class SettingsScreenState extends State<SettingsScreen>
                     top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
               ),
               PanelButton(
+                padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                onPressed: () {
+                  _haptic();
+                  settings.update(showDktProgress: !settings.showDktProgress);
+                  setState(() {});
+                },
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text("show_dkt_progress".i18n,
+                        style: TextStyle(
+                            color: AppColors.of(context).text.withValues(
+                                alpha: settings.showDktProgress ? .95 : .25))),
+                    Text(
+                      "show_dkt_progress_sub".i18n,
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color:
+                              AppColors.of(context).text.withValues(alpha: .5)),
+                    ),
+                  ],
+                ),
+                leading: Icon(Icons.emoji_events_rounded,
+                    size: 22.0,
+                    color: AppColors.of(context).text.withValues(
+                        alpha: settings.showDktProgress ? .95 : .25)),
+                trailing: TintaSwitch(
+                  onChanged: (v) {
+                    _haptic();
+                    settings.update(showDktProgress: v);
+                    setState(() {});
+                  },
+                  value: settings.showDktProgress,
+                  activeColor: Theme.of(context).colorScheme.secondary,
+                ),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
+              ),
+              PanelButton(
                 padding: const EdgeInsets.only(left: 14.0, right: 14.0),
                 onPressed: _exportGrades,
                 title: Column(
