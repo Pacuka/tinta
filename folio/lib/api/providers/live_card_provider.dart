@@ -7,6 +7,7 @@ import 'package:folio/api/providers/liveactivity/platform_channel.dart';
 import 'package:folio/api/providers/liveactivity/server_sync_provider.dart';
 import 'package:folio/helpers/android_live_activity_helper.dart';
 import 'package:folio/helpers/subject.dart';
+import 'package:folio/helpers/update_notifier.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/ui/flutter_colorpicker/utils.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
@@ -17,6 +18,7 @@ import 'package:folio_kreta_api/models/week.dart';
 import 'package:folio/utils/format.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:folio_mobile_ui/pages/home/live_card/live_card.i18n.dart';
 
 enum LiveCardState {
@@ -124,9 +126,13 @@ class LiveCardProvider extends ChangeNotifier {
       case LiveCardState.morning:
       case LiveCardState.afternoon:
       case LiveCardState.night:
-        return lessonsAfterNow >= 1 ? "left_today".i18n.fill([lessonsAfterNow]) : "";
+        return lessonsAfterNow >= 1
+            ? "left_today".i18n.fill([lessonsAfterNow])
+            : "";
       case LiveCardState.duringLesson:
-        return lessonsAfterNow >= 2 ? "left_after".i18n.fill([lessonsAfterNow]) : "";
+        return lessonsAfterNow >= 2
+            ? "left_after".i18n.fill([lessonsAfterNow])
+            : "";
       case LiveCardState.duringBreak:
         return lessonsAfterNow >= 2
             ? "left_break".i18n.fill([lessonsAfterNow])
@@ -314,7 +320,8 @@ class LiveCardProvider extends ChangeNotifier {
 
     today = today
         .where((lesson) =>
-            (lesson.status?.name != "Elmaradt" || lesson.substituteTeacher != null) &&
+            (lesson.status?.name != "Elmaradt" ||
+                lesson.substituteTeacher != null) &&
             lesson.subject.id != '' &&
             !lesson.isEmpty)
         .toList();
@@ -463,9 +470,16 @@ class LiveCardProvider extends ChangeNotifier {
     } // end of liveActivityEnabled else block
 
     if (Platform.isIOS) {
-      PlatformChannel.setKeepAlive(_settings.liveActivityEnabled &&
+      final awake = _settings.liveActivityEnabled &&
           _settings.liveActivityKeepAlive &&
-          hasActivityStarted);
+          hasActivityStarted;
+      PlatformChannel.setKeepAlive(awake);
+      // kept awake anyway: check KRÉTA for news every few minutes
+      if (awake) {
+        UpdateNotifier.awakeTick(
+            inBackground: WidgetsBinding.instance.lifecycleState !=
+                AppLifecycleState.resumed);
+      }
     }
 
     // ── Android Live Activity ─────────────────────────────────
@@ -539,6 +553,7 @@ class LiveCardProvider extends ChangeNotifier {
         nextLesson == null) return false;
     return true;
   }
+
   Duration get delay => _delay;
 
   bool _sameDate(DateTime a, DateTime b) =>

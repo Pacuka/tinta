@@ -5,23 +5,30 @@ extension SettingsLocalization on String {
       {
         "en-US": {
           "show_scholarship": "Show scholarship",
-          "show_scholarship_sub": "Estimate on the Grades page (technikum, vocational school)",
+          "show_scholarship_sub":
+              "Estimate on the Grades page (technikum, vocational school)",
           "export_grades_failed": "Couldn't save the grades. Please try again.",
           "csv_quarter": "Quarterly",
           "csv_level": "Level test",
           "cal_title": "Timetable in your phone's calendar",
-          "cal_on_sub": "In a separate “Tinta órarend” calendar, kept up to date",
+          "cal_on_sub":
+              "In a separate “Tinta órarend” calendar, kept up to date",
           "cal_off_sub": "Your lessons show up in your calendar",
           "cal_off_title": "Turn it off?",
-          "cal_off_msg": "The “Tinta órarend” calendar and all its lessons will be removed from your phone. Your other calendars are not touched.",
-          "cal_off_short": "The “Tinta órarend” calendar will be removed from your phone.",
+          "cal_off_msg":
+              "The “Tinta órarend” calendar and all its lessons will be removed from your phone. Your other calendars are not touched.",
+          "cal_off_short":
+              "The “Tinta órarend” calendar will be removed from your phone.",
           "cal_off_confirm": "Turn off",
-          "cal_no_perm": "We didn't get calendar access. You can allow it in your phone's settings, under Tinta.",
+          "cal_no_perm":
+              "We didn't get calendar access. You can allow it in your phone's settings, under Tinta.",
           "cal_done": "Done, your lessons are in the “Tinta órarend” calendar.",
           "cancel_btn": "Cancel",
           "cont_title": "Continuous checking",
-          "cont_msg": "During the day (between 6:00 and 21:00) Tinta checks every 5 minutes for new grades, messages or timetable changes, so you get notified sooner.\n\nIn return it uses a bit more battery and mobile data. In the next window, allow Android not to put Tinta to sleep. If you don't, it can check less often.",
-          "cont_short": "During the day Tinta checks for news every 5 minutes. It uses a bit more battery.",
+          "cont_msg":
+              "During the day (between 6:00 and 21:00) Tinta checks every 5 minutes for new grades, messages or timetable changes, so you get notified sooner.\n\nIn return it uses a bit more battery and mobile data. In the next window, allow Android not to put Tinta to sleep. If you don't, it can check less often.",
+          "cont_short":
+              "During the day Tinta checks for news every 5 minutes. It uses a bit more battery.",
           "cont_confirm": "Turn on",
           "cont_on_sub": "Every 5 minutes, between 6:00 and 21:00",
           "cont_off_sub": "About every 15 minutes, when Android allows it",
@@ -55,7 +62,8 @@ extension SettingsLocalization on String {
           "news": "News",
           "extras": "Extras",
           "about": "About",
-          "not_tinta_naplo": "Tinta is not the same as the Tinta Napló app; that one is a separate app by another developer.",
+          "not_tinta_naplo":
+              "Tinta is not the same as the Tinta Napló app; that one is a separate app by another developer.",
           "privacy": "Privacy Policy",
           "website": "Website",
           "licenses": "Licenses",
@@ -107,7 +115,8 @@ extension SettingsLocalization on String {
           "glass_effect_uveg": "Always on in the Üveg theme",
           "app_icon": "App Icon",
           "bug_report": "Report a problem",
-          "bug_report_sub": "Opens the share menu with your phone details and the login log",
+          "bug_report_sub":
+              "Opens the share menu with your phone details and the login log",
           "settings": "Settings",
           "personalization": "Personalization",
           "edit": "Edit",
@@ -150,7 +159,8 @@ extension SettingsLocalization on String {
           "welcome_placeholder": "{name}",
           "welcome_auto": "Automatic",
           "welcome_example": "E.g. Go for it, {name}!",
-          "welcome_hint": "{name} is replaced with your first name. Leave it empty and Tinta greets you by the time of day.",
+          "welcome_hint":
+              "{name} is replaced with your first name. Leave it empty and Tinta greets you by the time of day.",
           "grades": "Grades",
           "search": "Search...",
           "goodstudent": "Good Student Mode",
@@ -176,6 +186,10 @@ extension SettingsLocalization on String {
           "la_keep_alive_body":
               "Tinta stays awake in the background while the card is on, so it moves to the next lesson on its own. To do this it plays silence (you won't hear anything, your music keeps playing). This drains the battery noticeably faster during school hours. It stops after the last lesson.",
           "la_keep_alive_ok": "Turn on",
+          "notif_last_check": "Last checked: %s",
+          "notif_last_check_never": "Not checked yet",
+          "notif_today": "today",
+          "notif_yesterday": "yesterday",
           // Live Activity consent screen
           "la_consent_subtitle":
               "Your current lesson on the Lock Screen and in the Dynamic Island",
@@ -188,9 +202,11 @@ extension SettingsLocalization on String {
           "la_what_data_desc":
               "Only your timetable, which is already on your phone.",
           "la_how_protect": "Does any data leave the phone?",
-          "la_how_protect_desc": "No. Neither Tinta's nor anyone else's server receives anything.",
+          "la_how_protect_desc":
+              "No. Neither Tinta's nor anyone else's server receives anything.",
           "la_how_long": "How do I turn it off?",
-          "la_how_long_desc": "Any time, with the Live Activity switch in Settings.",
+          "la_how_long_desc":
+              "Any time, with the Live Activity switch in Settings.",
           "la_learn_more": "Learn more",
           // Live Activity privacy policy detail
           "la_pp_title": "Live Activity – Privacy",
@@ -205,12 +221,13 @@ extension SettingsLocalization on String {
           "la_pp_d4": "the lesson number and topic",
           "la_pp_d5": "the next lesson's subject and room",
           "la_pp_sent_title": "What leaves the phone?",
-          "la_pp_sent_body": "Nothing. For this feature Tinta sends no data to its own or anyone else's server. The iPhone renders the card locally, without push notifications.",
+          "la_pp_sent_body":
+              "Nothing. For this feature Tinta sends no data to its own or anyone else's server. The iPhone renders the card locally, without push notifications.",
           "la_pp_off_title": "How do I turn it off?",
-          "la_pp_off_body": "With the Live Activity switch in Tinta's Settings, or in iPhone Settings > Tinta > Live Activities. When turned off, the card disappears immediately.",
+          "la_pp_off_body":
+              "With the Live Activity switch in Tinta's Settings, or in iPhone Settings > Tinta > Live Activities. When turned off, the card disappears immediately.",
           "la_pp_updated": "Last updated: November 2026",
-          "la_pp_contact":
-              "Questions? Write to hello@tintaapp.hu",
+          "la_pp_contact": "Questions? Write to hello@tintaapp.hu",
           "fonts": "Fonts",
           "font_family": "Font Family",
           "calendar_sync": "Calendar Sync",
@@ -273,23 +290,29 @@ extension SettingsLocalization on String {
         },
         "hu-HU": {
           "show_scholarship": "Ösztöndíj mutatása",
-          "show_scholarship_sub": "Becslés a Jegyek oldalon (technikum, szakképző)",
-          "export_grades_failed": "Nem sikerült menteni a jegyeket. Próbáld újra!",
+          "show_scholarship_sub":
+              "Becslés a Jegyek oldalon (technikum, szakképző)",
+          "export_grades_failed":
+              "Nem sikerült menteni a jegyeket. Próbáld újra!",
           "csv_quarter": "Negyedéves",
           "csv_level": "Szintfelmérő",
           "cal_title": "Órarend a telefon naptárában",
           "cal_on_sub": "Külön „Tinta órarend” naptárban, frissül",
           "cal_off_sub": "Az órák megjelennek a naptáradban",
           "cal_off_title": "Kikapcsolod?",
-          "cal_off_msg": "A „Tinta órarend” naptár az összes órával együtt törlődik a telefonodról. A többi naptáradhoz nem nyúlunk.",
+          "cal_off_msg":
+              "A „Tinta órarend” naptár az összes órával együtt törlődik a telefonodról. A többi naptáradhoz nem nyúlunk.",
           "cal_off_short": "A „Tinta órarend” naptár törlődik a telefonodról.",
           "cal_off_confirm": "Kikapcsolom",
-          "cal_no_perm": "Nem kaptunk engedélyt a naptárhoz. A telefon beállításaiban, a Tintánál tudod megadni.",
+          "cal_no_perm":
+              "Nem kaptunk engedélyt a naptárhoz. A telefon beállításaiban, a Tintánál tudod megadni.",
           "cal_done": "Kész, az órák bekerültek a „Tinta órarend” naptárba.",
           "cancel_btn": "Mégse",
           "cont_title": "Folyamatos figyelés",
-          "cont_msg": "A Tinta napközben (6 és 21 óra között) 5 percenként megnézi, van-e új jegy, üzenet vagy órarendváltozás. Így hamarabb kapsz értesítést.\n\nCserébe kicsit többet fogy az akkumulátor és a mobilnet. A következő ablakban engedd meg, hogy az Android ne altassa el a Tintát. Ha nem engeded, ritkábban tud ránézni.",
-          "cont_short": "A Tinta napközben 5 percenként megnézi az újdonságokat. Kicsit többet fogy az akkumulátor.",
+          "cont_msg":
+              "A Tinta napközben (6 és 21 óra között) 5 percenként megnézi, van-e új jegy, üzenet vagy órarendváltozás. Így hamarabb kapsz értesítést.\n\nCserébe kicsit többet fogy az akkumulátor és a mobilnet. A következő ablakban engedd meg, hogy az Android ne altassa el a Tintát. Ha nem engeded, ritkábban tud ránézni.",
+          "cont_short":
+              "A Tinta napközben 5 percenként megnézi az újdonságokat. Kicsit többet fogy az akkumulátor.",
           "cont_confirm": "Bekapcsolom",
           "cont_on_sub": "5 percenként, 6 és 21 óra között",
           "cont_off_sub": "Kb. 15 percenként, amikor az Android engedi",
@@ -323,7 +346,8 @@ extension SettingsLocalization on String {
           "news": "Hírek",
           "extras": "Extrák",
           "about": "Névjegy",
-          "not_tinta_naplo": "A Tinta nem azonos a Tinta Napló nevű appal, az egy másik fejlesztő külön alkalmazása.",
+          "not_tinta_naplo":
+              "A Tinta nem azonos a Tinta Napló nevű appal, az egy másik fejlesztő külön alkalmazása.",
           "privacy": "Adatvédelmi irányelvek",
           "website": "Weboldal",
           "licenses": "Licencek",
@@ -375,7 +399,8 @@ extension SettingsLocalization on String {
           "glass_effect_uveg": "Az Üveg témában mindig be van kapcsolva",
           "app_icon": "Alkalmazásikon",
           "bug_report": "Hiba bejelentése",
-          "bug_report_sub": "Megosztás e-mailben vagy üzenetben, a telefon adataival és a belépési naplóval",
+          "bug_report_sub":
+              "Megosztás e-mailben vagy üzenetben, a telefon adataival és a belépési naplóval",
           "settings": "Beállítások",
           "personalization": "Megjelenés",
           "edit": "Szerkesztés",
@@ -418,7 +443,8 @@ extension SettingsLocalization on String {
           "welcome_placeholder": "{név}",
           "welcome_auto": "Automatikus",
           "welcome_example": "Pl. Hajrá, {név}!",
-          "welcome_hint": "A {név} helyére a keresztneved kerül. Ha üresen hagyod, a Tinta köszön, napszaktól függően.",
+          "welcome_hint":
+              "A {név} helyére a keresztneved kerül. Ha üresen hagyod, a Tinta köszön, napszaktól függően.",
           "grades": "Jegyek",
           "search": "Keresés...",
           "goodstudent": "Jó tanuló mód",
@@ -439,11 +465,16 @@ extension SettingsLocalization on String {
           "live_activity_accept": "Bekapcsolom",
           "live_activity_decline": "Most nem",
           "la_keep_alive": "Folyamatos frissítés",
-          "la_keep_alive_sub": "Magától lép tovább, de jobban meríti az akkumulátort",
+          "la_keep_alive_sub":
+              "Magától lép tovább, de jobban meríti az akkumulátort",
           "la_keep_alive_title": "Jobban meríti az akkumulátort",
           "la_keep_alive_body":
               "A Tinta ébren marad, amíg a kártya fut, így a következő órára magától vált. Ehhez a háttérben csendet játszik le (nem hallasz semmit, a zenéd szól tovább). Ez tanítási időben észrevehetően gyorsabban meríti az akkumulátort. Az utolsó óra után leáll.",
           "la_keep_alive_ok": "Bekapcsolom",
+          "notif_last_check": "Utolsó ellenőrzés: %s",
+          "notif_last_check_never": "Még nem volt ellenőrzés",
+          "notif_today": "ma",
+          "notif_yesterday": "tegnap",
           // Live Activity consent screen
           "la_consent_subtitle":
               "Az aktuális órád a zárolt képernyőn és a Dynamic Islandben",
@@ -456,7 +487,8 @@ extension SettingsLocalization on String {
           "la_what_data_desc":
               "Csak az órarendedet, ami amúgy is a telefonodon van.",
           "la_how_protect": "Kerül ki adat a telefonról?",
-          "la_how_protect_desc": "Nem. Se a Tinta, se más szervere nem kap semmit.",
+          "la_how_protect_desc":
+              "Nem. Se a Tinta, se más szervere nem kap semmit.",
           "la_how_long": "Hogyan kapcsolod ki?",
           "la_how_long_desc":
               "Bármikor, a Beállításokban a Live Activity kapcsolóval.",
@@ -474,13 +506,13 @@ extension SettingsLocalization on String {
           "la_pp_d4": "az óra sorszámát és témáját,",
           "la_pp_d5": "a következő óra tantárgyát és termét.",
           "la_pp_sent_title": "Mi kerül ki a telefonról?",
-          "la_pp_sent_body": "Semmi. Ehhez a funkcióhoz a Tinta nem küld adatot se a saját, se más szerverére. A kártyát az iPhone helyben jeleníti meg, push értesítést nem használ hozzá.",
+          "la_pp_sent_body":
+              "Semmi. Ehhez a funkcióhoz a Tinta nem küld adatot se a saját, se más szerverére. A kártyát az iPhone helyben jeleníti meg, push értesítést nem használ hozzá.",
           "la_pp_off_title": "Hogyan kapcsolod ki?",
-          "la_pp_off_body": "A Tinta Beállításaiban a Live Activity kapcsolóval, vagy az iPhone Beállítások > Tinta > Élő tevékenységek menüjében. Kikapcsoláskor a kártya azonnal eltűnik.",
-          "la_pp_updated":
-              "Utoljára frissítve: 2026. november",
-          "la_pp_contact":
-              "Kérdésed van? Írj nekünk: hello@tintaapp.hu",
+          "la_pp_off_body":
+              "A Tinta Beállításaiban a Live Activity kapcsolóval, vagy az iPhone Beállítások > Tinta > Élő tevékenységek menüjében. Kikapcsoláskor a kártya azonnal eltűnik.",
+          "la_pp_updated": "Utoljára frissítve: 2026. november",
+          "la_pp_contact": "Kérdésed van? Írj nekünk: hello@tintaapp.hu",
           "fonts": "Betűk",
           "font_family": "Betűtípus",
           "calendar_sync": "Naptár szinkronizálás",
@@ -543,23 +575,31 @@ extension SettingsLocalization on String {
         },
         "de-DE": {
           "show_scholarship": "Stipendium anzeigen",
-          "show_scholarship_sub": "Schätzung auf der Notenseite (Technikum, Berufsschule)",
-          "export_grades_failed": "Die Noten konnten nicht gespeichert werden. Bitte versuch es noch mal.",
+          "show_scholarship_sub":
+              "Schätzung auf der Notenseite (Technikum, Berufsschule)",
+          "export_grades_failed":
+              "Die Noten konnten nicht gespeichert werden. Bitte versuch es noch mal.",
           "csv_quarter": "Quartal",
           "csv_level": "Niveautest",
           "cal_title": "Stundenplan im Handykalender",
-          "cal_on_sub": "In einem eigenen Kalender „Tinta órarend“, wird aktualisiert",
+          "cal_on_sub":
+              "In einem eigenen Kalender „Tinta órarend“, wird aktualisiert",
           "cal_off_sub": "Deine Stunden erscheinen in deinem Kalender",
           "cal_off_title": "Ausschalten?",
-          "cal_off_msg": "Der Kalender „Tinta órarend“ wird mit allen Stunden von deinem Handy gelöscht. Deine anderen Kalender bleiben unberührt.",
-          "cal_off_short": "Der Kalender „Tinta órarend“ wird von deinem Handy gelöscht.",
+          "cal_off_msg":
+              "Der Kalender „Tinta órarend“ wird mit allen Stunden von deinem Handy gelöscht. Deine anderen Kalender bleiben unberührt.",
+          "cal_off_short":
+              "Der Kalender „Tinta órarend“ wird von deinem Handy gelöscht.",
           "cal_off_confirm": "Ausschalten",
-          "cal_no_perm": "Wir haben keinen Kalenderzugriff bekommen. Du kannst ihn in den Handy-Einstellungen bei Tinta erlauben.",
+          "cal_no_perm":
+              "Wir haben keinen Kalenderzugriff bekommen. Du kannst ihn in den Handy-Einstellungen bei Tinta erlauben.",
           "cal_done": "Fertig, deine Stunden sind im Kalender „Tinta órarend“.",
           "cancel_btn": "Abbrechen",
           "cont_title": "Ständige Prüfung",
-          "cont_msg": "Tagsüber (zwischen 6 und 21 Uhr) schaut Tinta alle 5 Minuten nach neuen Noten, Nachrichten oder Stundenplanänderungen. So wirst du schneller benachrichtigt.\n\nDafür braucht es etwas mehr Akku und mobile Daten. Erlaube im nächsten Fenster, dass Android Tinta nicht schlafen legt. Sonst kann es seltener nachsehen.",
-          "cont_short": "Tagsüber schaut Tinta alle 5 Minuten nach Neuigkeiten. Das braucht etwas mehr Akku.",
+          "cont_msg":
+              "Tagsüber (zwischen 6 und 21 Uhr) schaut Tinta alle 5 Minuten nach neuen Noten, Nachrichten oder Stundenplanänderungen. So wirst du schneller benachrichtigt.\n\nDafür braucht es etwas mehr Akku und mobile Daten. Erlaube im nächsten Fenster, dass Android Tinta nicht schlafen legt. Sonst kann es seltener nachsehen.",
+          "cont_short":
+              "Tagsüber schaut Tinta alle 5 Minuten nach Neuigkeiten. Das braucht etwas mehr Akku.",
           "cont_confirm": "Einschalten",
           "cont_on_sub": "Alle 5 Minuten, zwischen 6 und 21 Uhr",
           "cont_off_sub": "Etwa alle 15 Minuten, wenn Android es erlaubt",
@@ -593,7 +633,8 @@ extension SettingsLocalization on String {
           "news": "Nachrichten",
           "extras": "Extras",
           "about": "Informationen",
-          "not_tinta_naplo": "Tinta ist nicht identisch mit der App Tinta Napló; diese ist eine eigene App eines anderen Entwicklers.",
+          "not_tinta_naplo":
+              "Tinta ist nicht identisch mit der App Tinta Napló; diese ist eine eigene App eines anderen Entwicklers.",
           "privacy": "Datenschutzbestimmungen",
           "website": "Webseite",
           "licenses": "Lizenzen",
@@ -611,7 +652,8 @@ extension SettingsLocalization on String {
           "Analytics": "Analytik",
           "Anonymous Usage Analytics": "Anonyme Nutzungsanalyse",
           "graph_class_avg": "Klassendurchschnitt in der Grafik",
-          "graph_class_avg_none": "Deine Schule liefert keinen Klassendurchschnitt",
+          "graph_class_avg_none":
+              "Deine Schule liefert keinen Klassendurchschnitt",
           "attention": "Achtung!",
           "understand": "Ich verstehe",
           "bell_delay": "Klingelverzögerung",
@@ -641,11 +683,13 @@ extension SettingsLocalization on String {
           "edit_welcome_msg": "Begrüßungsnachricht bearbeiten",
           "shadow_effect": "Schatteneffekt",
           "glass_effect": "Glaseffekt",
-          "glass_effect_sub": "Durchscheinende Leisten und Blätter mit jedem Design",
+          "glass_effect_sub":
+              "Durchscheinende Leisten und Blätter mit jedem Design",
           "glass_effect_uveg": "Im Üveg-Design immer an",
           "app_icon": "App-Symbol",
           "bug_report": "Problem melden",
-          "bug_report_sub": "Öffnet das Teilen-Menü mit Gerätedaten und Anmeldeprotokoll",
+          "bug_report_sub":
+              "Öffnet das Teilen-Menü mit Gerätedaten und Anmeldeprotokoll",
           "settings": "Einstellungen",
           "personalization": "Personalisierung",
           "edit": "Bearbeiten",
@@ -688,7 +732,8 @@ extension SettingsLocalization on String {
           "welcome_placeholder": "{name}",
           "welcome_auto": "Automatisch",
           "welcome_example": "Z. B. Los geht's, {name}!",
-          "welcome_hint": "{name} wird durch deinen Vornamen ersetzt. Leer gelassen grüßt dich Tinta je nach Tageszeit.",
+          "welcome_hint":
+              "{name} wird durch deinen Vornamen ersetzt. Leer gelassen grüßt dich Tinta je nach Tageszeit.",
           "grades": "Noten",
           "search": "Suchen...",
           "goodstudent": "Guter Student Modus",
@@ -714,6 +759,10 @@ extension SettingsLocalization on String {
           "la_keep_alive_body":
               "Tinta bleibt im Hintergrund wach, solange die Karte läuft, und wechselt so selbst zur nächsten Stunde. Dafür spielt es Stille ab (du hörst nichts, deine Musik läuft weiter). Das leert den Akku während der Schulzeit spürbar schneller. Nach der letzten Stunde hört es auf.",
           "la_keep_alive_ok": "Einschalten",
+          "notif_last_check": "Zuletzt geprüft: %s",
+          "notif_last_check_never": "Noch nicht geprüft",
+          "notif_today": "heute",
+          "notif_yesterday": "gestern",
           // Live Activity consent screen
           "la_consent_subtitle":
               "Deine aktuelle Stunde auf dem Sperrbildschirm und in der Dynamic Island",
@@ -726,7 +775,8 @@ extension SettingsLocalization on String {
           "la_what_data_desc":
               "Nur dein Stundenplan, der ohnehin auf deinem Telefon ist.",
           "la_how_protect": "Verlassen Daten das Telefon?",
-          "la_how_protect_desc": "Nein. Weder Tintas noch ein anderer Server erhält etwas.",
+          "la_how_protect_desc":
+              "Nein. Weder Tintas noch ein anderer Server erhält etwas.",
           "la_how_long": "Wie schalte ich es aus?",
           "la_how_long_desc":
               "Jederzeit mit dem Live-Activity-Schalter in den Einstellungen.",
@@ -744,13 +794,13 @@ extension SettingsLocalization on String {
           "la_pp_d4": "Stundennummer und Thema",
           "la_pp_d5": "Fach und Raum der nächsten Stunde",
           "la_pp_sent_title": "Was verlässt das Telefon?",
-          "la_pp_sent_body": "Nichts. Für diese Funktion sendet Tinta keine Daten an eigene oder fremde Server. Das iPhone zeigt die Karte lokal an, ohne Push-Benachrichtigungen.",
+          "la_pp_sent_body":
+              "Nichts. Für diese Funktion sendet Tinta keine Daten an eigene oder fremde Server. Das iPhone zeigt die Karte lokal an, ohne Push-Benachrichtigungen.",
           "la_pp_off_title": "Wie schalte ich es aus?",
-          "la_pp_off_body": "Mit dem Live-Activity-Schalter in den Tinta-Einstellungen oder unter iPhone-Einstellungen > Tinta > Live-Aktivitäten. Beim Ausschalten verschwindet die Karte sofort.",
-          "la_pp_updated":
-              "Zuletzt aktualisiert: November 2026",
-          "la_pp_contact":
-              "Fragen? Schreib an hello@tintaapp.hu",
+          "la_pp_off_body":
+              "Mit dem Live-Activity-Schalter in den Tinta-Einstellungen oder unter iPhone-Einstellungen > Tinta > Live-Aktivitäten. Beim Ausschalten verschwindet die Karte sofort.",
+          "la_pp_updated": "Zuletzt aktualisiert: November 2026",
+          "la_pp_contact": "Fragen? Schreib an hello@tintaapp.hu",
           "fonts": "Schriftarten",
           "font_family": "Schriftfamilie",
           "calendar_sync": "Kalender-Synchronisation",

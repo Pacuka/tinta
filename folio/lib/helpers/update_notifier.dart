@@ -40,7 +40,7 @@ class UpdateNotifier {
   static const lessonCheckTaskId = "hu.pacuka.tinta.lessoncheck";
   static const continuousTaskId = "hu.pacuka.tinta.continuous";
 
-  /// "Folyamatos figyelés" (Android): how often, and only in the daytime.
+  /// "Folyamatos figyelés" (Android) and the awake iOS app: how often, and only in the daytime.
   static const continuousEvery = Duration(minutes: 5);
   static const continuousFrom = 6; // 06:00
   static const continuousUntil = 21; // 21:00
@@ -84,6 +84,7 @@ class UpdateNotifier {
       ));
     } catch (_) {}
   }
+
   static const _channelId = "tinta_updates";
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _pluginReady = false;
@@ -199,6 +200,7 @@ class UpdateNotifier {
       notifLang = notifLangOf(settings.language);
       await initializeDateFormatting(notifLang);
       await _checkAll(kreta, user, settings);
+      await _saveLastCheck(DateTime.now());
     } catch (e) {
       // ignore: avoid_print
       print("ERROR UpdateNotifier: $e");
@@ -207,6 +209,42 @@ class UpdateNotifier {
       // keep the chain going even after an error
       await scheduleContinuous(settings);
     }
+  }
+
+  static Future<File> _lastCheckFile() async => File(
+      '${(await getApplicationDocumentsDirectory()).path}/notify_last_check.txt');
+
+  static Future<void> _saveLastCheck(DateTime at) async {
+    try {
+      await (await _lastCheckFile()).writeAsString(at.toIso8601String());
+    } catch (_) {}
+  }
+
+  /// When the last check finished (app or background), shown in Settings:
+  /// on iOS the system decides how often the background run is allowed,
+  /// this shows whether it happens at all.
+  static Future<DateTime?> lastCheck() async {
+    try {
+      final f = await _lastCheckFile();
+      return f.existsSync() ? DateTime.tryParse(f.readAsStringSync()) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// iOS, "Folyamatos frissítés" of the Live Activity: while the silent
+  /// audio keeps the app awake in the background, iOS background fetch is
+  /// not needed, check from here every [continuousEvery] instead.
+  static DateTime? _lastAwakeCheck;
+  static Future<void> awakeTick({required bool inBackground}) async {
+    if (!Platform.isIOS || !inBackground || _appKreta == null) return;
+    final now = DateTime.now();
+    if (_lastAwakeCheck != null &&
+        now.difference(_lastAwakeCheck!) < continuousEvery) {
+      return;
+    }
+    _lastAwakeCheck = now;
+    await check(kreta: _appKreta!, user: _appUser!, settings: _appSettings!);
   }
 
   /// Every account on the device, not only the selected one: a parent with
@@ -298,7 +336,8 @@ class UpdateNotifier {
     try {
       final dir = await getApplicationDocumentsDirectory();
       final f = File('${dir.path}/notify_turn.txt');
-      final last = f.existsSync() ? int.tryParse(f.readAsStringSync()) ?? -1 : -1;
+      final last =
+          f.existsSync() ? int.tryParse(f.readAsStringSync()) ?? -1 : -1;
       final turn = (last + 1) % count;
       await f.writeAsString("$turn");
       return turn;
@@ -312,8 +351,8 @@ class UpdateNotifier {
   static String shortName(User u) => u.shortName;
 
   /// Checks one account; returns its lessons for [_scheduleNextCheck].
-  static Future<List<Lesson>> _check(KretaClient kreta,
-      UserProvider userProvider, SettingsProvider settings,
+  static Future<List<Lesson>> _check(
+      KretaClient kreta, UserProvider userProvider, SettingsProvider settings,
       {bool multi = false}) async {
     final user = userProvider.user;
     if (user == null || user.accessToken.trim().isEmpty) return const [];
@@ -454,7 +493,9 @@ class UpdateNotifier {
         final hw = Homework.fromJson(full is Map ? full : source);
         notes.add(_Note(
           nt(isNew ? "hw_new" : "hw_changed", [hw.subject.name]),
-          "${nt("deadline", [_day(hw.deadline)])} · ${hw.content.replaceAll(RegExp(r'<[^>]*>'), '')}",
+          "${nt("deadline", [
+                _day(hw.deadline)
+              ])} · ${hw.content.replaceAll(RegExp(r'<[^>]*>'), '')}",
           notificationPayload("homework", id),
         ));
       }
@@ -470,7 +511,9 @@ class UpdateNotifier {
         if (l.end.isBefore(now)) continue;
         final change = state.lessonChange(l);
         if (change == null || !settings.notificationsLessonsEnabled) continue;
-        notes.add(_Note(change, "${_day(l.date)} · ${nt("lesson_no", [l.lessonIndex])}",
+        notes.add(_Note(
+            change,
+            "${_day(l.date)} · ${nt("lesson_no", [l.lessonIndex])}",
             notificationPayload("timetable")));
       }
     }

@@ -32,6 +32,7 @@ import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/wear_provider.dart';
 import 'package:folio/models/release.dart';
 import 'package:i18n_extension/i18n_extension.dart';
+import 'package:intl/intl.dart';
 import 'package:folio/helpers/quick_actions.dart';
 import 'package:folio/helpers/subject.dart';
 import 'package:folio/api/providers/liveactivity/platform_channel.dart';
@@ -758,6 +759,19 @@ class SettingsScreenState extends State<SettingsScreen>
         ],
       ),
     );
+  }
+
+  /// "ma 14:32", "tegnap 21:05" or "dec. 14. 09:10".
+  String _lastCheckText(DateTime at) {
+    final now = DateTime.now();
+    final day = DateTime(at.year, at.month, at.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final time = DateFormat('HH:mm').format(at);
+    if (day == today) return "${"notif_today".i18n} $time";
+    if (day == today.subtract(const Duration(days: 1))) {
+      return "${"notif_yesterday".i18n} $time";
+    }
+    return "${DateFormat('MMM d.', I18n.of(context).locale.toString()).format(at)} $time";
   }
 
   Widget _subSetting(Widget child) {
@@ -1968,6 +1982,25 @@ class SettingsScreenState extends State<SettingsScreen>
                         top: Radius.circular(4.0),
                         bottom: Radius.circular(12.0)),
                   )),
+                // When KRÉTA was last checked: shows whether the system
+                // lets the background run happen at all (mainly iOS).
+                FutureBuilder<DateTime?>(
+                  future: UpdateNotifier.lastCheck(),
+                  builder: (context, snap) => Padding(
+                    padding: const EdgeInsets.fromLTRB(24.0, 8.0, 14.0, 4.0),
+                    child: Text(
+                      snap.data == null
+                          ? "notif_last_check_never".i18n
+                          : "notif_last_check"
+                              .i18n
+                              .replaceFirst("%s", _lastCheckText(snap.data!)),
+                      style: TextStyle(
+                          fontSize: 12.0,
+                          color:
+                              AppColors.of(context).text.withValues(alpha: .5)),
+                    ),
+                  ),
+                ),
               ],
             ],
           ),
