@@ -20,23 +20,34 @@ class TintaScrollPhysics extends BouncingScrollPhysics {
   TintaScrollPhysics applyTo(ScrollPhysics? ancestor) =>
       TintaScrollPhysics(parent: buildParent(ancestor));
 
+  // The limit applies only to the finger. Stopping the list at the limit
+  // in applyBoundaryConditions also stopped the bounce-back animation
+  // (a ballistic run ends as soon as a move is refused), and the list
+  // stayed stuck past its end after a slow or hard pull.
   @override
-  double applyBoundaryConditions(ScrollMetrics position, double value) {
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+    final adjusted = super.applyPhysicsToUserOffset(position, offset);
     final top = position.minScrollExtent - maxTop;
     final bottom = position.maxScrollExtent + maxBottom;
-    // already at / past a limit and moving further out: refuse it all
-    if (value < position.pixels && position.pixels <= top) {
-      return value - position.pixels;
+    // the drag moves pixels by -adjusted
+    if (adjusted > 0) {
+      return math.max(0.0, math.min(adjusted, position.pixels - top));
     }
-    if (value > position.pixels && position.pixels >= bottom) {
-      return value - position.pixels;
+    if (adjusted < 0) {
+      return math.min(0.0, math.max(adjusted, position.pixels - bottom));
     }
-    // crossing a limit: allow up to it
-    if (value < top && top < position.pixels) return value - top;
-    if (value > bottom && position.pixels < bottom) {
-      return value - math.max(bottom, position.pixels);
-    }
-    return super.applyBoundaryConditions(position, value);
+    return adjusted;
+  }
+
+  // Released past the end while still moving outwards: spring straight
+  // back instead of first flying further out.
+  @override
+  Simulation? createBallisticSimulation(
+      ScrollMetrics position, double velocity) {
+    final outwards =
+        (position.pixels < position.minScrollExtent && velocity < 0) ||
+            (position.pixels > position.maxScrollExtent && velocity > 0);
+    return super.createBallisticSimulation(position, outwards ? 0.0 : velocity);
   }
 }
 
