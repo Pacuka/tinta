@@ -30,7 +30,10 @@ object AutoBackupFile {
     private const val PREFS = "tinta_auto_backup"
     private const val KEY_URI = "uri_documents"
     private const val OLD_KEY_URI = "uri" // 1.9 test builds: Downloads/Tinta
-    private const val NAME = "tinta-mentes-auto.tinta"
+    // the Kamu test app keeps its own file, never mixed up with the real one
+    private fun name(context: Context) =
+        if (context.packageName.endsWith(".kamu")) "tinta-kamu-mentes-auto.tinta"
+        else "tinta-mentes-auto.tinta"
     private const val MAGIC = "TINTAENC1\n"
     private const val ITERATIONS = 120_000
 
@@ -95,7 +98,7 @@ object AutoBackupFile {
         }
 
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, NAME)
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name(context))
             put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
             put(MediaStore.MediaColumns.RELATIVE_PATH,
                 Environment.DIRECTORY_DOCUMENTS + "/Tinta")
