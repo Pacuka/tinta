@@ -1,4 +1,5 @@
 import 'package:folio_kreta_api/models/lesson.dart';
+import 'package:folio_kreta_api/models/school_calendar.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -34,9 +35,11 @@ class BreakSpan {
 }
 
 /// The run of consecutive non-school days with the same name around [index].
-/// Only the loaded [days] are known, so a break running past them ends at
-/// the last loaded day.
-BreakSpan breakSpanFor(List<List<Lesson>> days, int index, DateTime now) {
+/// With Tanév rendje ([calendar]) the whole break is known, weekends
+/// included; without it a break running past the loaded [days] ends at the
+/// last loaded day.
+BreakSpan breakSpanFor(List<List<Lesson>> days, int index, DateTime now,
+    {List<SchoolCalendarItem> calendar = const []}) {
   final name = breakName(days[index].first.name);
   bool same(int i) =>
       i >= 0 &&
@@ -52,8 +55,16 @@ BreakSpan breakSpanFor(List<List<Lesson>> days, int index, DateTime now) {
     b++;
   }
 
-  final first = _day(days[a].first.date);
-  final last = _day(days[b].first.date);
+  var first = _day(days[a].first.date);
+  var last = _day(days[b].first.date);
+  final here = _day(days[index].first.date);
+  for (final c in calendar) {
+    if (c.isFree && !here.isBefore(c.first) && !here.isAfter(c.last)) {
+      if (c.first.isBefore(first)) first = c.first;
+      if (c.last.isAfter(last)) last = c.last;
+      break;
+    }
+  }
   final today = _day(now);
   final total = last.difference(first).inDays + 1;
   final left = last.difference(today).inDays + 1;

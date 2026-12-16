@@ -1933,6 +1933,39 @@ class SettingsScreenState extends State<SettingsScreen>
                     value: settings.notificationsLessonsEnabled,
                     activeColor: Theme.of(context).colorScheme.secondary,
                   ),
+                  borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(4.0), bottom: Radius.circular(4.0)),
+                )),
+                // "Have a nice break" after the last lesson before a break
+                _subSetting(PanelButton(
+                  padding: const EdgeInsets.only(left: 14.0, right: 6.0),
+                  onPressed: () {
+                    _haptic();
+                    settings.update(
+                        notificationsBreak: !settings.notificationsBreak);
+                    setState(() {});
+                  },
+                  title: Text(
+                    'notification_break'.i18n,
+                    style: TextStyle(
+                        color: AppColors.of(context).text.withValues(
+                            alpha: settings.notificationsBreak ? .95 : .25)),
+                  ),
+                  leading: Icon(
+                    Icons.beach_access_rounded,
+                    size: 22.0,
+                    color: AppColors.of(context).text.withValues(
+                        alpha: settings.notificationsBreak ? .95 : .25),
+                  ),
+                  trailing: TintaSwitch(
+                    onChanged: (v) {
+                      _haptic();
+                      settings.update(notificationsBreak: v);
+                      setState(() {});
+                    },
+                    value: settings.notificationsBreak,
+                    activeColor: Theme.of(context).colorScheme.secondary,
+                  ),
                   borderRadius: BorderRadius.vertical(
                       top: const Radius.circular(4.0),
                       bottom: Radius.circular(Platform.isAndroid ? 4.0 : 12.0)),

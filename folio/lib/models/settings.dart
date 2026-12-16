@@ -134,6 +134,7 @@ class SettingsProvider extends ChangeNotifier {
   bool _calendarSync; // timetable -> phone calendar
   bool _compactTimetable; // one-line lesson cards
   bool _glassEffect; // glass bars/sheets with any theme (Üveg has it always)
+  bool _notificationsBreak; // "have a nice break" after the last lesson
   bool _autoBackup; // keep a settings backup on the phone (survives reinstall)
   bool _showScholarship; // scholarship card on the Grades page (opt-in)
   String _calendarSyncId; // id of the "Tinta órarend" calendar, '' = none
@@ -237,6 +238,7 @@ class SettingsProvider extends ChangeNotifier {
     bool calendarSync = false,
     bool compactTimetable = false,
     bool glassEffect = false,
+    bool notificationsBreak = true,
     bool autoBackup = true,
     bool showScholarship = false,
     String calendarSyncId = '',
@@ -334,6 +336,7 @@ class SettingsProvider extends ChangeNotifier {
         _calendarSync = calendarSync,
         _compactTimetable = compactTimetable,
         _glassEffect = glassEffect,
+        _notificationsBreak = notificationsBreak,
         _autoBackup = autoBackup,
         _showScholarship = showScholarship,
         _calendarSyncId = calendarSyncId,
@@ -457,6 +460,7 @@ class SettingsProvider extends ChangeNotifier {
       calendarSync: map['calendar_sync'] == 1,
       compactTimetable: map['compact_timetable'] == 1,
       glassEffect: map['glass_effect'] == 1,
+      notificationsBreak: map['notifications_break'] != 0,
       autoBackup: map['auto_backup'] != 0,
       showScholarship: map['show_scholarship'] == 1,
       calendarSyncId: map['calendar_sync_id'] ?? '',
@@ -563,6 +567,7 @@ class SettingsProvider extends ChangeNotifier {
       "calendar_sync": _calendarSync ? 1 : 0,
       "compact_timetable": _compactTimetable ? 1 : 0,
       "glass_effect": _glassEffect ? 1 : 0,
+      "notifications_break": _notificationsBreak ? 1 : 0,
       "auto_backup": _autoBackup ? 1 : 0,
       "show_scholarship": _showScholarship ? 1 : 0,
       "calendar_sync_id": _calendarSyncId,
@@ -765,6 +770,7 @@ class SettingsProvider extends ChangeNotifier {
   bool get calendarSync => _calendarSync;
   bool get compactTimetable => _compactTimetable;
   bool get glassEffect => _glassEffect;
+  bool get notificationsBreak => _notificationsBreak;
   bool get autoBackup => _autoBackup;
 
   /// Glass look on: the Üveg theme, or the glass switch with any theme.
@@ -876,6 +882,7 @@ class SettingsProvider extends ChangeNotifier {
     bool? calendarSync,
     bool? compactTimetable,
     bool? glassEffect,
+    bool? notificationsBreak,
     bool? autoBackup,
     bool? showScholarship,
     String? calendarSyncId,
@@ -1130,6 +1137,7 @@ class SettingsProvider extends ChangeNotifier {
     if (calendarSync != null) _calendarSync = calendarSync;
     if (compactTimetable != null) _compactTimetable = compactTimetable;
     if (glassEffect != null) _glassEffect = glassEffect;
+    if (notificationsBreak != null) _notificationsBreak = notificationsBreak;
     if (autoBackup != null) _autoBackup = autoBackup;
     if (showScholarship != null) _showScholarship = showScholarship;
     if (calendarSyncId != null) _calendarSyncId = calendarSyncId;

@@ -604,7 +604,12 @@ class TimetablePageState extends State<TimetablePage>
                                                     span: breakSpanFor(
                                                         _controller.days!,
                                                         tab,
-                                                        DateTime.now()))
+                                                        DateTime.now(),
+                                                        calendar: Provider.of<
+                                                                    SchoolCalendarProvider>(
+                                                                context,
+                                                                listen: false)
+                                                            .items))
                                                 : const SizedBox.shrink();
                                           }
                                           if (index >= len) {

@@ -1,3 +1,5 @@
+import 'package:folio/helpers/break_greeting.dart';
+import 'package:folio_kreta_api/models/school_calendar.dart';
 import 'package:folio/helpers/token_log.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -518,6 +520,19 @@ class UpdateNotifier {
       }
     }
 
+    // "Kellemes téli szünetet, Botond!" after the last lesson before a break
+    if (settings.notificationsBreak) {
+      final g = breakGreeting(
+        items: buildSchoolCalendar(await _cachedCalendar(user.id)),
+        lessons: lessons,
+        now: now,
+        firstName: user.role == Role.parent ? null : user.greetingFirstName,
+      );
+      if (g != null && state.add("break", g.key)) {
+        notes.add(_Note(g.title, g.body, notificationPayload("timetable")));
+      }
+    }
+
     if (!state.firstRun) {
       await _show(multi
           ? notes
@@ -578,6 +593,21 @@ class UpdateNotifier {
         body: nt("more_body"),
         notificationDetails: details,
       );
+    }
+  }
+
+  /// Tanév rendje as SchoolCalendarProvider cached it; empty if none.
+  static Future<List<SchoolCalendarDay>> _cachedCalendar(String userId) async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final f = File("${dir.path}/school_calendar_$userId.json");
+      if (!f.existsSync()) return const [];
+      final json = jsonDecode(await f.readAsString());
+      return json is Map && json["days"] is List
+          ? SchoolCalendarDay.listFromJson(json["days"])
+          : const [];
+    } catch (_) {
+      return const [];
     }
   }
 
