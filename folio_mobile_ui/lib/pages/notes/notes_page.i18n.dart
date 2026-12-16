@@ -40,7 +40,7 @@ extension ScreensLocalization on String {
           "cancel": "Mégse",
         },
         "de-DE": {
-          "notes": "Broschüre",
+          "notes": "Heft",
           "empty": "Sie haben keine Notizen",
           "todo": "Aufgaben",
           "homework": "Hausaufgaben",
@@ -48,7 +48,7 @@ extension ScreensLocalization on String {
           "edit_note": "Notiz bearbeiten",
           "hint": "Inhalt beachten...",
           "hint_t": "Titel notieren...",
-          "your_notes": "Deine Noten",
+          "your_notes": "Deine Notizen",
           "new_image": "Neues Bild",
           "no_title": "Kein Titel",
           "task_content": "Aufgabeninhalt...",

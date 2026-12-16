@@ -53,7 +53,6 @@ class TimetableController extends ChangeNotifier {
     return s1;
   }
 
-
   // Jump shortcuts
   Future<void> next(BuildContext context) =>
       jump(Week.fromId(currentWeekId + 1), context: context);
@@ -163,7 +162,6 @@ class TimetableController extends ChangeNotifier {
       return [];
     }
   }
-
 }
 
 /// Splits a week's lessons into days. Numbered lessons are ordered by time,
@@ -175,13 +173,21 @@ List<List<Lesson>> buildTimetableDays(List<Lesson> lessons) {
   final sorted = [...lessons]..sort((a, b) => a.date.compareTo(b.date));
   final List<List<Lesson>> days = [[]];
   for (var lesson in sorted) {
-    if (days.last.isNotEmpty && _differentDate(lesson.date, days.last.last.date)) {
+    if (days.last.isNotEmpty &&
+        _differentDate(lesson.date, days.last.last.date)) {
       days.add([]);
     }
     days.last.add(lesson);
   }
 
-  return [for (final day0 in days) _buildDay(day0)];
+  return [
+    for (final day0 in days)
+      // A weekend day with only a special entry (e.g. "Munkaszüneti nap" on
+      // a Saturday) gets no tab; a Saturday with real lessons still does.
+      if (!(day0.first.date.weekday >= DateTime.saturday &&
+          day0.every((l) => l.subject.id == '')))
+        _buildDay(day0)
+  ];
 }
 
 List<Lesson> _buildDay(List<Lesson> day0) {
@@ -205,8 +211,9 @@ List<Lesson> _buildDay(List<Lesson> day0) {
           indexLessons.add(Lesson.fromJson({
             'isEmpty': true,
             'Oraszam': i,
-            'KezdetIdopont':
-                prev.last.start.add(const Duration(seconds: 1)).toIso8601String(),
+            'KezdetIdopont': prev.last.start
+                .add(const Duration(seconds: 1))
+                .toIso8601String(),
           }));
         }
       }
@@ -216,7 +223,8 @@ List<Lesson> _buildDay(List<Lesson> day0) {
   }
 
   // Additional lessons without a number
-  day.addAll(day0.where((l) => !isSpecial(l) && int.tryParse(l.lessonIndex) == null));
+  day.addAll(
+      day0.where((l) => !isSpecial(l) && int.tryParse(l.lessonIndex) == null));
 
   day.sort((a, b) => a.start.compareTo(b.start));
 

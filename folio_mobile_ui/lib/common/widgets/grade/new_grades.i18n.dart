@@ -12,6 +12,7 @@ extension Localization on String {
           "new_grade": "New grade",
           "new_grades": "New grades",
           "tap_to_open": "Tap to open now!",
+          "tap_to_open_one": "Tap to open it!",
           "open_subtitle": "Tap to open...",
         },
         "hu-HU": {
@@ -23,6 +24,7 @@ extension Localization on String {
           "new_grade": "Új jegy",
           "new_grades": "Új jegyek",
           "tap_to_open": "Nyisd ki őket!",
+          "tap_to_open_one": "Nyisd ki!",
           "open_subtitle": "Nyomd meg a kinyitáshoz...",
         },
         "de-DE": {
@@ -34,6 +36,7 @@ extension Localization on String {
           "new_grade": "Neue Note",
           "new_grades": "Neue Noten",
           "tap_to_open": "Tippen, um jetzt zu öffnen!",
+          "tap_to_open_one": "Tippen, um sie zu öffnen!",
           "open_subtitle": "Antippen zum Öffnen...",
         }
       };
@@ -43,4 +46,3 @@ extension Localization on String {
   String plural(int value) => localizePlural(value, this, _t);
   String version(Object modifier) => localizeVersion(modifier, this, _t);
 }
-

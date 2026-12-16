@@ -43,7 +43,7 @@ extension SettingsLocalization on String {
         },
         "de-DE": {
           "save": "Speichern",
-          "notes": "Broschüre",
+          "notes": "Heft",
           "empty": "Sie haben keine Notizen",
           "todo": "Aufgaben",
           "homework": "Hausaufgaben",
@@ -51,7 +51,7 @@ extension SettingsLocalization on String {
           "edit_note": "Notiz bearbeiten",
           "hint": "Inhalt beachten...",
           "hint_t": "Titel notieren...",
-          "your_notes": "Deine Noten",
+          "your_notes": "Deine Notizen",
           "next": "Weiter",
           "cancel": "Abbrechen",
           "click_here": "Klicken Sie hier",

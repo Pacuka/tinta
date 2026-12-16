@@ -11,12 +11,17 @@ class BreakCard extends StatelessWidget {
 
   final BreakSpan span;
 
-  String get _icon {
+  /// Emoji for the known breaks and holidays. The calendar emoji was left
+  /// out on purpose: on Android it shows "July 17" whatever the date.
+  String? get _emoji {
     final n = span.name.toLowerCase();
     if (n.contains('őszi')) return '🍂';
     if (n.contains('téli')) return '❄️';
     if (n.contains('tavaszi')) return '🌷';
-    return '📅';
+    final d = span.first;
+    if (d.month == 12 && d.day >= 24 && d.day <= 26) return '🎄';
+    if (d.month == 1 && d.day == 1) return '🎆';
+    return null;
   }
 
   @override
@@ -28,7 +33,16 @@ class BreakCard extends StatelessWidget {
     final range = single
         ? d.format(span.first)
         : '${d.format(span.first)} – ${d.format(span.last)}';
-    final left = span.daysLeft > 0 && !single ? ' · még ${span.daysLeft} nap' : '';
+    // Not started yet: when it starts; under way: how much is left.
+    final now = DateTime.now();
+    final startsIn =
+        span.first.difference(DateTime(now.year, now.month, now.day)).inDays;
+    final left = startsIn > 0
+        ? ' · $startsIn nap múlva'
+        : span.daysLeft > 0 && !single
+            ? ' · még ${span.daysLeft} nap'
+            : '';
+    final emoji = _emoji;
     final next = span.nextLesson;
 
     return Padding(
@@ -41,11 +55,15 @@ class BreakCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(_icon, style: const TextStyle(fontSize: 40)),
+            emoji != null
+                ? Text(emoji, style: const TextStyle(fontSize: 40))
+                : Icon(Icons.event_available_rounded,
+                    size: 44, color: colors.secondary),
             const SizedBox(height: 8),
             Text(span.name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text('$range$left', style: TextStyle(fontSize: 14, color: muted)),
             if (!single) ...[

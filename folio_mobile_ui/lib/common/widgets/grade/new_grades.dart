@@ -88,7 +88,7 @@ class NewGradesSurprise extends StatelessWidget {
                   ],
                 )
               : Text(
-                  "tap_to_open".i18n,
+                  (grades.length == 1 ? "tap_to_open_one" : "tap_to_open").i18n,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w500),
