@@ -58,13 +58,8 @@ Future<void> restoreBackupFromFile(BuildContext context) async {
   final bytes = res?.files.single.bytes;
   if (bytes == null || !context.mounted) return;
 
-  Map<String, dynamic> backup;
-  try {
-    backup = parseBackup(utf8.decode(bytes));
-  } catch (_) {
-    _snack(context, 'backup_not_valid'.backupI18n, error: true);
-    return;
-  }
+  final backup = await _readPicked(context, bytes);
+  if (backup == null || !context.mounted) return;
 
   final ok = await showTintaConfirm(
     context,
@@ -89,11 +84,82 @@ Future<void> restoreBackupFromFile(BuildContext context) async {
   await _apply(context, backup);
 }
 
-/// iPhone, first start after a reinstall: offers the automatic backup the
-/// earlier install left in the Keychain. True when it was restored (the app
+/// A picked backup file: plain JSON (manual backup) or the encrypted
+/// automatic one (Android), opened with the current account. Shows why when
+/// it can't be read.
+Future<Map<String, dynamic>?> _readPicked(
+    BuildContext context, List<int> bytes) async {
+  String text;
+  try {
+    text = utf8.decode(bytes);
+  } catch (_) {
+    _snack(context, 'backup_not_valid'.backupI18n, error: true);
+    return null;
+  }
+  if (AutoBackup.isEncrypted(text)) {
+    final user = Provider.of<UserProvider>(context, listen: false).user;
+    final backup = user == null ? null : await AutoBackup.decrypt(text, user);
+    if (backup == null && context.mounted) {
+      _snack(context, 'backup_other_account'.backupI18n, error: true);
+    }
+    return backup;
+  }
+  try {
+    return parseBackup(text);
+  } catch (_) {
+    _snack(context, 'backup_not_valid'.backupI18n, error: true);
+    return null;
+  }
+}
+
+/// Android, first start after login: a reinstalled app can't see its old
+/// file by itself, so it asks once and lets the user pick it.
+Future<Map<String, dynamic>?> _pickAndroidAutoBackup(
+    BuildContext context) async {
+  final ok = await showTintaConfirm(
+    context,
+    title: 'auto_android_title'.backupI18n,
+    message: 'auto_android_body'.backupI18n,
+    confirmLabel: 'auto_android_pick'.backupI18n,
+    cancelLabel: 'auto_found_no'.backupI18n,
+    fallback: (c) => AlertDialog(
+      title: Text('auto_android_title'.backupI18n),
+      content: Text('auto_android_body'.backupI18n),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text('auto_found_no'.backupI18n)),
+        FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text('auto_android_pick'.backupI18n)),
+      ],
+    ),
+  );
+  if (!ok || !context.mounted) return null;
+  final picked = await AutoBackup.pickAndroid();
+  if (picked == null || !context.mounted) return null;
+  final backup = await _readPicked(context, utf8.encode(picked.text));
+  // ours and opened: later saves overwrite this file, no second copy
+  if (backup != null && AutoBackup.isEncrypted(picked.text)) {
+    await AutoBackup.adopt(picked.uri);
+  }
+  return backup;
+}
+
+/// First start after login. iPhone: offers the automatic backup an earlier
+/// install left in the Keychain. Android: asks once and lets the user pick
+/// the encrypted file from Documents › Tinta. True when it was restored (the app
 /// restarts).
 Future<bool> offerAutoBackupRestore(BuildContext context,
     {VoidCallback? beforeRestore}) async {
+  if (AutoBackup.isAndroid) {
+    if (!await AutoBackup.supported() || !context.mounted) return false;
+    final picked = await _pickAndroidAutoBackup(context);
+    if (picked == null || !context.mounted) return false;
+    beforeRestore?.call();
+    await _apply(context, picked);
+    return true;
+  }
   final backup = await AutoBackup.find();
   if (backup == null || !context.mounted) return false;
   final ok = await showTintaConfirm(
@@ -125,10 +191,10 @@ Future<bool> offerAutoBackupRestore(BuildContext context,
 Future<void> setAutoBackup(BuildContext context, bool on) async {
   final settings = Provider.of<SettingsProvider>(context, listen: false);
   final database = Provider.of<DatabaseProvider>(context, listen: false);
-  final userId = Provider.of<UserProvider>(context, listen: false).id;
+  final user = Provider.of<UserProvider>(context, listen: false).user;
   await settings.update(autoBackup: on);
   if (on) {
-    await AutoBackup.save(database, settings, userId);
+    await AutoBackup.save(database, settings, user);
   } else {
     await AutoBackup.clear();
   }

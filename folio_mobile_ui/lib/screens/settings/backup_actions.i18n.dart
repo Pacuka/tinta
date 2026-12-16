@@ -21,7 +21,13 @@ extension BackupLocalization on String {
           "auto_backup_sub_ios":
               "Kept on this phone only, even after deleting the app",
           "auto_backup_sub_android":
-              "Into Downloads › Tinta, restore it from there",
+              "Encrypted into Documents › Tinta, stays even after deleting the app",
+          "auto_android_title": "Used Tinta on this phone before?",
+          "auto_android_body":
+              "If automatic backup was on, your settings are waiting in Documents › Tinta. Pick the file there and everything comes back.",
+          "auto_android_pick": "Pick it",
+          "backup_other_account":
+              "This backup was made with another account, it can't be opened with this one.",
           "auto_found_title": "Found your earlier settings",
           "auto_found_body":
               "Restore them? Themes, renames, hidden lessons and the rest. The app restarts.",
@@ -45,7 +51,13 @@ extension BackupLocalization on String {
           "auto_backup_sub_ios":
               "Csak ezen a telefonon marad meg, az app törlése után is",
           "auto_backup_sub_android":
-              "A Letöltések › Tinta mappába, innen töltheted vissza",
+              "Titkosítva a Dokumentumok › Tinta mappába, az app törlése után is megmarad",
+          "auto_android_title": "Használtad már a Tintát ezen a telefonon?",
+          "auto_android_body":
+              "Ha be volt kapcsolva az automatikus mentés, a beállításaid a Dokumentumok › Tinta mappában várnak. Ott válaszd ki a fájlt, és minden visszajön.",
+          "auto_android_pick": "Kiválasztom",
+          "backup_other_account":
+              "Ezt a mentést egy másik fiókkal készítették, ezzel a fiókkal nem nyitható meg.",
           "auto_found_title": "Megtaláltam a korábbi beállításaidat",
           "auto_found_body":
               "Visszaállítsam őket? Témák, átnevezések, elrejtett órák és a többi. Az app újraindul.",
@@ -69,7 +81,13 @@ extension BackupLocalization on String {
           "auto_backup_sub_ios":
               "Bleibt nur auf diesem Handy, auch nach dem Löschen der App",
           "auto_backup_sub_android":
-              "In Downloads › Tinta, von dort wiederherstellen",
+              "Verschlüsselt in Dokumente › Tinta, bleibt auch nach dem Löschen der App",
+          "auto_android_title": "Tinta schon mal auf diesem Handy benutzt?",
+          "auto_android_body":
+              "Wenn die automatische Sicherung an war, warten deine Einstellungen in Dokumente › Tinta. Wähle dort die Datei aus und alles ist wieder da.",
+          "auto_android_pick": "Auswählen",
+          "backup_other_account":
+              "Diese Sicherung stammt von einem anderen Konto und lässt sich mit diesem nicht öffnen.",
           "auto_found_title": "Frühere Einstellungen gefunden",
           "auto_found_body":
               "Wiederherstellen? Designs, Umbenennungen, ausgeblendete Stunden und mehr. Die App startet neu.",

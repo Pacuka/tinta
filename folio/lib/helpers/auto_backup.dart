@@ -16,8 +16,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// settings_backup.dart), kept on the phone only, never in a cloud:
 /// - iPhone: the Keychain, this device only (not iCloud Keychain). It stays
 ///   after the app is deleted, so a reinstall can offer it back.
-/// - Android 10+: Downloads/Tinta/tinta-mentes-auto.json via MediaStore. A
-///   reinstalled app can't read it by itself, the user picks it.
+/// - Android 10+: Documents/Tinta/tinta-mentes-auto.tinta via MediaStore,
+///   encrypted with a key from the KRÉTA account ([passphrase]). A
+///   reinstalled app can't read it by itself (Android's rule), so after the
+///   first login it asks the user to pick it.
 /// Saved when the app goes to the background; turning the switch off
 /// deletes the saved copy.
 class AutoBackup {
@@ -25,8 +27,8 @@ class AutoBackup {
 
   static const _key = 'tinta_auto_backup';
   static const _channel = MethodChannel('app.zan1456.folio/auto_backup');
-  static const _secure = FlutterSecureStorage(
-      iOptions: IOSOptions(synchronizable: false));
+  static const _secure =
+      FlutterSecureStorage(iOptions: IOSOptions(synchronizable: false));
 
   /// Keychain items have a practical size limit: a big profile picture is
   /// left out there (it is still in the manual file).
@@ -48,10 +50,58 @@ class AutoBackup {
     return false;
   }
 
+  /// Key material of the Android file: the same KRÉTA account (school and
+  /// user name) opens it after a reinstall, nothing else does.
+  static String passphrase(User user) =>
+      'tinta|${user.instituteCode}|${user.username}';
+
+  static const _magic = 'TINTAENC1\n';
+  static bool isEncrypted(String text) => text.startsWith(_magic);
+
+  /// An encrypted backup file opened with [user]'s account; null when it
+  /// belongs to another account (or is damaged).
+  static Future<Map<String, dynamic>?> decrypt(String text, User user) async {
+    if (!isAndroid) return null;
+    try {
+      final json = await _channel.invokeMethod<String>(
+          'decrypt', {'text': text, 'pass': passphrase(user)});
+      return json == null ? null : parseBackup(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// True while the first start asks about an earlier backup: the fresh,
+  /// still empty settings must not be saved over it in the meantime.
+  static bool hold = false;
+
+  /// Android: the system picker, opened in Documents › Tinta. Returns the
+  /// file's text and its address, or null when nothing was picked.
+  static Future<({String text, String uri})?> pickAndroid() async {
+    try {
+      final r = await _channel.invokeMethod<Map>('pick');
+      if (r == null) return null;
+      return (text: r['text'] as String, uri: r['uri'] as String);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Android: keep writing the picked old file instead of a second copy.
+  static Future<void> adopt(String uri) async {
+    try {
+      await _channel.invokeMethod('adopt', {'uri': uri});
+    } catch (_) {}
+  }
+
   /// Writes the backup if the switch is on (never for the demo account).
-  static Future<bool> save(DatabaseProvider database,
-      SettingsProvider settings, String? userId) async {
-    if (!settings.autoBackup || userId == null || userId == demoUserId) {
+  static Future<bool> save(
+      DatabaseProvider database, SettingsProvider settings, User? user) async {
+    final userId = user?.id;
+    if (hold ||
+        !settings.autoBackup ||
+        userId == null ||
+        userId == demoUserId) {
       return false;
     }
     try {
@@ -67,8 +117,8 @@ class AutoBackup {
         return true;
       }
       if (isAndroid) {
-        return await _channel.invokeMethod<bool>(
-                'write', {'json': jsonEncode(backup)}) ??
+        return await _channel.invokeMethod<bool>('write',
+                {'json': jsonEncode(backup), 'pass': passphrase(user!)}) ??
             false;
       }
     } catch (e) {

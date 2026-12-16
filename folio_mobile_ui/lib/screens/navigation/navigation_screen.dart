@@ -237,8 +237,14 @@ class NavigationScreenState extends State<NavigationScreen>
   /// backup first (restoring restarts the app, no tour then); otherwise the
   /// tour question.
   Future<void> _firstStart() async {
-    final restored = await offerAutoBackupRestore(context,
-        beforeRestore: () => LiveTour.markSeen(settings));
+    AutoBackup.hold = true;
+    final bool restored;
+    try {
+      restored = await offerAutoBackupRestore(context,
+          beforeRestore: () => LiveTour.markSeen(settings));
+    } finally {
+      AutoBackup.hold = false;
+    }
     if (!restored && mounted) _askTour();
   }
 
@@ -345,7 +351,9 @@ class NavigationScreenState extends State<NavigationScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // ünnepi ikon: csak háttérben váltunk (lásd AppIconService)
-    if (state == AppLifecycleState.paused) {
+    // Switching the icon closes the app's task on Android: not while the
+    // first start waits for the backup file picker (it would close it too).
+    if (state == AppLifecycleState.paused && !AutoBackup.hold) {
       AppIconService.apply(
           days:
               Provider.of<SchoolCalendarProvider>(context, listen: false).days,
@@ -358,7 +366,7 @@ class NavigationScreenState extends State<NavigationScreen>
       if (settings.presentationMode) settings.update(presentationMode: false);
       // Automatic settings backup (on the phone only, see AutoBackup).
       AutoBackup.save(Provider.of<DatabaseProvider>(context, listen: false),
-          settings, Provider.of<UserProvider>(context, listen: false).id);
+          settings, Provider.of<UserProvider>(context, listen: false).user);
     }
     if (state == AppLifecycleState.resumed &&
         DateTime.now().difference(_lastSync) > const Duration(minutes: 5)) {

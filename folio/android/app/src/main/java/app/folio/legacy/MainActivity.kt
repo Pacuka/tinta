@@ -1,6 +1,9 @@
 package app.zan1456.folio
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.DocumentsContract
 import android.util.Log
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
@@ -16,6 +19,57 @@ import app.zan1456.folio.appicon.AppIconSwitcher
 import app.zan1456.folio.backup.AutoBackupFile
 
 class MainActivity : FlutterActivity(), MessageClient.OnMessageReceivedListener {
+    private val PICK_BACKUP = 4711
+    private var pickResult: MethodChannel.Result? = null
+
+    private fun pickBackup(result: MethodChannel.Result) {
+        pickResult?.success(null)
+        pickResult = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                    DocumentsContract.buildDocumentUri(
+                        "com.android.externalstorage.documents", "primary:Documents/Tinta"))
+            }
+        }
+        try {
+            startActivityForResult(intent, PICK_BACKUP)
+        } catch (e: Exception) {
+            pickResult = null
+            result.success(null)
+        }
+    }
+
+    @Deprecated("FlutterActivity still routes results here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_BACKUP) return
+        val result = pickResult ?: return
+        pickResult = null
+        val uri: Uri? = if (resultCode == RESULT_OK) data?.data else null
+        if (uri == null) {
+            result.success(null)
+            return
+        }
+        Thread {
+            val text = try {
+                contentResolver.openInputStream(uri)?.use {
+                    it.readBytes().toString(Charsets.UTF_8)
+                }
+            } catch (e: Exception) {
+                null
+            }
+            runOnUiThread {
+                result.success(if (text == null) null else mapOf("text" to text, "uri" to uri.toString()))
+            }
+        }.start()
+    }
+
 
     private val LIVE_ACTIVITY_CHANNEL = "app.zan1456.folio/android_live_activity"
     private val WEAR_CHANNEL = "app.zan1456.folio/wear_sync"
@@ -121,10 +175,32 @@ class MainActivity : FlutterActivity(), MessageClient.OnMessageReceivedListener 
                 try {
                     when (call.method) {
                         "supported" -> result.success(AutoBackupFile.supported())
-                        "write" -> result.success(
-                            AutoBackupFile.write(this, call.argument<String>("json") ?: "")
-                        )
+                        // the key derivation takes a moment: off the UI thread
+                        "write", "decrypt" -> {
+                            val text = call.argument<String>("json")
+                                ?: call.argument<String>("text") ?: ""
+                            val pass = call.argument<String>("pass") ?: ""
+                            Thread {
+                                val out: Any? = try {
+                                    if (call.method == "write") {
+                                        AutoBackupFile.write(this, text, pass)
+                                    } else {
+                                        AutoBackupFile.decrypt(text, pass)
+                                    }
+                                } catch (e: Exception) {
+                                    Log.w(TAG, "auto backup failed", e)
+                                    if (call.method == "write") false else null
+                                }
+                                runOnUiThread { result.success(out) }
+                            }.start()
+                        }
                         "delete" -> result.success(AutoBackupFile.delete(this))
+                        // reinstall: the user picks the old file, opened in
+                        // Documents/Tinta; read + write access is kept
+                        "pick" -> pickBackup(result)
+                        "adopt" -> result.success(
+                            AutoBackupFile.adopt(this, call.argument<String>("uri") ?: "")
+                        )
                         else -> result.notImplemented()
                     }
                 } catch (e: Exception) {
