@@ -588,6 +588,13 @@ class TimetablePageState extends State<TimetablePage>
                                             return Container();
                                           }
 
+                                          // The week may have changed since
+                                          // this tab was built (week switch):
+                                          // the day or lesson can be gone.
+                                          if (tab >= _controller.days!.length ||
+                                              tab >= swapDescPerDay.length) {
+                                            return const SizedBox.shrink();
+                                          }
                                           int len =
                                               _controller.days![tab].length;
                                           if (isNonSchoolDay(
@@ -599,6 +606,9 @@ class TimetablePageState extends State<TimetablePage>
                                                         tab,
                                                         DateTime.now()))
                                                 : const SizedBox.shrink();
+                                          }
+                                          if (index >= len) {
+                                            return const SizedBox.shrink();
                                           }
                                           final Lesson lesson =
                                               _controller.days![tab][index];
@@ -682,6 +692,10 @@ class TimetablePageState extends State<TimetablePage>
                                           );
                                         }
 
+                                        if (_controller.days == null ||
+                                            tab >= _controller.days!.length) {
+                                          return const SizedBox.shrink();
+                                        }
                                         final day = _controller.days![tab];
                                         final bottomPad = MediaQuery.of(context)
                                                 .padding
@@ -691,8 +705,9 @@ class TimetablePageState extends State<TimetablePage>
                                         // screen height (no scrolling), as
                                         // long as each still gets enough room.
                                         final slot = context.select<
-                                                    SettingsProvider, bool>(
-                                                (s) => s.compactTimetable) &&
+                                                        SettingsProvider, bool>(
+                                                    (s) =>
+                                                        s.compactTimetable) &&
                                                 !isNonSchoolDay(day)
                                             ? compactSlotHeight(
                                                 available: box.maxHeight -
@@ -717,10 +732,7 @@ class TimetablePageState extends State<TimetablePage>
                                             : null;
                                         return ListView.builder(
                                           padding: EdgeInsets.fromLTRB(
-                                              10.0,
-                                              8.0,
-                                              10.0,
-                                              bottomPad),
+                                              10.0, 8.0, 10.0, bottomPad),
                                           physics: const TintaScrollPhysics(
                                               parent:
                                                   AlwaysScrollableScrollPhysics()),
