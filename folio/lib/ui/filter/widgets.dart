@@ -38,6 +38,7 @@ const List<FilterType> homeFilters = [
   FilterType.all,
   FilterType.grades,
   FilterType.exams,
+  FilterType.homework,
   FilterType.messages,
   FilterType.absences
 ];

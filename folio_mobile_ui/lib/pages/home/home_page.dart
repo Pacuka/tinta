@@ -80,7 +80,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late String firstName;
 
   late List<String> listOrder;
-  static const pageCount = 5;
+  static const pageCount = 6;
 
   @override
   void initState() {
@@ -220,6 +220,16 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return Provider.of<ExamProvider>(context)
         .exams
         .where((e) => !e.writeDate.isBefore(today))
+        .length;
+  }
+
+  // Homework still to do: deadline today or later.
+  int _openHomeworkCount(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return Provider.of<HomeworkProvider>(context)
+        .homework
+        .where((h) => !h.deadline.isBefore(today))
         .length;
   }
 
@@ -456,6 +466,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                 Tab(text: "Grades".i18n),
                                 _countTab(context, "Exams".i18n,
                                     _upcomingExamCount(context)),
+                                _countTab(context, "Homework".i18n,
+                                    _openHomeworkCount(context)),
                                 _countTab(context, "Messages".i18n,
                                     _unreadMessageCount(context)),
                                 Tab(text: "Absences".i18n),
