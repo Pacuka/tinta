@@ -219,6 +219,7 @@ class GradeProvider with ChangeNotifier {
 
     if (gradesJson == null) throw "Cannot fetch Grades for User ${user.id}";
     List<Grade> grades = parseEach(gradesJson, Grade.fromJson, what: "grade");
+    markFirstSeen(grades, _grades, _lastSeen, DateTime.now());
 
     if (grades.isNotEmpty || _grades.isNotEmpty) await store(grades);
 
@@ -261,8 +262,10 @@ class GradeProvider with ChangeNotifier {
       ]);
       final list = DktSubjectAverage.listFromResponse(results[0]);
       final monthly = DktMonthlyAverage.listFromResponse(results[1]);
-      if (list.isEmpty && _dktAvg.isEmpty &&
-          monthly.isEmpty && _dktMonthly.isEmpty) {
+      if (list.isEmpty &&
+          _dktAvg.isEmpty &&
+          monthly.isEmpty &&
+          _dktMonthly.isEmpty) {
         return;
       }
       _dktAvg = list;
@@ -274,6 +277,26 @@ class GradeProvider with ChangeNotifier {
   }
 
   // Stores Grades in the database
+  /// A grade can show up in KRÉTA later than its entry time (RogzitesDatuma),
+  /// e.g. a teacher enters it during the lesson and it becomes visible in the
+  /// evening. If the user opened grades in between, it would look already
+  /// seen and the surprise was skipped. Such a grade gets [Grade.firstSeen]
+  /// = [now]; one seen before keeps its mark. Nothing is marked when [old]
+  /// is empty (first login: every grade is old news).
+  static void markFirstSeen(
+      List<Grade> fresh, List<Grade> old, DateTime lastSeen, DateTime now) {
+    if (old.isEmpty) return;
+    final known = {for (final g in old) g.id: g};
+    for (final g in fresh) {
+      final before = known[g.id];
+      if (before != null) {
+        if (before.firstSeen != null) g.firstSeen = before.firstSeen;
+      } else if (!g.arrived.isAfter(lastSeen)) {
+        g.firstSeen = now;
+      }
+    }
+  }
+
   Future<void> store(List<Grade> grades) async {
     User? user = _user.user;
     if (user == null) throw "Cannot store Grades for User null";

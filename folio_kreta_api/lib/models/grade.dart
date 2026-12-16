@@ -39,9 +39,27 @@ class Grade {
     this.json,
   });
 
+  /// When Tinta first saw the grade, set only when it showed up with an
+  /// entry time older than the last opened grade (see GradeProvider.fetch).
+  /// Kept in [json], so it survives a restart.
+  DateTime? get firstSeen => DateTime.tryParse("${json?[firstSeenKey] ?? ""}");
+  set firstSeen(DateTime? at) {
+    json ??= {};
+    if (at == null) {
+      json!.remove(firstSeenKey);
+    } else {
+      json![firstSeenKey] = at.toIso8601String();
+    }
+  }
+
+  static const firstSeenKey = "_tintaFirstSeen";
+
   /// When the grade reached KRÉTA. [date] (KeszitesDatuma) is often backdated
   /// to the lesson's day; [writeDate] (RogzitesDatuma) is the entry time.
-  DateTime get arrived => writeDate.year > 1970 ? writeDate : date;
+  /// A grade entered earlier but visible only later counts from when Tinta
+  /// first saw it ([firstSeen]), so it is still a surprise.
+  DateTime get arrived =>
+      firstSeen ?? (writeDate.year > 1970 ? writeDate : date);
 
   factory Grade.fromJson(Map json) {
     return Grade(
