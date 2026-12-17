@@ -24,6 +24,57 @@ class TokenVault {
 
   static String _key(String userId) => "tinta_login_$userId";
 
+  /// iOS: the whole account (who, which school), not only its secrets, is
+  /// also kept in the Keychain. Keychain items outlive the app, so after a
+  /// reinstall signed with the same certificate (sideloading tools wipe the
+  /// app's data every time) the accounts come back without a new login.
+  /// Removing an account deletes this copy too.
+  static bool keepAccounts =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  static const _indexKey = "tinta_accounts";
+  static String _accountKey(String userId) => "tinta_account_$userId";
+
+  static Future<List<String>> _index() async {
+    final raw = await store.read(_indexKey);
+    if (raw == null) return [];
+    return (jsonDecode(raw) as List).map((e) => e.toString()).toList();
+  }
+
+  static Future<void> _remember(
+      String userId, Map<String, dynamic> blankRow) async {
+    if (!keepAccounts) return;
+    try {
+      await store.write(_accountKey(userId), jsonEncode(blankRow));
+      final ids = await _index();
+      if (!ids.contains(userId)) {
+        await store.write(_indexKey, jsonEncode([...ids, userId]));
+      }
+    } catch (e) {
+      TokenLog.add("fiok-iras-hiba", {"hiba": e.runtimeType});
+    }
+  }
+
+  /// Accounts kept in the Keychain, as `users` rows with the secrets
+  /// filled in. Empty unless [keepAccounts].
+  static Future<List<Map<String, dynamic>>> recoverAccounts() async {
+    if (!keepAccounts) return [];
+    final out = <Map<String, dynamic>>[];
+    try {
+      for (final id in await _index()) {
+        final raw = await store.read(_accountKey(id));
+        if (raw == null) continue;
+        final row = (jsonDecode(raw) as Map).cast<String, dynamic>();
+        final restored = await restore(id, row);
+        final rt = (restored.row["refresh_token"] ?? "").toString();
+        if (rt.isEmpty) continue; // no login to bring back
+        out.add(restored.row);
+      }
+    } catch (e) {
+      TokenLog.add("fiok-olvasas-hiba", {"hiba": e.runtimeType});
+    }
+    return out;
+  }
+
   /// Moves the secrets of [row] into secure storage and returns the row to
   /// write to the database (secrets blanked). On failure [row] is returned
   /// unchanged.
@@ -37,7 +88,9 @@ class TokenVault {
       TokenLog.add("tar-iras-hiba", {"hiba": e.runtimeType});
       return row;
     }
-    return {...row, for (final c in secretColumns) c: ""};
+    final blank = {...row, for (final c in secretColumns) c: ""};
+    await _remember(userId, blank);
+    return blank;
   }
 
   /// Fills the secrets of a database [row] from secure storage. A row that
@@ -66,6 +119,14 @@ class TokenVault {
   static Future<void> remove(String userId) async {
     try {
       await store.delete(_key(userId));
+    } catch (_) {}
+    if (!keepAccounts) return;
+    try {
+      await store.delete(_accountKey(userId));
+      final ids = await _index();
+      if (ids.remove(userId)) {
+        await store.write(_indexKey, jsonEncode(ids));
+      }
     } catch (_) {}
   }
 }

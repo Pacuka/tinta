@@ -53,6 +53,21 @@ class DatabaseQuery {
   Future<UserProvider> getUsers(SettingsProvider settings) async {
     var userProvider = UserProvider(settings: settings);
     List<Map> usersMap = await db.query("users");
+    if (usersMap.isEmpty) {
+      // Fresh install: bring back the accounts kept in the Keychain (iOS).
+      final recovered = await TokenVault.recoverAccounts();
+      for (final row in recovered) {
+        await db.insert(
+            "users", {...row, for (final c in TokenVault.secretColumns) c: ""},
+            conflictAlgorithm: ConflictAlgorithm.ignore);
+        await db.insert("user_data", {"id": row["id"]},
+            conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+      if (recovered.isNotEmpty) {
+        TokenLog.add("fiok-visszaallitas", {"db": recovered.length});
+        usersMap = await db.query("users");
+      }
+    }
     for (var user in usersMap) {
       final id = user["id"].toString();
       final restored =

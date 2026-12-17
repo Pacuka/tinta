@@ -68,4 +68,40 @@ void main() {
     await TokenVault.remove("u1");
     expect(fake.data, isEmpty);
   });
+
+  group('iOS: accounts kept in the Keychain', () {
+    setUp(() => TokenVault.keepAccounts = true);
+    tearDown(() => TokenVault.keepAccounts = false);
+
+    test('a wiped app gets its accounts back with the login', () async {
+      await TokenVault.stash("u1", row);
+      await TokenVault.stash("u2", {...row, "id": "u2", "name": "Szülő"});
+      // reinstall: the database is empty, only the Keychain is left
+      final back = await TokenVault.recoverAccounts();
+      expect(back.map((r) => r["id"]), ["u1", "u2"]);
+      expect(back.first["refresh_token"], "RT");
+      expect(back.first["name"], "Diák");
+    });
+
+    test('a removed account does not come back', () async {
+      await TokenVault.stash("u1", row);
+      await TokenVault.stash("u2", {...row, "id": "u2"});
+      await TokenVault.remove("u1");
+      final back = await TokenVault.recoverAccounts();
+      expect(back.map((r) => r["id"]), ["u2"]);
+      expect(fake.data.keys.where((k) => k.contains("u1")), isEmpty);
+    });
+
+    test('broken Keychain: nothing recovered, no crash', () async {
+      await TokenVault.stash("u1", row);
+      fake.broken = true;
+      expect(await TokenVault.recoverAccounts(), isEmpty);
+    });
+  });
+
+  test('Android: nothing extra is kept', () async {
+    await TokenVault.stash("u1", row);
+    expect(await TokenVault.recoverAccounts(), isEmpty);
+    expect(fake.data.keys, ["tinta_login_u1"]);
+  });
 }
