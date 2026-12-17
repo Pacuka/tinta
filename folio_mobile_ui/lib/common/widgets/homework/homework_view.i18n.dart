@@ -11,6 +11,8 @@ extension Localization on String {
           "version_before": "Before %s",
           "history_note": "KRÉTA doesn't say when the homework was changed. The time shows when Tinta noticed it.",
           "attachments": "Attachments",
+          "mark_done": "I did it",
+          "mark_undone": "I didn't do it after all",
         },
         "hu-HU": {
           "deadline": "Határidő",
@@ -20,6 +22,8 @@ extension Localization on String {
           "version_before": "Így szólt %s előtt",
           "history_note": "A KRÉTA nem mondja meg, mikor írták át a házit. Az időpont azt mutatja, mikor vette észre a Tinta.",
           "attachments": "Csatolmányok",
+          "mark_done": "Megcsináltam",
+          "mark_undone": "Mégsem csináltam meg",
         },
         "de-DE": {
           "deadline": "Termin",
@@ -29,6 +33,8 @@ extension Localization on String {
           "version_before": "Vor %s",
           "history_note": "KRÉTA gibt nicht an, wann die Hausaufgabe geändert wurde. Die Zeit zeigt, wann Tinta es bemerkt hat.",
           "attachments": "Anhänge",
+          "mark_done": "Erledigt",
+          "mark_undone": "Doch nicht erledigt",
         }
       };
 

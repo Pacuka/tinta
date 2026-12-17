@@ -7,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:provider/provider.dart';
+import 'package:folio/api/providers/homework_done_provider.dart';
 import 'package:folio/helpers/subject.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -28,8 +29,12 @@ class HomeworkViewable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final done = context.select<HomeworkDoneProvider, bool>(
+        (p) => p.isDone(homework.id));
+
     return HomeworkTile(
       homework,
+      done: done,
       onTap: () => HomeworkPopup.show(context: context, homework: homework),
     );
   }
@@ -395,11 +400,51 @@ class HomeworkPopup extends StatelessWidget {
                           ),
                         ),
                       ],
+
+                      const SizedBox(height: 14.0),
+                      _DoneButton(homework),
                     ],
                   ),
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Megcsináltam" / "Mégsem csináltam meg": the same done state the
+/// notebook's to-do list uses.
+class _DoneButton extends StatelessWidget {
+  const _DoneButton(this.homework);
+
+  final Homework homework;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<HomeworkDoneProvider>();
+    final done = provider.isDone(homework.id);
+    final colors = Theme.of(context).colorScheme;
+
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: () => provider.setDone(homework.id, !done),
+        icon: Icon(done ? Icons.undo_rounded : Icons.check_rounded),
+        label: Text(
+          (done ? "mark_undone" : "mark_done").i18n,
+          style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w700),
+        ),
+        style: FilledButton.styleFrom(
+          backgroundColor:
+              done ? colors.surface : colors.secondaryContainer,
+          foregroundColor:
+              done ? colors.onSurface : colors.onSecondaryContainer,
+          padding: const EdgeInsets.symmetric(vertical: 14.0),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
           ),
         ),
       ),

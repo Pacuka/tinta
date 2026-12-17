@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:folio/api/providers/homework_done_provider.dart';
+import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio_kreta_api/models/exam.dart';
 import 'package:folio_kreta_api/models/homework.dart';
@@ -34,8 +36,18 @@ Future<void> _open(WidgetTester tester, Widget Function(BuildContext) popup,
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ChangeNotifierProvider<SettingsProvider>.value(
-    value: SettingsProvider.defaultSettings(),
+  final settings = SettingsProvider.defaultSettings();
+  await tester.pumpWidget(MultiProvider(
+    providers: [
+      ChangeNotifierProvider<SettingsProvider>.value(value: settings),
+      ChangeNotifierProvider<HomeworkDoneProvider>(
+        create: (_) => HomeworkDoneProvider(
+          user: UserProvider(settings: settings),
+          load: (_) async => {},
+          save: (_, __) async {},
+        ),
+      ),
+    ],
     child: MaterialApp(
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
@@ -130,6 +142,26 @@ void main() {
     await tester.drag(find.byType(HomeworkPopup), const Offset(0, 400));
     await tester.pumpAndSettle();
     expect(find.byType(HomeworkPopup), findsNothing);
+  });
+
+  testWidgets('homework popup: the sheet follows the finger at the top',
+      (tester) async {
+    await _open(tester,
+        (ctx) => HomeworkPopup(homework: _homework(long), outsideContext: ctx));
+    final top = tester.getTopLeft(find.byType(HomeworkPopup)).dy;
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.byType(HomeworkPopup)));
+    for (var i = 0; i < 6; i++) {
+      await gesture.moveBy(const Offset(0, 10));
+      await tester.pump();
+    }
+    // the whole sheet moved down, not only its text
+    expect(tester.getTopLeft(find.byType(HomeworkPopup)).dy, greaterThan(top));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    // a short pull springs back open
+    expect(find.byType(HomeworkPopup), findsOneWidget);
+    expect(tester.getTopLeft(find.byType(HomeworkPopup)).dy, top);
   });
 
   testWidgets('homework popup: pulling down mid-text only scrolls back',

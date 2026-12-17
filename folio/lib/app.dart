@@ -26,6 +26,7 @@ import 'package:folio/api/providers/live_card_provider.dart';
 import 'package:folio/api/providers/news_provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/self_note_provider.dart';
+import 'package:folio/api/providers/homework_done_provider.dart';
 import 'package:folio/api/providers/status_provider.dart';
 import 'package:folio/providers/third_party_provider.dart';
 import 'package:folio/theme/observer.dart';
@@ -239,6 +240,12 @@ class _AppState extends State<App> {
         ),
         ChangeNotifierProvider<SelfNoteProvider>(
           create: (context) => SelfNoteProvider(context: context),
+        ),
+        ChangeNotifierProvider<HomeworkDoneProvider>(
+          create: (_) => HomeworkDoneProvider.fromDatabase(
+            user: user,
+            database: database,
+          ),
         ),
 
         // WearOS sync

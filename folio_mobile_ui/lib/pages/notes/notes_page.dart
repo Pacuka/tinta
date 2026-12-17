@@ -26,6 +26,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/self_note_provider.dart';
+import 'package:folio/api/providers/homework_done_provider.dart';
 import 'package:folio/api/providers/update_provider.dart';
 import 'package:folio/models/self_note.dart';
 import 'package:folio/models/settings.dart';
@@ -41,6 +42,7 @@ import 'package:folio_mobile_ui/common/empty.dart';
 import 'package:folio_mobile_ui/common/panel/panel.dart';
 import 'package:folio_mobile_ui/common/soon_alert/soon_alert.dart';
 import 'package:folio_mobile_ui/common/widgets/tick_tile.dart';
+import 'package:folio_mobile_ui/common/widgets/homework/homework_viewable.dart';
 import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
@@ -80,13 +82,13 @@ class NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
 
   late String firstName;
 
-  Map<String, bool> doneItems = {};
   List<Widget> noteTiles = [];
   List<TodoItem> todoItems = [];
 
   bool _generatingTiles = false;
   SelfNoteProvider? _selfNoteListenerRef;
   HomeworkProvider? _hwListenerRef;
+  HomeworkDoneProvider? _doneListenerRef;
 
   final TextEditingController _taskName = TextEditingController();
   final TextEditingController _taskContent = TextEditingController();
@@ -100,6 +102,9 @@ class NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
       _hwListenerRef = Provider.of<HomeworkProvider>(context, listen: false);
       _selfNoteListenerRef!.addListener(generateTiles);
       _hwListenerRef!.addListener(generateTiles);
+      _doneListenerRef =
+          Provider.of<HomeworkDoneProvider>(context, listen: false);
+      _doneListenerRef!.addListener(generateTiles);
       generateTiles();
     });
   }
@@ -108,6 +113,7 @@ class NotesPageState extends State<NotesPage> with TickerProviderStateMixin {
   void dispose() {
     _selfNoteListenerRef?.removeListener(generateTiles);
     _hwListenerRef?.removeListener(generateTiles);
+    _doneListenerRef?.removeListener(generateTiles);
     super.dispose();
   }
 
@@ -131,7 +137,7 @@ Future<void> deleteTodoItem(TodoItem item) async {
     updateProvider = Provider.of<UpdateProvider>(context, listen: false);
     selfNoteProvider = Provider.of<SelfNoteProvider>(context, listen: false);
 
-    doneItems = await databaseProvider.userQuery.toDoItems(userId: user.id!);
+    final done = Provider.of<HomeworkDoneProvider>(context, listen: false);
     todoItems = await databaseProvider.userQuery.getTodoItems(userId: user.id!);
 
     List<Widget> tiles = [];
@@ -149,13 +155,9 @@ Future<void> deleteTodoItem(TodoItem item) async {
             title: 'homework'.i18n,
             description:
                 '${(e.subject.isRenamed ? e.subject.renamedTo : e.subject.name) ?? ''}, ${e.content.escapeHtml()}',
-            isTicked: doneItems[e.id] ?? false,
-            onTap: (p0) async {
-              doneItems[e.id] = p0;
-              await databaseProvider.userStore
-                  .storeToDoItem(doneItems, userId: user.id!);
-              setState(() {});
-            },
+            isTicked: done.isDone(e.id),
+            onOpen: () => HomeworkPopup.show(context: context, homework: e),
+            onTap: (p0) => done.setDone(e.id, p0),
           )));
     }
 

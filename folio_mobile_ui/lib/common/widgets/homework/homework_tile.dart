@@ -15,6 +15,7 @@ class HomeworkTile extends StatelessWidget {
     this.onTap,
     this.padding,
     this.censored = false,
+    this.done = false,
   });
 
   final Homework homework;
@@ -22,9 +23,14 @@ class HomeworkTile extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final bool censored;
 
+  /// Marked as done: tick icon and faded text, like a ticked TickTile.
+  final bool done;
+
   @override
   Widget build(BuildContext context) {
     SettingsProvider settingsProvider = Provider.of<SettingsProvider>(context);
+    final faded =
+        done ? AppColors.of(context).text.withValues(alpha: 0.5) : null;
 
     return Material(
       type: MaterialType.transparency,
@@ -46,9 +52,12 @@ class HomeworkTile extends StatelessWidget {
                   ),
                 )
               : RoundBorderIcon(
-                  icon: const Icon(
-                    Icons.home_rounded,
+                  icon: Icon(
+                    done ? Icons.check_rounded : Icons.home_rounded,
                     size: 22.0,
+                    color: done
+                        ? Theme.of(context).colorScheme.secondary
+                        : null,
                   ),
                   padding: 6.0,
                   width: 1.0,
@@ -71,7 +80,7 @@ class HomeworkTile extends StatelessWidget {
                   homework.content.escapeHtml().replaceAll('\n', ' '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: faded),
                 ),
           subtitle: censored
               ? Wrap(
@@ -94,6 +103,7 @@ class HomeworkTile extends StatelessWidget {
                   style: TextStyle(
                       fontWeight: FontWeight.w500,
                       fontSize: 14.0,
+                      color: faded,
                       fontStyle: homework.subject.isRenamed &&
                               settingsProvider.renamedSubjectsItalics
                           ? FontStyle.italic
