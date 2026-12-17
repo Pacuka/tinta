@@ -4,6 +4,7 @@ folio/debug-info/
 # /folio/android
 folio/android/*.jks
 folio/android/*key.properties
+folio_wear/android/*key.properties
 **/.gradle/
 **/.kotlin/
 
