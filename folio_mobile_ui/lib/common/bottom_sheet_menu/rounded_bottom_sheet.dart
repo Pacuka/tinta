@@ -232,20 +232,64 @@ Future<T?> showRoundedModalBottomSheet<T>(
   bool showHandle = true,
   Color? backgroundColor,
 }) async {
-  return await showModalBottomSheet<T>(
-    useSafeArea: false,
-    context: context,
-    backgroundColor: const Color(0x00000000),
-    elevation: 0,
-    isDismissible: true,
-    useRootNavigator: rootNavigator,
-    isScrollControlled: true,
-    builder: (context) => RoundedBottomSheet(
-      backgroundColor: backgroundColor,
-      showHandle: showHandle,
-      child: child,
-    ),
-  );
+  // Our own controller, so a scrolling body (SheetScrollView) can move the
+  // whole sheet with the finger when it is pulled down at the top.
+  final controller = BottomSheet.createAnimationController(
+      Navigator.of(context, rootNavigator: rootNavigator));
+  try {
+    return await showModalBottomSheet<T>(
+      useSafeArea: false,
+      context: context,
+      backgroundColor: const Color(0x00000000),
+      elevation: 0,
+      isDismissible: true,
+      useRootNavigator: rootNavigator,
+      isScrollControlled: true,
+      transitionAnimationController: controller,
+      builder: (context) => SheetDragScope(
+        controller: controller,
+        child: RoundedBottomSheet(
+          backgroundColor: backgroundColor,
+          showHandle: showHandle,
+          child: child,
+        ),
+      ),
+    );
+  } finally {
+    // The route does not dispose a controller it was given; wait for the
+    // closing slide to finish first.
+    void done() => WidgetsBinding.instance
+        .addPostFrameCallback((_) => controller.dispose());
+    if (controller.isDismissed) {
+      done();
+    } else {
+      late final AnimationStatusListener l;
+      l = (status) {
+        if (status == AnimationStatus.dismissed) {
+          controller.removeStatusListener(l);
+          done();
+        }
+      };
+      controller.addStatusListener(l);
+    }
+  }
+}
+
+/// The open/close animation of the sheet around it, for a scrolling body
+/// that moves the sheet itself (see SheetScrollView).
+class SheetDragScope extends InheritedWidget {
+  const SheetDragScope(
+      {super.key, required this.controller, required super.child});
+
+  final AnimationController controller;
+
+  static AnimationController? of(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<SheetDragScope>()
+      ?.controller;
+
+  @override
+  bool updateShouldNotify(SheetDragScope oldWidget) =>
+      oldWidget.controller != controller;
 }
 
 PersistentBottomSheetController showRoundedBottomSheet(
