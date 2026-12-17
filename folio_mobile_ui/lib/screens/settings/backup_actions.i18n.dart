@@ -58,7 +58,7 @@ extension BackupLocalization on String {
           "auto_android_pick": "Kiválasztom",
           "backup_other_account":
               "Ezt a mentést egy másik fiókkal készítették, ezzel a fiókkal nem nyitható meg.",
-          "auto_found_title": "Megtaláltam a korábbi beállításaidat",
+          "auto_found_title": "Megvannak a korábbi beállításaid",
           "auto_found_body":
               "Visszaállítsam őket? Témák, átnevezések, elrejtett órák és a többi. Az app újraindul.",
           "auto_found_no": "Nem kell",

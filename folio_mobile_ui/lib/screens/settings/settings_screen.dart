@@ -2608,6 +2608,50 @@ class SettingsScreenState extends State<SettingsScreen>
         ),
       ),
 
+      // Own colours + grade colours: the editors were in the code, but
+      // nothing opened them (1.9)
+      _SettingsSection(
+        category: 'appearance',
+        searchTerms: [
+          'saját téma',
+          'egyéni színek',
+          'háttér',
+          'jegyszínek',
+          'jegy színe',
+          'own theme',
+          'custom colors',
+          'grade colors',
+          'eigenes design',
+          'notenfarben',
+        ],
+        widget: SplittedPanel(
+          padding: const EdgeInsets.only(bottom: 14.0, left: 24.0, right: 24.0),
+          cardPadding: const EdgeInsets.all(4.0),
+          children: [
+            PanelButton(
+              leading: Icon(Icons.palette_outlined,
+                  size: 22.0,
+                  color: AppColors.of(context).text.withValues(alpha: 0.95)),
+              title: _titleWithSub(context, "own_theme".themeI18n,
+                  "own_theme_sub".themeI18n),
+              onPressed: () => SettingsHelper.accentColor(context),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(12.0), bottom: Radius.circular(4.0)),
+            ),
+            PanelButton(
+              leading: Icon(Icons.looks_5_outlined,
+                  size: 22.0,
+                  color: AppColors.of(context).text.withValues(alpha: 0.95)),
+              title: _titleWithSub(context, "grade_colors".themeI18n,
+                  "grade_colors_sub".themeI18n),
+              onPressed: () => SettingsHelper.gradeColors(context),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(4.0), bottom: Radius.circular(12.0)),
+            ),
+          ],
+        ),
+      ),
+
       // Theme sharing as a text code, no server (1.9)
       _SettingsSection(
         category: 'appearance',

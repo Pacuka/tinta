@@ -1,3 +1,4 @@
+import 'package:folio_mobile_ui/common/tinta_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/helpers/theme_code.dart';
@@ -34,7 +35,9 @@ Future<void> pasteThemeCode(BuildContext context) async {
 
   final text = await showDialog<String>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => TintaAlertDialog(
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14.0))),
       title: Text('theme_paste_title'.themeI18n),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -50,20 +53,33 @@ Future<void> pasteThemeCode(BuildContext context) async {
             autofocus: controller.text.isEmpty,
             minLines: 1,
             maxLines: 4,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: themeCodePrefix,
-              border: OutlineInputBorder(),
+              border: OutlineInputBorder(
+                borderSide: const BorderSide(color: Colors.grey, width: 1.5),
+                borderRadius: BorderRadius.circular(12.0),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: const BorderSide(color: Colors.grey, width: 1.5),
+                borderRadius: BorderRadius.circular(12.0),
+              ),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
             ),
           ),
         ],
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: Text('cancel'.themeI18n)),
-        FilledButton(
-            onPressed: () => Navigator.pop(c, controller.text),
-            child: Text('theme_paste_apply'.themeI18n)),
+          onPressed: () => Navigator.pop(c),
+          child: Text('cancel'.themeI18n,
+              style: const TextStyle(fontWeight: FontWeight.w500)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(c, controller.text),
+          child: Text('theme_paste_apply'.themeI18n,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+        ),
       ],
     ),
   );

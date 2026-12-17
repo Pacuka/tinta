@@ -36,6 +36,7 @@ import 'package:flutter_material_color_picker/flutter_material_color_picker.dart
 import 'package:folio/models/icon_pack.dart';
 import 'package:folio/utils/format.dart';
 import 'package:folio_mobile_ui/screens/settings/theme_screen.dart';
+import 'package:folio/ui/flutter_colorpicker/colorpicker.dart';
 import 'package:folio_mobile_ui/common/tinta_switch.dart';
 
 class SettingsHelper {
@@ -758,16 +759,18 @@ class _GradeColorsSettingState extends State<GradeColorsSetting> {
                     showRoundedModalBottomSheet(
                       context,
                       child: Column(children: [
-                        MaterialColorPicker(
-                          selectedColor: settings.gradeColors[index],
-                          onColorChange: (v) {
-                            setState(() {
-                              currentColor = v;
-                            });
-                          },
-                          allowShades: true,
-                          elevation: 0,
-                          physics: const NeverScrollableScrollPhysics(),
+                        // The big picker of Saját téma, in its grade mode
+                        // (hue, saturation, brightness + hex code).
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+                          child: FilcColorPicker(
+                            colorMode: CustomColorMode.grade,
+                            pickerColor: settings.gradeColors[index],
+                            onColorChanged: (v) => currentColor = v,
+                            onColorChangeEnd: (v, {adaptive}) =>
+                                currentColor = v,
+                            onThemeIdProvided: (_) {},
+                          ),
                         ),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8.0),
@@ -776,8 +779,8 @@ class _GradeColorsSettingState extends State<GradeColorsSetting> {
                             children: [
                               MaterialActionButton(
                                 onPressed: () {
-                                  List<Color> colors =
-                                      List.castFrom(settings.gradeColors);
+                                  final colors =
+                                      List<Color>.of(settings.gradeColors);
                                   var defaultColors =
                                       SettingsProvider.defaultSettings()
                                           .gradeColors;
@@ -789,11 +792,10 @@ class _GradeColorsSettingState extends State<GradeColorsSetting> {
                               ),
                               MaterialActionButton(
                                 onPressed: () {
-                                  List<Color> colors =
-                                      List.castFrom(settings.gradeColors);
+                                  final colors =
+                                      List<Color>.of(settings.gradeColors);
                                   colors[index] = currentColor.withAlpha(255);
-                                  settings.update(
-                                      gradeColors: settings.gradeColors);
+                                  settings.update(gradeColors: colors);
                                   Navigator.of(context).maybePop();
                                 },
                                 child: Text(SettingsLocalization("done").i18n),

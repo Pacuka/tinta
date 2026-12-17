@@ -134,9 +134,11 @@ class _PremiumCustomAccentColorSettingState
     settings = Provider.of<SettingsProvider>(context, listen: false);
     shareProvider = Provider.of<ShareProvider>(context, listen: false);
 
+    // Starts finished: the page slide is the only entry motion. The old
+    // 750 ms fade-in of the whole page ran on top of it (blank page sliding
+    // in, and a full-page Opacity layer every frame).
     _openAnimController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 750));
-    _openAnimController.forward();
+        vsync: this, duration: const Duration(milliseconds: 750), value: 1.0);
   }
 
   @override
@@ -260,10 +262,19 @@ class _PremiumCustomAccentColorSettingState
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) return;
-        Provider.of<ThemeModeObserver>(context, listen: false)
-            .changeTheme(settings.theme, updateNavbarColor: true);
+        // Rebuilding the whole app's theme during the back slide made it
+        // stutter: do it once the page is gone.
+        final observer =
+            Provider.of<ThemeModeObserver>(context, listen: false);
+        final mode = settings.theme;
+        Future.delayed(const Duration(milliseconds: 420),
+            () => observer.changeTheme(mode, updateNavbarColor: true));
       },
-      child: AnimatedBuilder(
+      // Solid base, so the page below never shows through the see-through
+      // gradient while sliding.
+      child: ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: AnimatedBuilder(
         animation: _openAnimController,
         builder: (context, child) {
           final backgroundGradientBottomColor = isBackgroundDifferent
@@ -974,6 +985,7 @@ class _PremiumCustomAccentColorSettingState
           );
         },
       ),
+      )
     );
   }
 }
