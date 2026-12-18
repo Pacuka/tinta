@@ -9,12 +9,20 @@ import 'package:folio_mobile_ui/screens/settings/settings_screen.i18n.dart';
 class LiveActivityConsentDialog extends StatelessWidget {
   const LiveActivityConsentDialog({super.key});
 
-  static Future<void> show(BuildContext context) {
-    return Navigator.of(context, rootNavigator: true).push(
+  static Future<void> show(BuildContext context) async {
+    final settings = Provider.of<SettingsProvider>(context, listen: false);
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
         builder: (context) => const LiveActivityConsentDialog(),
       ),
     );
+    // Closed without a button (iPhone swipe back, Android back): that is a
+    // "not now" too, or it came back at every start.
+    if (settings.unseenNewFeatures.contains('live_activity_consent')) {
+      settings.update(
+          unseenNewFeatures: List<String>.from(settings.unseenNewFeatures)
+            ..remove('live_activity_consent'));
+    }
   }
 
   @override
