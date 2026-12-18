@@ -1,7 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
-import 'package:folio_mobile_ui/common/pull_down_to_close.dart';
+import 'package:folio_mobile_ui/common/bottom_sheet_menu/sheet_scroll_view.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
 import 'package:flutter_svg/svg.dart';
@@ -35,13 +35,10 @@ class AbsenceSubjectModal extends StatelessWidget {
     required GradeSubject subject,
     required List<Absence> absences,
   }) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0x00000000),
-      elevation: 0,
-      isDismissible: true,
-      useRootNavigator: true,
-      isScrollControlled: true,
+    // Pulled down at the top, the whole sheet follows the finger (like the
+    // other sheets), instead of closing only after a long pull.
+    showDraggableModalSheet(
+      context,
       builder: (ctx) => AbsenceSubjectModal(
         subject: subject,
         absences: absences,
@@ -139,9 +136,9 @@ class AbsenceSubjectModal extends StatelessWidget {
               ),
             ),
 
-            // Scrollable content; pull down at the top closes the sheet
-            PullDownToClose(
-              child: SingleChildScrollView(
+            // Scrollable content; pulled down at the top, the sheet follows
+            SheetScrollView(
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 0.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
