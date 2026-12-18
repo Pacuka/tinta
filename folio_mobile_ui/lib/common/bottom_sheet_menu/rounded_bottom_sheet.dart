@@ -231,9 +231,26 @@ Future<T?> showRoundedModalBottomSheet<T>(
   bool rootNavigator = true,
   bool showHandle = true,
   Color? backgroundColor,
+}) =>
+    showDraggableModalSheet<T>(
+      context,
+      rootNavigator: rootNavigator,
+      builder: (context) => RoundedBottomSheet(
+        backgroundColor: backgroundColor,
+        showHandle: showHandle,
+        child: child,
+      ),
+    );
+
+/// A modal sheet whose scrolling body ([SheetScrollView]) can move the whole
+/// sheet with the finger when pulled down at the top. For sheets that draw
+/// their own surface; [showRoundedModalBottomSheet] adds the usual one.
+Future<T?> showDraggableModalSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool rootNavigator = true,
 }) async {
-  // Our own controller, so a scrolling body (SheetScrollView) can move the
-  // whole sheet with the finger when it is pulled down at the top.
+  // Our own controller, so the body can drive the sheet's position.
   final controller = BottomSheet.createAnimationController(
       Navigator.of(context, rootNavigator: rootNavigator));
   try {
@@ -246,14 +263,8 @@ Future<T?> showRoundedModalBottomSheet<T>(
       useRootNavigator: rootNavigator,
       isScrollControlled: true,
       transitionAnimationController: controller,
-      builder: (context) => SheetDragScope(
-        controller: controller,
-        child: RoundedBottomSheet(
-          backgroundColor: backgroundColor,
-          showHandle: showHandle,
-          child: child,
-        ),
-      ),
+      builder: (context) =>
+          SheetDragScope(controller: controller, child: builder(context)),
     );
   } finally {
     // The route does not dispose a controller it was given; wait for the

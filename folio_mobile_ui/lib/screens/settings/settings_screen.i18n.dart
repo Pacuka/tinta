@@ -87,6 +87,7 @@ extension SettingsLocalization on String {
           "Anonymous Usage Analytics": "Anonymous Usage Analytics",
           "graph_class_avg": "Class average on graph",
           "graph_class_avg_none": "No class average from your school yet",
+          "graph_class_avg_dkt": "Backup: the class average from DKT",
           "attention": "Attention!",
           "understand": "I understand",
           "bell_delay": "Bell Delay",
@@ -377,6 +378,7 @@ extension SettingsLocalization on String {
           "Anonymous Usage Analytics": "Névtelen használati analitika",
           "graph_class_avg": "Osztályátlag a grafikonon",
           "graph_class_avg_none": "Az iskoládból nincs osztályátlag",
+          "graph_class_avg_dkt": "Tartalék: a DKT osztályátlaga",
           "attention": "Figyelem!",
           "understand": "Értem",
           "bell_delay": "Csengő eltolódása",
@@ -671,6 +673,7 @@ extension SettingsLocalization on String {
           "graph_class_avg": "Klassendurchschnitt in der Grafik",
           "graph_class_avg_none":
               "Deine Schule liefert keinen Klassendurchschnitt",
+          "graph_class_avg_dkt": "Ersatz: der Klassendurchschnitt aus DKT",
           "attention": "Achtung!",
           "understand": "Ich verstehe",
           "bell_delay": "Klingelverzögerung",

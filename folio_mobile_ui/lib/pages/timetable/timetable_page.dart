@@ -1016,18 +1016,27 @@ class _HiddenLessonsSheet extends StatelessWidget {
 
 // MediaQuery's bottom padding already leaves room for the floating menu bar.
 
-Widget _slot(double? height, Widget child) =>
-    height == null ? child : SizedBox(height: height, child: child);
+/// In the tömör órarend a lesson is at least [height] tall, so the day fills
+/// the screen; one with more in it (homework, substitute, progress bar) gets
+/// the room it needs instead of being cut off.
+Widget _slot(double? height, Widget child) => height == null
+    ? child
+    : ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: IntrinsicHeight(child: child),
+      );
 
-/// Height of one lesson in the screen-filling tömör órarend, or null when
-/// the lessons would get too small (then the list scrolls as before).
+/// Height of one lesson in the screen-filling tömör órarend: the screen
+/// shared by the lessons (8–9 fit without scrolling), or null when even a
+/// one-line lesson would not fit (then the list scrolls as before). Few
+/// lessons grow, up to [max], so the day doesn't sit in the top half.
 double? compactSlotHeight({
   required double available,
   required int lessons,
   required int breakRows,
   required double breakRowHeight,
-  double min = 50.0,
-  double max = 96.0,
+  double min = 36.0,
+  double max = 160.0,
 }) {
   if (lessons <= 0 || !available.isFinite) return null;
   final h = (available - breakRows * breakRowHeight) / lessons;

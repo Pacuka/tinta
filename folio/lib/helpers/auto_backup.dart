@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,30 @@ class AutoBackup {
   /// Keychain items have a practical size limit: a big profile picture is
   /// left out there (it is still in the manual file).
   static const _maxPictureChars = 200000;
+
+  /// [picture] (base64) small enough for the Keychain: a bigger one is
+  /// scaled down to an avatar-sized PNG instead of being left out, so the
+  /// profile picture comes back after a reinstall too. '' if it can't be.
+  static Future<String> shrinkPicture(String picture) async {
+    if (picture.length <= _maxPictureChars) return picture;
+    try {
+      final bytes = base64Decode(picture);
+      for (final size in const [320, 240, 160]) {
+        // width only: the height follows, the picture is not squashed
+        final codec =
+            await ui.instantiateImageCodec(bytes, targetWidth: size);
+        final frame = await codec.getNextFrame();
+        final png =
+            await frame.image.toByteData(format: ui.ImageByteFormat.png);
+        frame.image.dispose();
+        codec.dispose();
+        if (png == null) break;
+        final small = base64Encode(png.buffer.asUint8List());
+        if (small.length <= _maxPictureChars) return small;
+      }
+    } catch (_) {}
+    return '';
+  }
 
   /// Where the copy goes, for the settings text.
   static bool get isIos => !kIsWeb && Platform.isIOS;
@@ -110,9 +135,8 @@ class AutoBackup {
           userId: userId, appVersion: package.version);
       if (isIos) {
         final profile = backup['profile'] as Map;
-        if ((profile['picture'] as String).length > _maxPictureChars) {
-          profile['picture'] = '';
-        }
+        profile['picture'] =
+            await shrinkPicture(profile['picture'] as String);
         await _secure.write(key: _key, value: jsonEncode(backup));
         return true;
       }

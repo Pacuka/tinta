@@ -3108,7 +3108,8 @@ class SettingsScreenState extends State<SettingsScreen>
                 // No official and no DKT class average: nothing to draw, so
                 // the switch is greyed out and says why.
                 final gp = Provider.of<GradeProvider>(context);
-                final available = gp.groupAverages.isNotEmpty ||
+                final official = gp.groupAverages.isNotEmpty;
+                final available = official ||
                     gp.dktAverages.any((a) => a.classAverage != null);
                 final on = settings.graphClassAvg && available;
                 return PanelButton(
@@ -3128,8 +3129,14 @@ class SettingsScreenState extends State<SettingsScreen>
                               color: AppColors.of(context)
                                   .text
                                   .withValues(alpha: on ? .95 : .25))),
-                      if (!available)
-                        Text("graph_class_avg_none".i18n,
+                      // No official class average: say where the line
+                      // comes from (DKT backup) or that there is none.
+                      if (!official)
+                        Text(
+                            (available
+                                    ? "graph_class_avg_dkt"
+                                    : "graph_class_avg_none")
+                                .i18n,
                             style: TextStyle(
                                 fontSize: 12.5,
                                 color: AppColors.of(context)
