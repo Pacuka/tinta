@@ -522,7 +522,8 @@ class WearProvider with ChangeNotifier {
               (
                 average: AverageHelper.averageEvals(
                     midYear.where((g) => g.subject == subject).toList()),
-                threshold: (subject.customRounding ?? rounding.toDouble()) / 10,
+                threshold: AverageHelper.roundingThreshold(
+                    subject.customRounding, rounding),
               ),
         ]),
         now: DateTime.now(),

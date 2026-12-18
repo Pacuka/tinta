@@ -16,10 +16,14 @@ class GradeGraph extends StatelessWidget {
     super.key,
     this.classAvg = 0.0,
     this.classByMonth = const {},
+    this.roundingThreshold,
   });
 
   final List<Grade> grades;
   final double classAvg;
+
+  /// A tárgy saját kerekítési határa a színekhez; null: a globális.
+  final double? roundingThreshold;
 
   /// DKT running class average by month (1..12). When there is one, the
   /// dashed class line follows it under each grade instead of staying flat.
@@ -93,17 +97,20 @@ class GradeGraph extends StatelessWidget {
 
     final List<Color> lineColors = [];
     final List<double> lineStops = [];
-    lineColors.add(gradeColor(context: context, value: minDataY));
+    lineColors.add(gradeColor(
+        context: context, value: minDataY, threshold: roundingThreshold));
     lineStops.add(0.0);
     // insert a color-stop at every integer grade boundary within the range
     for (int g = minDataY.floor() + 1; g <= maxDataY.ceil(); g++) {
       final v = g.clamp(1, 5).toDouble();
       if (v > minDataY && v < maxDataY) {
-        lineColors.add(gradeColor(context: context, value: v));
+        lineColors.add(gradeColor(
+        context: context, value: v, threshold: roundingThreshold));
         lineStops.add(((v - minDataY) / dataRange).clamp(0.001, 0.999));
       }
     }
-    lineColors.add(gradeColor(context: context, value: maxDataY));
+    lineColors.add(gradeColor(
+        context: context, value: maxDataY, threshold: roundingThreshold));
     lineStops.add(1.0);
     // LinearGradient requires ≥ 2 colors
     if (lineColors.length == 1) {
@@ -120,7 +127,9 @@ class GradeGraph extends StatelessWidget {
 
     // Area gradient: simple fade from the mid-value colour to transparent
     final midColor =
-        gradeColor(context: context, value: (minDataY + maxDataY) / 2);
+        gradeColor(
+        context: context, value: (minDataY + maxDataY) / 2,
+            threshold: roundingThreshold);
     final areaGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
@@ -271,7 +280,8 @@ class GradeGraph extends StatelessWidget {
                   TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
-                    color: gradeColor(context: context, value: spot.y),
+                    color: gradeColor(
+        context: context, value: spot.y, threshold: roundingThreshold),
                   ),
                 );
               }).toList(),

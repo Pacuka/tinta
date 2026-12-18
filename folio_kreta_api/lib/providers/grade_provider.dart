@@ -1,5 +1,7 @@
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
+import 'package:folio/helpers/average_helper.dart';
+import 'package:folio/helpers/grade_streak.dart';
 import 'package:folio/helpers/notification_helper.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/models/user.dart';
@@ -23,6 +25,8 @@ class GradeProvider with ChangeNotifier {
   List<SubjectAverage> _subjectAvg = [];
   List<DktSubjectAverage> _dktAvg = [];
   List<DktMonthlyAverage> _dktMonthly = [];
+  Map<String, double> _customRoundings = {};
+  GradeStreak _streak = GradeStreak.none;
   late final SettingsProvider _settings;
   late final UserProvider _user;
   late final DatabaseProvider _database;
@@ -35,6 +39,13 @@ class GradeProvider with ChangeNotifier {
   String get groups => _groups;
   List<GroupAverage> get groupAverages => _groupAvg;
   List<SubjectAverage> get subjectAverages => _subjectAvg;
+
+  /// Az ötösök sorozata (hány ötös egymás után, hány napon át).
+  GradeStreak get streak => _streak;
+
+  /// A tárgy saját kerekítése tizedekben (5.1 = 0,51), null: a globális
+  /// beállítást követi.
+  double? customRoundingOf(String subjectId) => _customRoundings[subjectId];
 
   /// Class/year averages from DKT (in memory only, refreshed with grades).
   List<DktSubjectAverage> get dktAverages => _dktAvg;
@@ -129,9 +140,10 @@ class GradeProvider with ChangeNotifier {
         ? await _database.userQuery.renamedTeachers(userId: _user.user!.id)
         : {};
 
-    // v5
-    Map<String, String> customRoundings =
+    // tantárgyankénti kerekítés; ami nincs benne, a globálisat követi
+    Map<String, double> customRoundings =
         await _database.userQuery.getRoundings(userId: _user.user!.id);
+    _customRoundings = customRoundings;
 
     final extras =
         await _database.userQuery.subjectExtras(userId: _user.user!.id);
@@ -162,13 +174,27 @@ class GradeProvider with ChangeNotifier {
               ? '${grade.json!["SzovegesErtekelesRovidNev"]}'.i18n
               : grade.value.valueName;
 
-      // v5
-      grade.subject.customRounding = customRoundings.isNotEmpty
-          ? double.parse(customRoundings[grade.subject.id] ?? '5.0')
-          : null;
+      grade.subject.customRounding = customRoundings[grade.subject.id];
     }
 
     notifyListeners();
+  }
+
+  /// Egy tárgy saját kerekítése ([rounding] tizedekben, 5.1 = 0,51), vagy
+  /// null: vissza a globális beállításra. Azonnal érvényes a jegyeken.
+  Future<void> setCustomRounding(String subjectId, double? rounding) async {
+    final userId = _user.user?.id;
+    if (userId == null) throw "Cannot set rounding for User null";
+
+    final roundings = await _database.userQuery.getRoundings(userId: userId);
+    final valid = AverageHelper.parseCustomRounding(rounding);
+    if (valid == null) {
+      roundings.remove(subjectId);
+    } else {
+      roundings[subjectId] = valid;
+    }
+    await _database.userStore.storeRoundings(roundings, userId: userId);
+    await convertBySettings();
   }
 
   // get current grade streak and set it to the user
@@ -176,20 +202,11 @@ class GradeProvider with ChangeNotifier {
     User? user = _user.user;
     if (user == null) throw "Cannot get Grade Streak for User null";
 
-    // streak magic
-    int gradeStreak = 0;
-    List<Grade> grs = _grades;
-    grs.sort((a, b) => -a.writeDate.compareTo(b.writeDate));
+    // a lista legújabb jeggyel elöl marad, ahogy eddig
+    _grades.sort((a, b) => -a.writeDate.compareTo(b.writeDate));
+    _streak = GradeStreak.of(_grades);
 
-    for (Grade grade in grs) {
-      if (grade.value.value == 5) {
-        gradeStreak++;
-      } else if (grade.value.value != 0) {
-        break;
-      }
-    }
-
-    user.gradeStreak = gradeStreak;
+    user.gradeStreak = _streak.fives;
     notifyListeners();
   }
 

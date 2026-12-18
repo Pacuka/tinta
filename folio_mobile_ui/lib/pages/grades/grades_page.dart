@@ -37,6 +37,7 @@ import 'package:folio_mobile_ui/pages/grades/graph.dart';
 import 'package:folio_mobile_ui/pages/grades/subject_grades_container.dart';
 import 'package:folio_mobile_ui/screens/navigation/navigation_route_handler.dart';
 import 'package:folio_mobile_ui/screens/navigation/navigation_screen.dart';
+import 'package:folio_mobile_ui/screens/settings/settings_helper.dart';
 import 'package:provider/provider.dart';
 
 import 'grades_page.i18n.dart';
@@ -304,14 +305,12 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
 
     final subjectAvg = subjectAvgMap.isEmpty
         ? 0.0
-        : subjectAvgMap.entries.map((e) {
-              final threshold =
-                  (e.key.customRounding ?? settings.rounding.toDouble()) / 10;
-              final base = e.value.floor();
-              return (e.value - base) >= threshold
-                  ? (base + 1).toDouble()
-                  : base.toDouble();
-            }).fold(0.0, (a, b) => a + b) /
+        : subjectAvgMap.entries
+                .map((e) => AverageHelper.roundAverage(
+                    e.value,
+                    AverageHelper.roundingThreshold(
+                        e.key.customRounding, settings.rounding)))
+                .fold(0.0, (a, b) => a + b) /
             subjectAvgMap.length;
 
     final currentPeriodKey = _periodKeys[_periods.indexOf(_periodDays)];
@@ -1064,6 +1063,10 @@ class _SubjectGradesView extends StatelessWidget {
             (isCalcMode && g.type == GradeType.ghost))
         .toList();
     final average = AverageHelper.averageEvals(midYear);
+    // a provider tárgya friss (a megnyitáskor kapott [subject] másolat)
+    final customRounding = gradeProvider.customRoundingOf(subject.id);
+    final threshold =
+        AverageHelper.roundingThreshold(customRounding, settings.rounding);
 
     final latestDate = subjectGrades.isNotEmpty
         ? subjectGrades
@@ -1164,6 +1167,13 @@ class _SubjectGradesView extends StatelessWidget {
                         if (average > 0) AverageDisplay(average: average),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    _RoundingRow(
+                      subject: subject,
+                      threshold: threshold,
+                      custom: customRounding != null,
+                      mark: AverageHelper.roundAverage(average, threshold),
+                    ),
                     // osztályátlag külön, felirattal: ne legyen összekeverhető
                     // a saját átlaggal (eddig keretes szám volt mellette)
                     if (groupAverage > 0) ...[
@@ -1207,6 +1217,7 @@ class _SubjectGradesView extends StatelessWidget {
                 child: GradeGraph(
                   subjectGrades,
                   classAvg: groupAverage,
+                  roundingThreshold: threshold,
                   classByMonth: DktMonthlyAverage.classByMonth(
                       gradeProvider.dktMonthly, subject.id, subject.name),
                 ),
@@ -1246,6 +1257,68 @@ class _SubjectGradesView extends StatelessWidget {
 
           SizedBox(height: isCalcMode ? 269 : 0),
         ],
+      ),
+    );
+  }
+}
+
+/// "Kerekítés 0,51 · egyéni → 5" a tárgy oldalán; koppintásra a tárgy saját
+/// kerekítése állítható (vagy vissza az alapértelmezettre).
+class _RoundingRow extends StatelessWidget {
+  const _RoundingRow({
+    required this.subject,
+    required this.threshold,
+    required this.custom,
+    required this.mark,
+  });
+
+  final GradeSubject subject;
+  final double threshold;
+  final bool custom;
+  final int mark;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: .55);
+    final style =
+        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: muted);
+    final value = threshold.toStringAsFixed(2).replaceAll('.', ',');
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () {
+          performHapticFeedback(
+              Provider.of<SettingsProvider>(context, listen: false).vibrate);
+          SettingsHelper.subjectRounding(context, subject);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.tune_rounded, size: 14, color: muted),
+              const SizedBox(width: 4),
+              Text(
+                'rounding_row'.fill([
+                  custom ? '$value · ${'rounding_own'.i18n}' : value,
+                ]),
+                style: style,
+              ),
+              if (mark > 0) ...[
+                Icon(Icons.arrow_forward_rounded, size: 13, color: muted),
+                const SizedBox(width: 2),
+                Text('$mark',
+                    style: style.copyWith(
+                        color: gradeColor(
+                            context: context,
+                            value: mark,
+                            threshold: threshold))),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

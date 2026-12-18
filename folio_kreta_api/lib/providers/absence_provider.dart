@@ -56,8 +56,8 @@ class AbsenceProvider with ChangeNotifier {
                     Provider.of<UserProvider>(_context, listen: false).user!.id)
             : {};
 
-    // v5
-    Map<String, String> customRoundings = await _database.userQuery
+    // tantárgyankénti kerekítés; ami nincs benne, a globálisat követi
+    Map<String, double> customRoundings = await _database.userQuery
         .getRoundings(
             userId:
                 Provider.of<UserProvider>(_context, listen: false).user!.id);
@@ -73,10 +73,7 @@ class AbsenceProvider with ChangeNotifier {
           ? renamedTeachers[absence.teacher.id]
           : null;
 
-      // v5
-      absence.subject.customRounding = customRoundings.isNotEmpty
-          ? double.parse(customRoundings[absence.subject.id] ?? '5.0')
-          : null;
+      absence.subject.customRounding = customRoundings[absence.subject.id];
     }
 
     notifyListeners();

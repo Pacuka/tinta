@@ -545,6 +545,7 @@ Container(
   Widget _buildProfilTab(BuildContext context, ColorScheme colorScheme,
       String firstName, String displayName, String username) {
     final currentUser = user.getUser(user.id ?? "");
+    final streak = Provider.of<GradeProvider>(context).streak;
 
     return SingleChildScrollView(
       physics: const TintaScrollPhysics(),
@@ -597,7 +598,7 @@ Container(
                       ),
                     ),
                   ],
-                  if ((user.gradeStreak ?? 0) > 1) ...[
+                  if (streak.isActive) ...[
                     const SizedBox(height: 16.0),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -615,7 +616,9 @@ Container(
                           ),
                           const SizedBox(width: 8.0),
                           Text(
-                            "${user.gradeStreak} ${"grade_streak_subtitle".i18n}",
+                            streak.days > 1
+                                ? "${"grade_streak_subtitle".fill([streak.fives])} · ${"grade_streak_days".fill([streak.days])}"
+                                : "grade_streak_subtitle".fill([streak.fives]),
                             style: TextStyle(
                               fontSize: 13.0,
                               fontWeight: FontWeight.w600,
