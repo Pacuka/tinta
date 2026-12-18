@@ -38,7 +38,8 @@ extension ProfileLocalization on String {
           "oopsie": "Oops!",
           "session_expired": "Your session has expired. Please log in again.",
           "grade_streak": "Grade Streak",
-          "grade_streak_subtitle": "days of consecutive 5-grade",
+          "grade_streak_subtitle": "%s fives in a row",
+          "grade_streak_days": "over %s days",
           "account": "Account",
           "keep_data": "Keep my data when logging in again",
           "keep_data_sub":
@@ -131,7 +132,8 @@ extension ProfileLocalization on String {
           "session_expired":
               "A munkamenet lejárt. Kérlek, jelentkezz be újra.",
           "grade_streak": "Jegy sorozat",
-          "grade_streak_subtitle": "egymást követő napja van ötösöd",
+          "grade_streak_subtitle": "%s ötös egymás után",
+          "grade_streak_days": "%s napon át",
           "account": "Fiók",
           "keep_data": "Adataim megtartása újrabelépéskor",
           "keep_data_sub":
@@ -224,7 +226,8 @@ extension ProfileLocalization on String {
           "session_expired":
               "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
           "grade_streak": "Notensträhne",
-          "grade_streak_subtitle": "aufeinanderfolgende Tage mit 5er-Note",
+          "grade_streak_subtitle": "%s 5er in Folge",
+          "grade_streak_days": "an %s Tagen",
           "account": "Konto",
           "keep_data": "Daten bei erneuter Anmeldung behalten",
           "keep_data_sub":

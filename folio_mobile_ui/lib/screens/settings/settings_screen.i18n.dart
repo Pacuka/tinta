@@ -77,6 +77,9 @@ extension SettingsLocalization on String {
           "cancel": "Cancel",
           "done": "Done",
           "reset": "Reset",
+          "rounding_custom": "Custom rule for this subject",
+          "rounding_default": "Default rule (%s)",
+          "rounding_use_default": "Use default",
           "open": "Open",
           "data_collected":
               "Data collected: Platform (eg. iOS), App version (eg. 5.0.0), Unique Install Identifier",
@@ -364,6 +367,9 @@ extension SettingsLocalization on String {
           "cancel": "Mégsem",
           "done": "Kész",
           "reset": "Visszaállítás",
+          "rounding_custom": "Egyéni szabály ennél a tárgynál",
+          "rounding_default": "Alapértelmezett szabály (%s)",
+          "rounding_use_default": "Alapértelmezett",
           "open": "Megnyitás",
           "data_collected":
               "Gyűjtött adat: platform (pl.: iOS), app verzió (pl.: 5.0.0), egyedi telepítési azonosító",
@@ -654,6 +660,9 @@ extension SettingsLocalization on String {
           "cancel": "Abbrechen",
           "done": "Fertig",
           "reset": "Zurücksetzen",
+          "rounding_custom": "Eigene Regel für dieses Fach",
+          "rounding_default": "Standardregel (%s)",
+          "rounding_use_default": "Standard",
           "open": "Öffnen",
           "data_collected":
               "Erhobene Daten: Plattform (z.B. iOS), App version (z.B. 5.0.0), Eindeutige Installationskennung",

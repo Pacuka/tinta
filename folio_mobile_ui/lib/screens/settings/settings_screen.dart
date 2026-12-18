@@ -3100,7 +3100,7 @@ class SettingsScreenState extends State<SettingsScreen>
                 onChanged: (v) => setState(() => _tempRounding = v),
                 onChangeEnd: (v) {
                   _haptic();
-                  settings.update(rounding: (v * 10).toInt());
+                  settings.update(rounding: (v * 10).round());
                   setState(() => _tempRounding = null);
                 },
               ),

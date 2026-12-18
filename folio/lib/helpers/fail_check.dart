@@ -1,3 +1,4 @@
+import 'package:folio/helpers/average_helper.dart';
 import 'package:folio_kreta_api/models/subject.dart';
 
 /// Tárgyak, amelyekből a kerekített év végi jegy most egyes lenne.
@@ -9,8 +10,9 @@ List<GradeSubject> failingSubjects(
   return subjectAvgs.entries
       .where((e) {
         if (e.value <= 0) return false;
-        final threshold = (e.key.customRounding ?? defaultRounding) / 10;
-        return e.value < 1 + threshold;
+        final threshold = AverageHelper.roundingThreshold(
+            e.key.customRounding, defaultRounding);
+        return AverageHelper.roundAverage(e.value, threshold) <= 1;
       })
       .map((e) => e.key)
       .toList()

@@ -113,8 +113,8 @@ class TimetableProvider with ChangeNotifier {
             ? await _database.userQuery.renamedTeachers(userId: _user.id!)
             : {};
 
-    // v5
-    Map<String, String> customRoundings =
+    // tantárgyankénti kerekítés; ami nincs benne, a globálisat követi
+    Map<String, double> customRoundings =
         await _database.userQuery.getRoundings(userId: _user.user!.id);
 
     final extras = await _database.userQuery.subjectExtras(
@@ -129,10 +129,7 @@ class TimetableProvider with ChangeNotifier {
           ? renamedTeachers[lesson.teacher.id]
           : null;
 
-      // v5
-      lesson.subject.customRounding = customRoundings.isNotEmpty
-          ? double.parse(customRoundings[lesson.subject.id] ?? '5.0')
-          : null;
+      lesson.subject.customRounding = customRoundings[lesson.subject.id];
     }
 
     _visible = {

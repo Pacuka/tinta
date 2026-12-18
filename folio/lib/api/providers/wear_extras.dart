@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:folio/helpers/average_helper.dart';
 import 'package:folio_kreta_api/models/subject.dart';
 import 'package:folio_kreta_api/models/week.dart';
 
@@ -44,10 +45,8 @@ String wearSubjectName(GradeSubject subject) =>
 double wearStudyAverage(
     Iterable<({double average, double threshold})> subjects) {
   if (subjects.isEmpty) return 0.0;
-  final marks = subjects.map((s) {
-    final base = s.average.floor();
-    return (s.average - base) >= s.threshold ? base + 1.0 : base.toDouble();
-  });
+  final marks = subjects
+      .map((s) => AverageHelper.roundAverage(s.average, s.threshold).toDouble());
   return marks.reduce((a, b) => a + b) / subjects.length;
 }
 

@@ -1,3 +1,4 @@
+import 'package:folio/helpers/average_helper.dart';
 import 'package:folio/helpers/grade_insights.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
@@ -352,8 +353,13 @@ class GradeValueWidget extends StatelessWidget {
   }
 }
 
+/// [threshold]: a kerekítési határ (0,01–0,99), ha egy tárgy saját szabálya
+/// számít; null: a globális beállítás.
 Color gradeColor(
-    {required BuildContext context, required num value, bool nocolor = false}) {
+    {required BuildContext context,
+    required num value,
+    bool nocolor = false,
+    double? threshold}) {
   int valueInt = 0;
 
   var settings = Provider.of<SettingsProvider>(context, listen: false);
@@ -362,11 +368,8 @@ Color gradeColor(
     if (value < 2.0) {
       valueInt = 1;
     } else {
-      if (value >= value.floor() + settings.rounding / 10) {
-        valueInt = value.ceil();
-      } else {
-        valueInt = value.floor();
-      }
+      valueInt = AverageHelper.roundAverage(value.toDouble(),
+          threshold ?? AverageHelper.roundingThreshold(null, settings.rounding));
     }
   } catch (_) {}
 
