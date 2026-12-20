@@ -576,7 +576,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                           if (index == 0)
                                             const SizedBox(
                                                 key: Key("\$premium")),
-                                          ...sortDateWidgets(context,
+                                          ...sortDateWidgetsCached(context,
+                                              slot: homeFilters[index],
                                               dateWidgets: dateWidgets,
                                               padding: EdgeInsets.zero),
                                           if (dateWidgets.isEmpty)

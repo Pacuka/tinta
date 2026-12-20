@@ -218,3 +218,36 @@ List<Widget> sortDateWidgets(
 
   return items.map((e) => e.widget).toList();
 }
+
+/// [sortDateWidgets] that gives back its last result when nothing it reads
+/// has changed: the same items (the filter cache hands out the same
+/// [DateWidget]s until their data changes), the same day, language and
+/// theme. With real data (166 items) one sort took up to 13 ms, and during
+/// a cold start the home page sorted 57 times, mostly the very same items
+/// (210 ms, Redmi, 2026-12-20). The same result also means the same tile
+/// widgets, so the list below does not rebuild them either.
+///
+/// [slot] tells the lists apart (e.g. the home page's tabs).
+List<Widget> sortDateWidgetsCached(
+  BuildContext context, {
+  required Object slot,
+  required List<DateWidget> dateWidgets,
+  EdgeInsetsGeometry? padding,
+}) {
+  final now = DateTime.now();
+  final key = <Object?>[
+    DateTime(now.year, now.month, now.day),
+    I18n.of(context).locale,
+    Theme.of(context),
+    padding,
+    ...dateWidgets,
+  ];
+  final hit = _sorted[slot];
+  if (hit != null && listEquals(hit.$1, key)) return hit.$2;
+  final sorted = sortDateWidgets(context,
+      dateWidgets: List.of(dateWidgets), padding: padding);
+  _sorted[slot] = (key, sorted);
+  return sorted;
+}
+
+final Map<Object, (List<Object?>, List<Widget>)> _sorted = {};

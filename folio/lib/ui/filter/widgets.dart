@@ -114,7 +114,7 @@ List<DateWidget> getFilterWidgetsNow(FilterType activeData,
       items = _FilterCache.get(
           'grades',
           [
-            _FilterCache.version(gradeProvider),
+            (gradeProvider, gradeProvider.gradesVersion),
             _FilterCache.version(settingsProvider),
             gradeProvider.lastSeenDate,
           ],
@@ -131,7 +131,7 @@ List<DateWidget> getFilterWidgetsNow(FilterType activeData,
       items = _FilterCache.get(
           'newGrades',
           [
-            _FilterCache.version(gradeProvider),
+            (gradeProvider, gradeProvider.gradesVersion),
             _FilterCache.version(settingsProvider),
             gradeProvider.lastSeenDate,
           ],
@@ -143,7 +143,7 @@ List<DateWidget> getFilterWidgetsNow(FilterType activeData,
     case FilterType.certifications:
       items = _FilterCache.get(
           'certifications',
-          [_FilterCache.version(gradeProvider)],
+          [(gradeProvider, gradeProvider.gradesVersion)],
           () => certification_filter.getWidgets(gradeProvider.grades));
       break;
 

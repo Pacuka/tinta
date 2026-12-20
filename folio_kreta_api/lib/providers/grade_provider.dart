@@ -34,6 +34,12 @@ class GradeProvider with ChangeNotifier {
 
   // Public
   List<Grade> get grades => _grades;
+
+  /// Grows whenever [grades] (or something on them) changes. The provider
+  /// also notifies for averages and DKT data, which do not touch the grade
+  /// list: the home page only rebuilds its grade tiles when this grew.
+  int get gradesVersion => _gradesVersion;
+  int _gradesVersion = 0;
   DateTime get lastSeenDate =>
       _settings.gradeOpeningFun ? _lastSeen : DateTime(3000);
   String get groups => _groups;
@@ -108,6 +114,7 @@ class GradeProvider with ChangeNotifier {
       final userQuery = _database.userQuery;
 
       _grades = await userQuery.getGrades(userId: userId);
+      _gradesVersion++;
       await convertBySettings();
       await getGradeStreak();
       final restored = await Future.wait([
@@ -177,6 +184,7 @@ class GradeProvider with ChangeNotifier {
       grade.subject.customRounding = customRoundings[grade.subject.id];
     }
 
+    _gradesVersion++;
     notifyListeners();
   }
 
@@ -204,6 +212,7 @@ class GradeProvider with ChangeNotifier {
 
     // a lista legújabb jeggyel elöl marad, ahogy eddig
     _grades.sort((a, b) => -a.writeDate.compareTo(b.writeDate));
+    _gradesVersion++;
     _streak = GradeStreak.of(_grades);
 
     user.gradeStreak = _streak.fives;
@@ -321,6 +330,7 @@ class GradeProvider with ChangeNotifier {
 
     await _database.userStore.storeGrades(grades, userId: userId);
     _grades = grades;
+    _gradesVersion++;
     await convertBySettings();
     await getGradeStreak();
   }
