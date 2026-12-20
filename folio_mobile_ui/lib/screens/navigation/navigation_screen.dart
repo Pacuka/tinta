@@ -550,77 +550,89 @@ class NavigationScreenState extends State<NavigationScreen>
               // Status bar
               const StatusBar(),
 
-              // Floating Bottom Navigation Bar
+              // Floating Bottom Navigation Bar. Back from a Több page it
+              // slides up from the bottom (MoreMenuBar).
               ValueListenableBuilder<bool>(
-                valueListenable: _navCompact,
-                builder: (context, compact, child) => AnimatedScale(
-                  // scrolling down shrinks the bar a little, up restores it.
-                  // Not Apple's native glass bar on iPhone: it follows the
-                  // resize with its own spring, so it bounced back and forth.
-                  scale: compact && !(Platform.isIOS && isGlassTheme(context))
-                      ? 0.86
-                      : 1.0,
-                  alignment: Alignment.bottomCenter,
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
+                valueListenable: MoreMenuBar.hidden,
+                builder: (context, hidden, child) => AnimatedSlide(
+                  offset: hidden ? const Offset(0, 1.4) : Offset.zero,
+                  duration: hidden || MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 420),
+                  curve: Curves.easeOutQuart,
                   child: child,
                 ),
-                child: Navbar(
-                  selectedIndex: selected.index,
-                  onSelected: onPageSelected,
-                  items: [
-                    ...navbarOrder.map((page) => _buildNavItem(
-                          context,
-                          page: page,
-                          navFirstName: navFirstName,
-                          navUpdateProvider: navUpdateProvider,
-                          user: user,
-                        )),
-                    NavItem(
-                      sfSymbol: 'person.crop.circle',
-                      title: "more".i18n,
-                      // several accounts: the picture is in the home header
-                      // (swipe to switch), so here a plain menu icon
-                      icon: user.getUsers().length > 1
-                          ? Badge(
-                              isLabelVisible: navUpdateProvider.available,
-                              smallSize: 8,
-                              child: Icon(Icons.menu_rounded,
-                                  color:
-                                      Theme.of(context).colorScheme.secondary,
-                                  size: 24),
-                            )
-                          : ProfileImage(
-                              name: navFirstName,
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.tertiary,
-                              badge: navUpdateProvider.available,
-                              role: user.role,
-                              profilePictureString: user.picture,
-                              gradeStreak: (user.gradeStreak ?? 0) > 1,
-                              radius: 14.0,
-                            ),
-                      activeIcon: user.getUsers().length > 1
-                          ? Badge(
-                              isLabelVisible: navUpdateProvider.available,
-                              smallSize: 8,
-                              child: Icon(Icons.menu_rounded,
-                                  color:
-                                      Theme.of(context).colorScheme.secondary,
-                                  size: 24),
-                            )
-                          : ProfileImage(
-                              name: navFirstName,
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.tertiary,
-                              badge: navUpdateProvider.available,
-                              role: user.role,
-                              profilePictureString: user.picture,
-                              gradeStreak: (user.gradeStreak ?? 0) > 1,
-                              radius: 14.0,
-                            ),
-                    ),
-                  ],
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _navCompact,
+                  builder: (context, compact, child) => AnimatedScale(
+                    // scrolling down shrinks the bar a little, up restores it.
+                    // Not Apple's native glass bar on iPhone: it follows the
+                    // resize with its own spring, so it bounced back and forth.
+                    scale: compact && !(Platform.isIOS && isGlassTheme(context))
+                        ? 0.86
+                        : 1.0,
+                    alignment: Alignment.bottomCenter,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: child,
+                  ),
+                  child: Navbar(
+                    selectedIndex: selected.index,
+                    onSelected: onPageSelected,
+                    items: [
+                      ...navbarOrder.map((page) => _buildNavItem(
+                            context,
+                            page: page,
+                            navFirstName: navFirstName,
+                            navUpdateProvider: navUpdateProvider,
+                            user: user,
+                          )),
+                      NavItem(
+                        sfSymbol: 'person.crop.circle',
+                        title: "more".i18n,
+                        // several accounts: the picture is in the home header
+                        // (swipe to switch), so here a plain menu icon
+                        icon: user.getUsers().length > 1
+                            ? Badge(
+                                isLabelVisible: navUpdateProvider.available,
+                                smallSize: 8,
+                                child: Icon(Icons.menu_rounded,
+                                    color:
+                                        Theme.of(context).colorScheme.secondary,
+                                    size: 24),
+                              )
+                            : ProfileImage(
+                                name: navFirstName,
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.tertiary,
+                                badge: navUpdateProvider.available,
+                                role: user.role,
+                                profilePictureString: user.picture,
+                                gradeStreak: (user.gradeStreak ?? 0) > 1,
+                                radius: 14.0,
+                              ),
+                        activeIcon: user.getUsers().length > 1
+                            ? Badge(
+                                isLabelVisible: navUpdateProvider.available,
+                                smallSize: 8,
+                                child: Icon(Icons.menu_rounded,
+                                    color:
+                                        Theme.of(context).colorScheme.secondary,
+                                    size: 24),
+                              )
+                            : ProfileImage(
+                                name: navFirstName,
+                                backgroundColor:
+                                    Theme.of(context).colorScheme.tertiary,
+                                badge: navUpdateProvider.available,
+                                role: user.role,
+                                profilePictureString: user.picture,
+                                gradeStreak: (user.gradeStreak ?? 0) > 1,
+                                radius: 14.0,
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/pages/records/certificates_page.dart';
 import 'package:folio_mobile_ui/pages/records/kreta_notes_page.dart';
-import 'package:folio_mobile_ui/pages/records/records.i18n.dart' show recordsText;
+import 'package:folio_mobile_ui/pages/records/records.i18n.dart'
+    show recordsText;
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
@@ -226,15 +227,22 @@ class MoreMenu extends StatelessWidget {
             final allTiles = <_MenuTile>[
               // Parents with two or more children: overview of all of them
               if (ChildrenPage.shown(user))
-                _MenuTile(id: "children", Icons.family_restroom_rounded, "children".i18n,
+                _MenuTile(
+                    id: "children",
+                    Icons.family_restroom_rounded,
+                    "children".i18n,
                     () => push(const ChildrenPage())),
               // Parents only (KRÉTA denies students), when there are some
               if (user.user?.role == Role.parent &&
                   Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
-                _MenuTile(id: "consulting", Icons.event_available_rounded, consultingTitle,
+                _MenuTile(
+                    id: "consulting",
+                    Icons.event_available_rounded,
+                    consultingTitle,
                     () => push(const ConsultingPage())),
               if (masters.isNotEmpty)
-                _MenuTile(id: "class_master", 
+                _MenuTile(
+                  id: "class_master",
                   Icons.person_pin_rounded,
                   "$classMasterTitle: ${Presentation.on ? Presentation.teacherPlaceholder : masters.map((m) => m.name).join(", ")}",
                   () {
@@ -245,26 +253,43 @@ class MoreMenu extends StatelessWidget {
                 ),
               // Only while there is a questionnaire round
               if (info.round?.items.isNotEmpty ?? false)
-                _MenuTile(id: "questionnaires", Icons.rate_review_rounded, questionnairesShortTitle,
+                _MenuTile(
+                    id: "questionnaires",
+                    Icons.rate_review_rounded,
+                    questionnairesShortTitle,
                     () => push(const QuestionnairesPage()),
                     badge: open),
               // LÉP / NÉP, only when there are programmes
               if (programs.events.isNotEmpty)
-                _MenuTile(id: "programs", Icons.theater_comedy_rounded, programsShortTitle,
+                _MenuTile(
+                    id: "programs",
+                    Icons.theater_comedy_rounded,
+                    programsShortTitle,
                     () => push(const ProgramsPage()),
                     badge: pending),
               // KRÉTA notes (szaktanári, intők…), only when there are some
               if (KretaNotesPage.shown(context))
-                _MenuTile(id: "kreta_notes", Icons.sticky_note_2_rounded, recordsText("kreta_notes"),
+                _MenuTile(
+                    id: "kreta_notes",
+                    Icons.sticky_note_2_rounded,
+                    recordsText("kreta_notes"),
                     () => push(const KretaNotesPage())),
               // Half-year / final grades, once the school has given any
               if (CertificatesPage.shown(context))
-                _MenuTile(id: "certificates", Icons.workspace_premium_rounded,
+                _MenuTile(
+                    id: "certificates",
+                    Icons.workspace_premium_rounded,
                     recordsText("certificates_short"),
                     () => push(const CertificatesPage())),
-              _MenuTile(id: "school_calendar", Icons.calendar_month_rounded, schoolCalendarTitle,
+              _MenuTile(
+                  id: "school_calendar",
+                  Icons.calendar_month_rounded,
+                  schoolCalendarTitle,
                   () => push(const SchoolCalendarPage())),
-              _MenuTile(id: "settings", Icons.settings_rounded, "settings".i18n,
+              _MenuTile(
+                  id: "settings",
+                  Icons.settings_rounded,
+                  "settings".i18n,
                   () => push(const SettingsScreen())),
             ];
 
@@ -534,22 +559,80 @@ class _QsTile extends StatelessWidget {
   }
 }
 
-
 /// Pages opened from Több. On iPhone the menu bar is Apple's own native
 /// bar; under a normal (opaque) page Flutter drops it from the screen, and
 /// after going back it took about a second to show up again. Here the page
 /// below stays drawn, so the bar is simply still there on return.
+///
+/// Going back, the bar does not just appear under the leaving page: it
+/// slides up from the bottom ([MoreMenuBar]), on both platforms.
 Route<T> moreMenuRoute<T>(Widget page) =>
     defaultTargetPlatform == TargetPlatform.iOS
         ? _KeepBarPageRoute<T>(
             // solid base: some pages paint a see-through background
             builder: (context) => ColoredBox(
                 color: Theme.of(context).scaffoldBackgroundColor, child: page))
-        : CupertinoPageRoute<T>(builder: (_) => page);
+        : _MoreMenuPageRoute<T>(builder: (_) => page);
 
-class _KeepBarPageRoute<T> extends CupertinoPageRoute<T> {
+class _KeepBarPageRoute<T> extends _MoreMenuPageRoute<T> {
   _KeepBarPageRoute({required super.builder});
 
   @override
   bool get opaque => false;
+}
+
+class _MoreMenuPageRoute<T> extends CupertinoPageRoute<T> {
+  _MoreMenuPageRoute({required super.builder});
+
+  bool _counted = false;
+
+  @override
+  TickerFuture didPush() {
+    final future = super.didPush();
+    // hidden once the page fully covers the bar, so nobody sees it go
+    future.whenCompleteOrCancel(() {
+      if (!_counted && isActive) {
+        _counted = true;
+        MoreMenuBar._cover();
+      }
+    });
+    return future;
+  }
+
+  @override
+  bool didPop(T? result) {
+    _release();
+    return super.didPop(result);
+  }
+
+  @override
+  void dispose() {
+    _release();
+    super.dispose();
+  }
+
+  void _release() {
+    if (!_counted) return;
+    _counted = false;
+    MoreMenuBar._uncover();
+  }
+}
+
+/// Whether a Több page covers the bottom menu bar. The bar hides under it
+/// and slides back up when the last one is left.
+class MoreMenuBar {
+  MoreMenuBar._();
+
+  static int _covered = 0;
+  static final ValueNotifier<bool> hidden = ValueNotifier(false);
+
+  static void _cover() {
+    _covered++;
+    hidden.value = true;
+  }
+
+  static void _uncover() {
+    if (_covered > 0) _covered--;
+    hidden.value = _covered > 0;
+  }
 }
