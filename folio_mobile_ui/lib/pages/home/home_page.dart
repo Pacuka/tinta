@@ -41,6 +41,7 @@ import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
 import 'home_page.i18n.dart';
+import 'package:folio/ui/date_widget.dart';
 import 'package:folio/ui/filter/widgets.dart';
 import 'package:folio/ui/filter/list_motion.dart';
 import 'package:folio/ui/filter/sort.dart';
@@ -539,9 +540,21 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           return Builder(
                             key: ValueKey<String>(listOrder[index]),
                             builder: (context) {
-                              final dateWidgets = getFilterWidgetsNow(
-                                  homeFilters[index],
-                                  context: context);
+                              // one category's broken data must not take
+                              // down the whole home page: it just stays
+                              // empty (as with the old FutureBuilder)
+                              List<DateWidget> dateWidgets;
+                              try {
+                                dateWidgets = getFilterWidgetsNow(
+                                    homeFilters[index],
+                                    context: context);
+                              } catch (e, st) {
+                                FlutterError.reportError(FlutterErrorDetails(
+                                    exception: e,
+                                    stack: st,
+                                    library: 'home filters'));
+                                dateWidgets = const [];
+                              }
                               return Column(
                                 children: [
                                   if (index == 0 && updateProvider.available)

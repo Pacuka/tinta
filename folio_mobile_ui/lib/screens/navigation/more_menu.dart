@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -601,8 +603,10 @@ class _MoreMenuPageRoute<T> extends CupertinoPageRoute<T> {
 
   @override
   bool didPop(T? result) {
-    _release();
-    return super.didPop(result);
+    // false: only a local history entry (e.g. a sheet) closed, the page stays
+    final popped = super.didPop(result);
+    if (popped) _release();
+    return popped;
   }
 
   @override
@@ -633,6 +637,8 @@ class MoreMenuBar {
 
   static void _uncover() {
     if (_covered > 0) _covered--;
-    hidden.value = _covered > 0;
+    // may come from a route's dispose, while the tree is locked: the bar
+    // rebuilds just after
+    scheduleMicrotask(() => hidden.value = _covered > 0);
   }
 }

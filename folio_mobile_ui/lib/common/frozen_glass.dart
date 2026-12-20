@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -333,6 +334,11 @@ class GlassFreeze {
   static void popupOpened(RenderRepaintBoundary root, double pixelRatio) {
     if (_open++ > 0) return;
     try {
+      // each frozen bar remembers where it was in the photo: if it moves
+      // later (an animation still running), it still shows its own pixels
+      for (final crop in _RenderFrozenCrop._all) {
+        crop._remember();
+      }
       final image = root.toImageSync(pixelRatio: pixelRatio);
       photo.value =
           FrozenPhoto(image, pixelRatio, root.localToGlobal(Offset.zero));
@@ -343,10 +349,16 @@ class GlassFreeze {
 
   static void popupClosed() {
     if (_open == 0 || --_open > 0) return;
-    final old = photo.value;
-    photo.value = null;
-    // the frame that drops it may still draw it: free it after that frame
-    SchedulerBinding.instance.addPostFrameCallback((_) => old?.image.dispose());
+    // called from a popup's dispose, while the tree is locked: change the
+    // notifier just after, and free the image once a frame without it ran
+    scheduleMicrotask(() {
+      if (_open > 0) return;
+      final old = photo.value;
+      photo.value = null;
+      SchedulerBinding.instance
+        ..addPostFrameCallback((_) => old?.image.dispose())
+        ..scheduleFrame();
+    });
   }
 }
 
@@ -389,11 +401,36 @@ class _FrozenCrop extends SingleChildRenderObjectWidget {
 }
 
 class _RenderFrozenCrop extends RenderProxyBox {
+  static final Set<_RenderFrozenCrop> _all = {};
+
   FrozenPhoto? _photo;
   set photo(FrozenPhoto? v) {
     if (identical(v, _photo)) return;
     _photo = v;
+    if (v == null) _shot = null;
     markNeedsPaint();
+  }
+
+  /// Where this bar was on screen when the photo was taken, or null if it
+  /// was not there yet (then it stays live).
+  Rect? _shot;
+
+  void _remember() {
+    if (!attached || !hasSize) return;
+    _shot = MatrixUtils.transformRect(
+        getTransformTo(null), (Offset.zero & size).inflate(_margin));
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _all.add(this);
+  }
+
+  @override
+  void detach() {
+    _all.remove(this);
+    super.detach();
   }
 
   /// Glass casts a shadow and a rim past its box; the photo piece is a bit
@@ -404,25 +441,29 @@ class _RenderFrozenCrop extends RenderProxyBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final p = _photo;
-    if (p == null) return super.paint(context, offset);
-    final topLeft = localToGlobal(Offset.zero) - p.origin;
-    final screen = (topLeft & size).inflate(_margin);
+    final p = _photo, shot = _shot;
+    if (p == null || shot == null) return super.paint(context, offset);
+    // the piece of the photo where the bar was, in photo pixels
     final imageRect = Rect.fromLTWH(
         0, 0, p.image.width.toDouble(), p.image.height.toDouble());
     final src = Rect.fromLTRB(
-      screen.left * p.pixelRatio,
-      screen.top * p.pixelRatio,
-      screen.right * p.pixelRatio,
-      screen.bottom * p.pixelRatio,
+      (shot.left - p.origin.dx) * p.pixelRatio,
+      (shot.top - p.origin.dy) * p.pixelRatio,
+      (shot.right - p.origin.dx) * p.pixelRatio,
+      (shot.bottom - p.origin.dy) * p.pixelRatio,
     ).intersect(imageRect);
     if (src.isEmpty) return super.paint(context, offset);
-    final dst = Rect.fromLTRB(
-      src.left / p.pixelRatio,
-      src.top / p.pixelRatio,
-      src.right / p.pixelRatio,
-      src.bottom / p.pixelRatio,
-    ).shift(offset - topLeft);
+    // drawn back at that same spot on screen, whatever transform (scale,
+    // slide) this box has now
+    final screen = Rect.fromLTRB(
+      src.left / p.pixelRatio + p.origin.dx,
+      src.top / p.pixelRatio + p.origin.dy,
+      src.right / p.pixelRatio + p.origin.dx,
+      src.bottom / p.pixelRatio + p.origin.dy,
+    );
+    final toLocal = Matrix4.tryInvert(getTransformTo(null));
+    if (toLocal == null) return;
+    final dst = MatrixUtils.transformRect(toLocal, screen).shift(offset);
     context.canvas.drawImageRect(p.image, src, dst, _paint);
   }
 }

@@ -243,13 +243,16 @@ class _FilterCache {
   static final Expando<bool> _hooked = Expando();
   static final Map<String, (List<Object?>, List<DateWidget>)> _items = {};
 
-  /// How many times [n] has notified since we first looked at it.
-  static int version(ChangeNotifier n) {
+  /// [n] itself and how many times it has notified since we first looked
+  /// at it. [n] is part of the key because a restart (backup restore) makes
+  /// new providers that count from 0 again: a count alone could match the
+  /// old provider's cached items.
+  static Object version(ChangeNotifier n) {
     if (_hooked[n] != true) {
       _hooked[n] = true;
       n.addListener(() => _versions[n] = (_versions[n] ?? 0) + 1);
     }
-    return _versions[n] ?? 0;
+    return (n, _versions[n] ?? 0);
   }
 
   static int minute() =>

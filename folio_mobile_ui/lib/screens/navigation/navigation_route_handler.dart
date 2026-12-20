@@ -41,27 +41,31 @@ Route navigationPageRoute(Widget Function(BuildContext) builder) {
         fillColor: Theme.of(context).scaffoldBackgroundColor,
         animation: animation,
         secondaryAnimation: secondaryAnimation,
-        child: SnapshotWhileAnimating(
-          animations: [animation, secondaryAnimation],
-          child: child,
-        ),
+        child: SnapshotWhileAnimating(animation: animation, child: child),
       );
     },
   );
 }
 
-/// The fade-through scales the page from 92% to 100%. Impeller draws text
-/// again at every new size, so each frame of a tab switch spent 5-7 ms on
-/// new glyphs (Órarend: 17% of the frames late, Redmi, 2026-12-20). While
-/// the transition runs, the page is drawn once into a picture and that
-/// picture is scaled; when it ends, the live page is back. Android's own
-/// page transitions do the same.
+/// The fade-through scales the incoming page from 92% to 100%. Impeller
+/// draws text again at every new size, so each frame of a tab switch spent
+/// 5-7 ms on new glyphs (Órarend: 17% of the frames late, Redmi,
+/// 2026-12-20). So the incoming page is drawn once into a picture and that
+/// picture is scaled; when the transition ends, the live page is back.
+///
+/// The picture is taken only once the page starts to show (the first ~35%
+/// of the transition it is fully transparent): by then its first builds,
+/// scroll-to-today jumps and such have run, so what it shows is current.
+/// The outgoing page only fades and stays live.
 class SnapshotWhileAnimating extends StatefulWidget {
   const SnapshotWhileAnimating(
-      {super.key, required this.animations, required this.child});
+      {super.key, required this.animation, required this.child});
 
-  final List<Animation<double>> animations;
+  final Animation<double> animation;
   final Widget child;
+
+  /// Where the fade-through starts to show the incoming page.
+  static const double showsFrom = 0.3;
 
   @override
   State<SnapshotWhileAnimating> createState() => _SnapshotWhileAnimatingState();
@@ -73,33 +77,32 @@ class _SnapshotWhileAnimatingState extends State<SnapshotWhileAnimating> {
   @override
   void initState() {
     super.initState();
-    for (final a in widget.animations) {
-      a.addStatusListener(_update);
-    }
-    _update(AnimationStatus.completed);
+    widget.animation.addListener(_update);
+    _update();
   }
 
   @override
   void didUpdateWidget(SnapshotWhileAnimating old) {
     super.didUpdateWidget(old);
-    for (final a in old.animations) {
-      a.removeStatusListener(_update);
+    if (old.animation != widget.animation) {
+      old.animation.removeListener(_update);
+      widget.animation.addListener(_update);
+      _update();
     }
-    for (final a in widget.animations) {
-      a.addStatusListener(_update);
-    }
-    _update(AnimationStatus.completed);
   }
 
-  void _update(AnimationStatus _) {
-    _controller.allowSnapshotting = widget.animations.any((a) => a.isAnimating);
+  void _update() {
+    final a = widget.animation;
+    final snap = a.status == AnimationStatus.forward &&
+        a.value >= SnapshotWhileAnimating.showsFrom;
+    if (_controller.allowSnapshotting != snap) {
+      _controller.allowSnapshotting = snap;
+    }
   }
 
   @override
   void dispose() {
-    for (final a in widget.animations) {
-      a.removeStatusListener(_update);
-    }
+    widget.animation.removeListener(_update);
     _controller.dispose();
     super.dispose();
   }
