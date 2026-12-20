@@ -5,6 +5,8 @@ import 'package:folio_mobile_ui/common/bottom_sheet_menu/sheet_scroll_view.dart'
 import 'package:folio/theme/glass.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart'
+    show RenderingStrategy;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:folio/helpers/subject.dart';
@@ -111,6 +113,7 @@ class AbsenceSubjectModal extends StatelessWidget {
                               darkenAmount: 0.1, lightenAmount: 0.1)
                           .withValues(alpha: 0.33),
                       width: MediaQuery.of(context).size.width,
+                      renderingStrategy: RenderingStrategy.raster,
                     ),
                   ),
                   Container(

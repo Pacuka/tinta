@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:cupertino_native_better/cupertino_native_better.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/frozen_glass.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio/theme/glass_settings.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -83,7 +84,9 @@ class Navbar extends StatelessWidget {
       // Üveg on Android: Liquid Glass tab bar (refraction, rim light, lens).
       return SafeArea(
         top: false,
-        child: GlassTabBar.bottom(
+        // frozen while a popup is open (GlassFreeze): no re-blur per frame
+        child: FreezableGlass(
+            child: GlassTabBar.bottom(
           tabs: [
             for (final i in items)
               GlassTab(icon: i.icon, activeIcon: i.activeIcon, label: i.title),
@@ -101,7 +104,7 @@ class Navbar extends StatelessWidget {
           selectedLabelColor: tintaSelectedColor(colorScheme, dark),
           unselectedIconColor: colorScheme.onSurface,
           unselectedLabelColor: colorScheme.onSurface,
-        ),
+        )),
       );
     }
 
@@ -109,8 +112,8 @@ class Navbar extends StatelessWidget {
       child: Padding(
         // iPhone: a SafeArea már kihagyja a rendszercsík helyét, a plusz
         // 10 pont miatt túl magasan lebegett a menü.
-        padding: EdgeInsets.fromLTRB(
-            20.0, 8.0, 20.0, Platform.isIOS ? 0.0 : 10.0),
+        padding:
+            EdgeInsets.fromLTRB(20.0, 8.0, 20.0, Platform.isIOS ? 0.0 : 10.0),
         child: Container(
           height: 64.0,
           decoration: BoxDecoration(

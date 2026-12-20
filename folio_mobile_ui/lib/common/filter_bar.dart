@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:folio/theme/colors/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:folio_mobile_ui/common/frozen_glass.dart';
 import 'package:folio/theme/glass.dart';
 import 'package:folio/theme/glass_settings.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -181,7 +182,9 @@ class _FilterBarState extends State<FilterBar> {
         color: AppColors.of(context).text.withValues(alpha: 0.7),
         fontWeight: FontWeight.w600,
         fontSize: 15.0);
-    return Container(
+    // frozen while a popup is open (GlassFreeze): no re-blur per frame
+    return FreezableGlass(
+        child: Container(
       width: MediaQuery.of(context).size.width,
       height: 48.0,
       padding: widget.padding,
@@ -223,7 +226,7 @@ class _FilterBarState extends State<FilterBar> {
           return _edgeFade(bar);
         },
       ),
-    );
+    ));
   }
 
   /// Fades the side where more filters are hidden, so a cut-off label

@@ -5,6 +5,8 @@ import 'package:folio/helpers/hidden_lessons.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:i18n_extension/i18n_extension.dart' show I18n;
 import 'package:flutter_svg/svg.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart'
+    show RenderingStrategy;
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
@@ -194,6 +196,7 @@ class TimetableLessonPopup extends StatelessWidget {
                           darkenAmount: 0.1, lightenAmount: 0.1)
                       .withValues(alpha: 0.33),
                   width: MediaQuery.of(context).size.width,
+                  renderingStrategy: RenderingStrategy.raster,
                 ),
               ),
               Container(

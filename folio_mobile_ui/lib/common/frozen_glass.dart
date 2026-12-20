@@ -83,10 +83,14 @@ class _FrozenGlassState extends State<FrozenGlass> {
     SchedulerBinding.instance.addPostFrameCallback((_) => _capture());
   }
 
+  bool _froze = false;
+
   void _capture() {
     if (!mounted) return;
     final ro = FrozenBackdrop.rootKey.currentContext?.findRenderObject();
     if (ro is! RenderRepaintBoundary || !ro.attached) return;
+    _froze = true;
+    GlassFreeze.popupOpened(ro, MediaQuery.devicePixelRatioOf(context));
     ui.Image? raw;
     try {
       raw = ro.toImageSync(pixelRatio: FrozenBackdrop.photoScale);
@@ -128,6 +132,7 @@ class _FrozenGlassState extends State<FrozenGlass> {
   @override
   void dispose() {
     _photo?.dispose();
+    if (_froze) GlassFreeze.popupClosed();
     super.dispose();
   }
 
@@ -304,5 +309,120 @@ class _RenderFrozenPhoto extends RenderProxyBox {
           ..color = _rim,
       );
     }
+  }
+}
+
+/// Live glass on the page behind a popup, frozen while the popup is open.
+///
+/// Impeller draws the whole screen again every frame, so while a sheet
+/// slid in, the tab bar's and filter bar's live glass behind it was blurred
+/// again on every frame too: ~4 ms of a 8.3 ms frame, and 93% of the frames
+/// of opening a homework sheet came late (Redmi, 2026-12-20). Behind a popup
+/// the page cannot move, so the screen is photographed once (full
+/// resolution) when the popup opens, and [FreezableGlass] shows its own
+/// piece of that photo instead of the live glass until the last popup
+/// closes. Same pixels; with the live glass gone 2 of 366 frames came late.
+class GlassFreeze {
+  GlassFreeze._();
+
+  static int _open = 0;
+
+  /// The photo and where its top-left was on screen, or null when live.
+  static final ValueNotifier<FrozenPhoto?> photo = ValueNotifier(null);
+
+  static void popupOpened(RenderRepaintBoundary root, double pixelRatio) {
+    if (_open++ > 0) return;
+    try {
+      final image = root.toImageSync(pixelRatio: pixelRatio);
+      photo.value =
+          FrozenPhoto(image, pixelRatio, root.localToGlobal(Offset.zero));
+    } catch (_) {
+      // no photo: the glass simply stays live
+    }
+  }
+
+  static void popupClosed() {
+    if (_open == 0 || --_open > 0) return;
+    final old = photo.value;
+    photo.value = null;
+    // the frame that drops it may still draw it: free it after that frame
+    SchedulerBinding.instance.addPostFrameCallback((_) => old?.image.dispose());
+  }
+}
+
+class FrozenPhoto {
+  const FrozenPhoto(this.image, this.pixelRatio, this.origin);
+  final ui.Image image;
+  final double pixelRatio;
+  final Offset origin;
+}
+
+/// Live glass that shows a still photo of itself while a popup is open
+/// (see [GlassFreeze]). The child keeps its layout and state, it is just
+/// not painted then.
+class FreezableGlass extends StatelessWidget {
+  const FreezableGlass({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<FrozenPhoto?>(
+        valueListenable: GlassFreeze.photo,
+        builder: (context, photo, child) =>
+            _FrozenCrop(photo: photo, child: child),
+        child: child,
+      );
+}
+
+class _FrozenCrop extends SingleChildRenderObjectWidget {
+  const _FrozenCrop({required this.photo, super.child});
+
+  final FrozenPhoto? photo;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFrozenCrop()..photo = photo;
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFrozenCrop ro) =>
+      ro.photo = photo;
+}
+
+class _RenderFrozenCrop extends RenderProxyBox {
+  FrozenPhoto? _photo;
+  set photo(FrozenPhoto? v) {
+    if (identical(v, _photo)) return;
+    _photo = v;
+    markNeedsPaint();
+  }
+
+  /// Glass casts a shadow and a rim past its box; the photo piece is a bit
+  /// bigger so they stay. Around it the photo shows the unchanged page.
+  static const double _margin = 24;
+
+  final Paint _paint = Paint()..filterQuality = FilterQuality.none;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final p = _photo;
+    if (p == null) return super.paint(context, offset);
+    final topLeft = localToGlobal(Offset.zero) - p.origin;
+    final screen = (topLeft & size).inflate(_margin);
+    final imageRect = Rect.fromLTWH(
+        0, 0, p.image.width.toDouble(), p.image.height.toDouble());
+    final src = Rect.fromLTRB(
+      screen.left * p.pixelRatio,
+      screen.top * p.pixelRatio,
+      screen.right * p.pixelRatio,
+      screen.bottom * p.pixelRatio,
+    ).intersect(imageRect);
+    if (src.isEmpty) return super.paint(context, offset);
+    final dst = Rect.fromLTRB(
+      src.left / p.pixelRatio,
+      src.top / p.pixelRatio,
+      src.right / p.pixelRatio,
+      src.bottom / p.pixelRatio,
+    ).shift(offset - topLeft);
+    context.canvas.drawImageRect(p.image, src, dst, _paint);
   }
 }

@@ -2,6 +2,8 @@
 
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart'
+    show RenderingStrategy;
 import 'package:i18n_extension/i18n_extension.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -108,6 +110,7 @@ class AbsencePopup extends StatelessWidget {
                           darkenAmount: 0.1, lightenAmount: 0.1)
                       .withValues(alpha: 0.33),
                   width: MediaQuery.of(context).size.width,
+                  renderingStrategy: RenderingStrategy.raster,
                 ),
               ),
               Container(

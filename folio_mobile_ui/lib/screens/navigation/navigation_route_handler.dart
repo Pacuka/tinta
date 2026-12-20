@@ -41,8 +41,73 @@ Route navigationPageRoute(Widget Function(BuildContext) builder) {
         fillColor: Theme.of(context).scaffoldBackgroundColor,
         animation: animation,
         secondaryAnimation: secondaryAnimation,
-        child: child,
+        child: SnapshotWhileAnimating(
+          animations: [animation, secondaryAnimation],
+          child: child,
+        ),
       );
     },
   );
+}
+
+/// The fade-through scales the page from 92% to 100%. Impeller draws text
+/// again at every new size, so each frame of a tab switch spent 5-7 ms on
+/// new glyphs (Órarend: 17% of the frames late, Redmi, 2026-12-20). While
+/// the transition runs, the page is drawn once into a picture and that
+/// picture is scaled; when it ends, the live page is back. Android's own
+/// page transitions do the same.
+class SnapshotWhileAnimating extends StatefulWidget {
+  const SnapshotWhileAnimating(
+      {super.key, required this.animations, required this.child});
+
+  final List<Animation<double>> animations;
+  final Widget child;
+
+  @override
+  State<SnapshotWhileAnimating> createState() => _SnapshotWhileAnimatingState();
+}
+
+class _SnapshotWhileAnimatingState extends State<SnapshotWhileAnimating> {
+  final _controller = SnapshotController();
+
+  @override
+  void initState() {
+    super.initState();
+    for (final a in widget.animations) {
+      a.addStatusListener(_update);
+    }
+    _update(AnimationStatus.completed);
+  }
+
+  @override
+  void didUpdateWidget(SnapshotWhileAnimating old) {
+    super.didUpdateWidget(old);
+    for (final a in old.animations) {
+      a.removeStatusListener(_update);
+    }
+    for (final a in widget.animations) {
+      a.addStatusListener(_update);
+    }
+    _update(AnimationStatus.completed);
+  }
+
+  void _update(AnimationStatus _) {
+    _controller.allowSnapshotting = widget.animations.any((a) => a.isAnimating);
+  }
+
+  @override
+  void dispose() {
+    for (final a in widget.animations) {
+      a.removeStatusListener(_update);
+    }
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SnapshotWidget(
+        controller: _controller,
+        mode: SnapshotMode.permissive,
+        child: widget.child,
+      );
 }
