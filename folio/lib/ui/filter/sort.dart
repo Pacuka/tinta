@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/ui/date_widget.dart';
 import 'package:folio/ui/filter/widgets.dart';
+import 'package:folio/ui/filter/list_motion.dart';
 import 'package:folio/ui/widgets/message/message_tile.dart';
 import 'package:folio_kreta_api/models/message.dart';
 import 'package:folio_mobile_ui/common/panel/panel.dart';
@@ -153,6 +154,9 @@ List<Widget> sortDateWidgets(
             child: ImplicitlyAnimatedList<DateWidget>(
               areItemsTheSame: (a, b) => a.key == b.key,
               spawnIsolate: false,
+              insertDuration: ListMotion.duration,
+              removeDuration: ListMotion.duration,
+              updateDuration: ListMotion.duration,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, animation, item, index) =>

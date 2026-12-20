@@ -69,10 +69,16 @@ class DatabaseQuery {
         usersMap = await db.query("users");
       }
     }
-    for (var user in usersMap) {
-      final id = user["id"].toString();
-      final restored =
-          await TokenVault.restore(id, Map<String, dynamic>.from(user));
+    // Secure storage reads one by one cost ~40 ms per account at startup;
+    // they don't depend on each other, so they run together.
+    final allRestored = await Future.wait([
+      for (final user in usersMap)
+        TokenVault.restore(
+            user["id"].toString(), Map<String, dynamic>.from(user)),
+    ]);
+    for (var i = 0; i < usersMap.length; i++) {
+      final id = usersMap[i]["id"].toString();
+      final restored = allRestored[i];
       if (restored.needsMigration) {
         // Older version: move the inline tokens to secure storage now.
         final row = await TokenVault.stash(id, restored.row);

@@ -61,14 +61,22 @@ void main() async {
     binding.renderView.automaticSystemUiAdjustment = false;
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     setupLocator();
-    await Config.initDeviceUserAgent();
+    // Independent startup work runs side by side: the user agent (device
+    // info over a platform channel), the database and accounts, the glass
+    // shaders and the HyperOS check. One after the other they cost ~250 ms
+    // before the first frame (Redmi, 2026-12-20).
+    final userAgentReady = Config.initDeviceUserAgent();
     await FakeKreta.load();
 
     // Tinta: Firebase (the official KRÉTA app's push project) removed for
     // good; notifications are local (UpdateNotifier).
 
     Startup startup = Startup();
-    await startup.start();
+    final started = startup.start();
+    final glassReady = LiquidGlassWidgets.initialize();
+    final transparencyReady = ReduceTransparency.init();
+    final hyperOSReady = HyperOS.init();
+    await started;
 
     ErrorWidget.builder = errorBuilder;
 
@@ -98,9 +106,8 @@ void main() async {
     // Old update APKs: fire and forget, never blocks startup.
     unawaited(cleanupOldUpdateApks());
 
-    await LiquidGlassWidgets.initialize();
-    await ReduceTransparency.init();
-    await HyperOS.init();
+    await Future.wait(
+        [userAgentReady, glassReady, transparencyReady, hyperOSReady]);
     runApp(LiquidGlassWidgets.wrap(
       brightnessResolver: Theme.maybeBrightnessOf,
       child: AppRestart(

@@ -30,6 +30,7 @@ import 'package:folio_mobile_ui/common/widgets/cretification/certification_card.
 import 'package:folio_mobile_ui/common/widgets/grade/new_grades.dart';
 import 'package:folio_mobile_ui/common/widgets/note/note_viewable.dart';
 import 'package:folio_mobile_ui/common/panel/panel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:animated_list_plus/transitions.dart';
 import 'package:provider/provider.dart';
@@ -61,7 +62,17 @@ enum FilterType {
 }
 
 Future<List<DateWidget>> getFilterWidgets(FilterType activeData,
-    {bool absencesNoExcused = false, required BuildContext context}) async {
+        {bool absencesNoExcused = false,
+        required BuildContext context}) async =>
+    getFilterWidgetsNow(activeData,
+        absencesNoExcused: absencesNoExcused, context: context);
+
+/// [getFilterWidgets] without the Future: nothing in it waits. The home page
+/// builds its lists with this, so the first frame already shows them (a
+/// FutureBuilder showed an empty page for one frame, then the list popped
+/// in, on every rebuild).
+List<DateWidget> getFilterWidgetsNow(FilterType activeData,
+    {bool absencesNoExcused = false, required BuildContext context}) {
   final gradeProvider = Provider.of<GradeProvider>(context);
   final timetableProvider = Provider.of<TimetableProvider>(context);
   final messageProvider = Provider.of<MessageProvider>(context);
@@ -79,18 +90,18 @@ Future<List<DateWidget>> getFilterWidgets(FilterType activeData,
   switch (activeData) {
     // All
     case FilterType.all:
-      final all = await Future.wait<List<DateWidget>>([
-        getFilterWidgets(FilterType.grades, context: context),
-        getFilterWidgets(FilterType.lessons, context: context),
-        getFilterWidgets(FilterType.messages, context: context),
-        getFilterWidgets(FilterType.absences,
+      final all = <List<DateWidget>>[
+        getFilterWidgetsNow(FilterType.grades, context: context),
+        getFilterWidgetsNow(FilterType.lessons, context: context),
+        getFilterWidgetsNow(FilterType.messages, context: context),
+        getFilterWidgetsNow(FilterType.absences,
             context: context, absencesNoExcused: true),
-        getFilterWidgets(FilterType.homework, context: context),
-        getFilterWidgets(FilterType.exams, context: context),
-        getFilterWidgets(FilterType.certifications, context: context),
-        getFilterWidgets(FilterType.missedExams, context: context),
-        getFilterWidgets(FilterType.consulting, context: context),
-      ]);
+        getFilterWidgetsNow(FilterType.homework, context: context),
+        getFilterWidgetsNow(FilterType.exams, context: context),
+        getFilterWidgetsNow(FilterType.certifications, context: context),
+        getFilterWidgetsNow(FilterType.missedExams, context: context),
+        getFilterWidgetsNow(FilterType.consulting, context: context),
+      ];
       items = all.expand((x) => x).toList();
 
       break;
@@ -100,53 +111,86 @@ Future<List<DateWidget>> getFilterWidgets(FilterType activeData,
       if (!settingsProvider.gradeOpeningFun) {
         gradeProvider.seenAll(notify: false);
       }
-      items = grade_filter.getWidgets(
-          gradeProvider.grades, gradeProvider.lastSeenDate);
+      items = _FilterCache.get(
+          'grades',
+          [
+            _FilterCache.version(gradeProvider),
+            _FilterCache.version(settingsProvider),
+            gradeProvider.lastSeenDate,
+          ],
+          () => grade_filter.getWidgets(
+              gradeProvider.grades, gradeProvider.lastSeenDate));
       if (settingsProvider.gradeOpeningFun) {
         items.addAll(
-            // ignore: use_build_context_synchronously
-            await getFilterWidgets(FilterType.newGrades, context: context));
+            getFilterWidgetsNow(FilterType.newGrades, context: context));
       }
       break;
 
     // Grades
     case FilterType.newGrades:
-      items = grade_filter.getNewWidgets(
-          gradeProvider.grades, gradeProvider.lastSeenDate);
+      items = _FilterCache.get(
+          'newGrades',
+          [
+            _FilterCache.version(gradeProvider),
+            _FilterCache.version(settingsProvider),
+            gradeProvider.lastSeenDate,
+          ],
+          () => grade_filter.getNewWidgets(
+              gradeProvider.grades, gradeProvider.lastSeenDate));
       break;
 
     // Certifications
     case FilterType.certifications:
-      items = certification_filter.getWidgets(gradeProvider.grades);
+      items = _FilterCache.get(
+          'certifications',
+          [_FilterCache.version(gradeProvider)],
+          () => certification_filter.getWidgets(gradeProvider.grades));
       break;
 
     // Messages
     case FilterType.messages:
-      items = message_filter.getWidgets(
-        messageProvider.messages,
-        noteProvider.notes,
-        eventProvider.events,
-      );
+      items = _FilterCache.get(
+          'messages',
+          [
+            _FilterCache.version(messageProvider),
+            _FilterCache.version(noteProvider),
+            _FilterCache.version(eventProvider),
+          ],
+          () => message_filter.getWidgets(
+                messageProvider.messages,
+                noteProvider.notes,
+                eventProvider.events,
+              ));
       break;
 
     // Absences
     case FilterType.absences:
-      items = absence_filter.getWidgets(absenceProvider.absences,
-          noExcused: absencesNoExcused);
+      items = _FilterCache.get(
+          'absences',
+          [_FilterCache.version(absenceProvider), absencesNoExcused],
+          () => absence_filter.getWidgets(absenceProvider.absences,
+              noExcused: absencesNoExcused));
       break;
 
     // Homework
     case FilterType.homework:
-      items = homework_filter.getWidgets(homeworkProvider.homework, context);
+      items = _FilterCache.get(
+          'homework',
+          [_FilterCache.version(homeworkProvider)],
+          () => homework_filter.getWidgets(homeworkProvider.homework, context));
       break;
 
     // Exams
     case FilterType.exams:
-      items = exam_filter.getWidgets(examProvider.exams);
+      items = _FilterCache.get('exams', [_FilterCache.version(examProvider)],
+          () => exam_filter.getWidgets(examProvider.exams));
       break;
 
     case FilterType.consulting:
-      items = consulting_filter.getWidgets(consultingProvider.hours);
+      items = _FilterCache.get(
+          'consulting',
+          [_FilterCache.version(consultingProvider), _FilterCache.minute()],
+          () => consulting_filter.getWidgets(consultingProvider.hours));
       break;
 
     // Notes
@@ -161,8 +205,11 @@ Future<List<DateWidget>> getFilterWidgets(FilterType activeData,
 
     // Changed Lessons
     case FilterType.lessons:
-      items = lesson_filter
-          .getWidgets(timetableProvider.getWeek(Week.current()) ?? []);
+      items = _FilterCache.get(
+          'lessons',
+          [_FilterCache.version(timetableProvider), _FilterCache.minute()],
+          () => lesson_filter
+              .getWidgets(timetableProvider.getWeek(Week.current()) ?? []));
       break;
 
     // Updates
@@ -174,11 +221,49 @@ Future<List<DateWidget>> getFilterWidgets(FilterType activeData,
 
     // Missed Exams
     case FilterType.missedExams:
-      items = missed_exam_filter
-          .getWidgets(timetableProvider.getWeek(Week.current()) ?? []);
+      items = _FilterCache.get(
+          'missedExams',
+          [_FilterCache.version(timetableProvider), _FilterCache.minute()],
+          () => missed_exam_filter
+              .getWidgets(timetableProvider.getWeek(Week.current()) ?? []));
       break;
   }
   return items;
+}
+
+/// The home page rebuilds whenever any of its ~10 providers notifies, and a
+/// sync makes them notify one after the other. Every rebuild made a fresh
+/// tile widget for every item, so Flutter rebuilt every tile on screen each
+/// time (cold start on the Redmi, 2026-12-20). A category's items are now
+/// made again only when one of its own providers has notified since (or the
+/// minute changed, for the ones that compare with "now"); the same widget
+/// instances then let Flutter skip the tiles that did not change.
+class _FilterCache {
+  static final Expando<int> _versions = Expando();
+  static final Expando<bool> _hooked = Expando();
+  static final Map<String, (List<Object?>, List<DateWidget>)> _items = {};
+
+  /// How many times [n] has notified since we first looked at it.
+  static int version(ChangeNotifier n) {
+    if (_hooked[n] != true) {
+      _hooked[n] = true;
+      n.addListener(() => _versions[n] = (_versions[n] ?? 0) + 1);
+    }
+    return _versions[n] ?? 0;
+  }
+
+  static int minute() =>
+      DateTime.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute;
+
+  /// A copy: callers sort and edit the list they get.
+  static List<DateWidget> get(
+      String name, List<Object?> key, List<DateWidget> Function() make) {
+    final hit = _items[name];
+    if (hit != null && listEquals(hit.$1, key)) return List.of(hit.$2);
+    final made = make();
+    _items[name] = (key, List.of(made));
+    return made;
+  }
 }
 
 Widget filterItemBuilder(
@@ -233,7 +318,9 @@ Widget filterItemBuilder(
       : (len > 0
           ? Padding(
               padding: EdgeInsets.only(
-                  top: index == 0 ? 0.0 : (separated || isAfterSeparated ? 9.0 : 6.0)),
+                  top: index == 0
+                      ? 0.0
+                      : (separated || isAfterSeparated ? 9.0 : 6.0)),
               child: Container(
                 padding: item is NoteViewable
                     ? const EdgeInsets.symmetric(vertical: 8.0)

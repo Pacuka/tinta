@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:folio/utils/jwt.dart';
+import 'package:folio/ui/filter/list_motion.dart';
 import 'package:folio/models/user.dart';
 import 'package:folio_kreta_api/providers/consulting_provider.dart';
 import 'package:folio_kreta_api/providers/school_calendar_provider.dart';
@@ -37,6 +38,7 @@ Future<void> syncAll(BuildContext context) async {
   if (lock) return Future.value();
   // Lock
   lock = true;
+  ListMotion.syncStarted();
   try {
     // A hung or failed sync must never keep the lock, or the app silently
     // stops refreshing until restart.
@@ -46,6 +48,7 @@ Future<void> syncAll(BuildContext context) async {
     print("ERROR syncAll: $error");
   } finally {
     lock = false;
+    ListMotion.syncEnded();
   }
 }
 

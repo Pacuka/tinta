@@ -5,7 +5,6 @@ import 'dart:math';
 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:folio/api/providers/live_card_provider.dart';
-import 'package:folio/ui/date_widget.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/utils/format.dart';
 import 'package:i18n_extension/i18n_extension.dart';
@@ -43,6 +42,7 @@ import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
 import 'home_page.i18n.dart';
 import 'package:folio/ui/filter/widgets.dart';
+import 'package:folio/ui/filter/list_motion.dart';
 import 'package:folio/ui/filter/sort.dart';
 import 'package:folio_mobile_ui/common/glass_backdrop.dart';
 import 'package:folio/theme/glass.dart';
@@ -119,7 +119,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     if (!(NavigationScreen.of(context)?.init("confetti") ?? false)) return;
     confettiAllowedToday().then((allowed) {
       if (!allowed || !mounted) return;
-      setState(() => _confettiController = ConfettiController(duration: duration));
+      setState(
+          () => _confettiController = ConfettiController(duration: duration));
       Future.delayed(const Duration(seconds: 1))
           .then((value) => mounted ? _confettiController?.play() : null);
     });
@@ -174,8 +175,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _celebrate(const Duration(seconds: 3));
     } else if (!settings.presentationMode &&
         !isParent &&
-        NameDay.isNameDay(
-            (user.displayName ?? "").split(" ").skip(1), now)) {
+        NameDay.isNameDay((user.displayName ?? "").split(" ").skip(1), now)) {
       greeting = "happynameday";
       if (_hasLessonsToday(now)) greetingSub = "noschoolruin".i18n;
       _celebrate(const Duration(seconds: 2));
@@ -211,8 +211,6 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
         ? greeting
         : Localization(greeting.i18n).fill([firstName]);
   }
-
-
 
   int _upcomingExamCount(BuildContext context) {
     final now = DateTime.now();
@@ -346,7 +344,10 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             centerTitle: false,
                             titleSpacing: 0.0,
                             // several accounts: swipe the picture to switch
-                            actions: [LiveTour.target("profile", const AccountSwipeAvatar())],
+                            actions: [
+                              LiveTour.target(
+                                  "profile", const AccountSwipeAvatar())
+                            ],
                             // Welcome text
                             title: Padding(
                               padding:
@@ -359,40 +360,40 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
                                     child: Text(
-                                    greeting,
-                                    overflow: TextOverflow.fade,
-                                    textAlign: TextAlign.start,
-                                    style:
-                                        Provider.of<SettingsProvider>(context)
-                                                        .fontFamily !=
-                                                    '' &&
-                                                Provider.of<SettingsProvider>(
-                                                        context)
-                                                    .titleOnlyFont
-                                            ? GoogleFonts.getFont(
-                                                Provider.of<SettingsProvider>(
-                                                        context)
-                                                    .fontFamily,
-                                                textStyle: TextStyle(
+                                      greeting,
+                                      overflow: TextOverflow.fade,
+                                      textAlign: TextAlign.start,
+                                      style:
+                                          Provider.of<SettingsProvider>(context)
+                                                          .fontFamily !=
+                                                      '' &&
+                                                  Provider.of<SettingsProvider>(
+                                                          context)
+                                                      .titleOnlyFont
+                                              ? GoogleFonts.getFont(
+                                                  Provider.of<SettingsProvider>(
+                                                          context)
+                                                      .fontFamily,
+                                                  textStyle: TextStyle(
+                                                    fontWeight: FontWeight.w800,
+                                                    fontSize: 24.0,
+                                                    color: greetingColor,
+                                                  ),
+                                                )
+                                              : TextStyle(
                                                   fontWeight: FontWeight.w800,
                                                   fontSize: 24.0,
                                                   color: greetingColor,
                                                 ),
-                                              )
-                                            : TextStyle(
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 24.0,
-                                                color: greetingColor,
-                                              ),
-                                  ),
+                                    ),
                                   ),
                                   const SizedBox(height: 2.0),
                                   Text(
                                     greetingSub ??
                                         // Parents see whose data this is
                                         (user.user?.role == Role.parent
-                                            ? "${user.user!.displayName.split(" ").skip(1).join(" ")} · "
-                                            : "") +
+                                                ? "${user.user!.displayName.split(" ").skip(1).join(" ")} · "
+                                                : "") +
                                             DateFormat('EEEE, MMM d',
                                                     I18n.locale.countryCode)
                                                 .format(DateTime.now())
@@ -430,37 +431,38 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                                 : 184.0)))),
 
                             // Live Card
-                            flexibleSpace: Stack(fit: StackFit.expand, children: [
+                            flexibleSpace:
+                                Stack(fit: StackFit.expand, children: [
                               // Üveg: frosted header, the list scrolls
                               // under it blurred (page bg is transparent)
                               if (isGlassTheme(context))
                                 const GlassHeaderFill(screenTop: 12.0),
                               FlexibleSpaceBar(
-                              background: Container(
-                                color: Theme.of(context).scaffoldBackgroundColor,
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                    left: 24.0,
-                                    right: 24.0,
-                                    top: 32.0 +
-                                        MediaQuery.of(context).padding.top,
-                                    bottom: 48.0,
-                                  ),
-                                  child: Transform.scale(
-                                    scale: _liveCardAnimation.value,
-                                    child: Opacity(
-                                      opacity: _liveCardAnimation.value,
-                                      child: const LiveCard(),
+                                background: Container(
+                                  color:
+                                      Theme.of(context).scaffoldBackgroundColor,
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      left: 24.0,
+                                      right: 24.0,
+                                      top: 32.0 +
+                                          MediaQuery.of(context).padding.top,
+                                      bottom: 48.0,
+                                    ),
+                                    child: Transform.scale(
+                                      scale: _liveCardAnimation.value,
+                                      child: Opacity(
+                                        opacity: _liveCardAnimation.value,
+                                        child: const LiveCard(),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
                             ]),
                             shadowColor: Colors.black,
                             // Filter Bar
-                            bottom: _withInkStroke(
-                              FilterBar(
+                            bottom: _withInkStroke(FilterBar(
                               items: [
                                 Tab(text: "All".i18n),
                                 Tab(text: "Grades".i18n),
@@ -534,72 +536,69 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       controller: _pageController,
                       childrenDelegate: SliverChildBuilderDelegate(
                         (BuildContext context, int index) {
-                          return FutureBuilder<List<DateWidget>>(
+                          return Builder(
                             key: ValueKey<String>(listOrder[index]),
-                            future: getFilterWidgets(homeFilters[index],
-                                context: context),
-                            builder: (context, dateWidgets) => dateWidgets
-                                        .data !=
-                                    null
-                                ? Column(
-                                    children: [
-                                      if (index == 0 &&
-                                          updateProvider.available)
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                              24.0, 4.0, 24.0, 4.0),
-                                          child: UpdateTile(
-                                            updateProvider.update!,
-                                            padding: EdgeInsets.zero,
-                                            onTap: () => UpdateDialog.show(
-                                                context,
-                                                updateProvider.update!),
-                                          ),
-                                        ),
-                                      Expanded(
-                                        child: TintaRefresh(
-                                          onRefresh: () => syncAll(context),
-                                          child: ImplicitlyAnimatedList<Widget>(
-                                            items: [
-                                              if (index == 0)
-                                                const SizedBox(
-                                                    key: Key("\$premium")),
-                                              ...sortDateWidgets(context,
-                                                  dateWidgets:
-                                                      dateWidgets.data!,
-                                                  padding: EdgeInsets.zero),
-                                              if (dateWidgets.data!.isEmpty)
-                                                Padding(
-                                                  key: const Key("\$empty"),
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          top: 48.0),
-                                                  child: Empty(
-                                                      subtitle:
-                                                          "empty".i18n),
-                                                ),
-                                            ],
-                                            itemBuilder: filterItemBuilder,
-                                            spawnIsolate: false,
-                                            areItemsTheSame: (a, b) =>
-                                                a.key == b.key,
-                                            physics: const TintaScrollPhysics(
-                                                parent:
-                                                    AlwaysScrollableScrollPhysics()),
-                                            padding: EdgeInsets.only(
-                                              left: 24.0,
-                                              right: 24.0,
-                                              bottom: MediaQuery.of(context)
-                                                      .padding
-                                                      .bottom +
-                                                  8.0,
+                            builder: (context) {
+                              final dateWidgets = getFilterWidgetsNow(
+                                  homeFilters[index],
+                                  context: context);
+                              return Column(
+                                children: [
+                                  if (index == 0 && updateProvider.available)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          24.0, 4.0, 24.0, 4.0),
+                                      child: UpdateTile(
+                                        updateProvider.update!,
+                                        padding: EdgeInsets.zero,
+                                        onTap: () => UpdateDialog.show(
+                                            context, updateProvider.update!),
+                                      ),
+                                    ),
+                                  Expanded(
+                                    child: TintaRefresh(
+                                      onRefresh: () => syncAll(context),
+                                      child: ImplicitlyAnimatedList<Widget>(
+                                        items: [
+                                          if (index == 0)
+                                            const SizedBox(
+                                                key: Key("\$premium")),
+                                          ...sortDateWidgets(context,
+                                              dateWidgets: dateWidgets,
+                                              padding: EdgeInsets.zero),
+                                          if (dateWidgets.isEmpty)
+                                            Padding(
+                                              key: const Key("\$empty"),
+                                              padding: const EdgeInsets.only(
+                                                  top: 48.0),
+                                              child:
+                                                  Empty(subtitle: "empty".i18n),
                                             ),
-                                          ),
+                                        ],
+                                        itemBuilder: filterItemBuilder,
+                                        spawnIsolate: false,
+                                        insertDuration: ListMotion.duration,
+                                        removeDuration: ListMotion.duration,
+                                        updateDuration: ListMotion.duration,
+                                        areItemsTheSame: (a, b) =>
+                                            a.key == b.key,
+                                        physics: const TintaScrollPhysics(
+                                            parent:
+                                                AlwaysScrollableScrollPhysics()),
+                                        padding: EdgeInsets.only(
+                                          left: 24.0,
+                                          right: 24.0,
+                                          bottom: MediaQuery.of(context)
+                                                  .padding
+                                                  .bottom +
+                                              8.0,
                                         ),
                                       ),
-                                    ],
-                                  )
-                                : Container(),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           );
                         },
                         childCount: 5,
@@ -708,9 +707,9 @@ String pickGreeting({
       pool.addAll(List.generate(8, (i) => "fun_$i"));
     }
   }
-  final day = DateTime.utc(now.year, now.month, now.day)
-          .millisecondsSinceEpoch ~/
-      86400000;
+  final day =
+      DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch ~/
+          86400000;
   // mix day and account so neighbours get different texts
   final mixed = ((day * 2654435761) ^ (seed * 40503)) & 0x7fffffff;
   return pool[mixed % pool.length];
