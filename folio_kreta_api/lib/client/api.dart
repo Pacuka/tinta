@@ -4,7 +4,6 @@ class KretaAPI {
   // IDP API
   static String get login => BaseKreta.kretaIdp + KretaApiEndpoints.token;
   static String get logout => BaseKreta.kretaIdp + KretaApiEndpoints.revoke;
-  static String get nonce => BaseKreta.kretaIdp + KretaApiEndpoints.nonce;
   /// OAuth client id (student). Build-time configurable so Tinta can switch
   /// to its own id once KRÉTA issues one: --dart-define=KRETA_CLIENT_ID=...
   /// The default is the official app's id, a temporary compatibility value
@@ -75,8 +74,6 @@ class KretaAPI {
       (id == null && start != null
           ? "?datumTol=${DateFormat('yyyy-MM-dd').format(start)}"
           : "");
-  static String capabilities(String iss) =>
-      BaseKreta.kreta(iss) + KretaApiEndpoints.capabilities;
   static String downloadHomeworkAttachments(
           String iss, String uid, String type) =>
       BaseKreta.kreta(iss) +
@@ -161,18 +158,12 @@ class KretaAPI {
       "${BaseKreta.kretaAdmin}/api/v1/dokumentumok/hatarozatok/$id";
   static String get uploadTemp =>
       "${BaseKreta.kretaAdmin}/api/v1/ideiglenesfajlok";
-  static String get uploadAttachment =>
-      BaseKreta.kretaAdmin + KretaAdminEndpoints.uploadAttachment;
   static String downloadAttachment(String id) =>
       BaseKreta.kretaAdmin + KretaAdminEndpoints.downloadAttachment(id);
   static String get trashMessage =>
       BaseKreta.kretaAdmin + KretaAdminEndpoints.trashMessage;
   static String get deleteMessage =>
       BaseKreta.kretaAdmin + KretaAdminEndpoints.deleteMessage;
-
-  // NOTIFICATION API
-  static String get notificationRegistration =>
-      BaseKreta.kretaNotification + '/Registration';
 }
 
 class BaseKreta {
@@ -183,9 +174,6 @@ class BaseKreta {
   static String kreta(String iss) => fakeHost ?? "https://$iss.e-kreta.hu";
   static String get kretaIdp => fakeHost ?? "https://idp.e-kreta.hu";
   static String get kretaAdmin => fakeHost ?? "https://eugyintezes.e-kreta.hu";
-  static String get kretaFiles => fakeHost ?? "https://files.e-kreta.hu";
-  static String get kretaNotification =>
-      fakeHost ?? "https://kretaglobalmobileapi2.ekreta.hu/api/v3";
 
   /// Token/login requests (they must not carry the bearer token).
   static bool isIdpUrl(String url) =>
@@ -196,7 +184,6 @@ class BaseKreta {
 class KretaApiEndpoints {
   static const token = "/connect/token";
   static const revoke = "/connect/revocation";
-  static const nonce = "/nonce";
   static const notes = "/ellenorzo/V3/Sajat/Feljegyzesek";
   static const events = "/ellenorzo/V3/Sajat/FaliujsagElemek";
   static const student = "/ellenorzo/V3/Sajat/TanuloAdatlap";
@@ -222,8 +209,6 @@ class KretaApiEndpoints {
   static const timetable = "/ellenorzo/V3/Sajat/OrarendElemek";
   static const exams = "/ellenorzo/V3/Sajat/BejelentettSzamonkeresek";
   static const homework = "/ellenorzo/V3/Sajat/HaziFeladatok";
-  // static const homeworkDone = "/ellenorzo/V3/Sajat/HaziFeladatok/Megoldva"; // Removed from the API
-  static const capabilities = "/ellenorzo/V3/Sajat/Intezmenyek";
   static String downloadHomeworkAttachments(String uid, String type) =>
       "/ellenorzo/V3/Sajat/Csatolmany/$uid";
   static const subjects =
@@ -250,7 +235,6 @@ class KretaApiEndpoints {
 }
 
 class KretaAdminEndpoints {
-  //static const messages = "/api/v1/kommunikacio/postaladaelemek/sajat";
   static const sendMessage = "/api/v1/kommunikacio/uzenetek";
   static String messages(String endpoint) =>
       "/api/v1/kommunikacio/postaladaelemek/$endpoint";
@@ -260,7 +244,6 @@ class KretaAdminEndpoints {
   static const availableCategories = "/api/v1/kommunikacio/cimezhetotipusok";
   static const recipientTeachers = "/api/v1/kreta/alkalmazottak/tanar";
   static const recipientDirectorate = "/api/v1/kreta/alkalmazottak/igazgatosag";
-  static const uploadAttachment = "/ideiglenesfajlok";
   // absence justification (TMGI case), parent accounts
   static const tmgiTypes = "/api/v1/adatszotarak/tmgiigazolastipusok";
   static const caseTypes = "/api/v1/adatszotarak/kerelemtipusok";
@@ -270,6 +253,4 @@ class KretaAdminEndpoints {
       "/api/v1/dokumentumok/uzenetek/$id";
   static const trashMessage = "/api/v1/kommunikacio/postaladaelemek/kuka";
   static const deleteMessage = "/api/v1/kommunikacio/postaladaelemek/torles";
-  // profile management
-  static const editProfile = "/api/profilapi/saveprofildata";
 }

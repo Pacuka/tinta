@@ -323,10 +323,11 @@ class ProfileScreenState extends State<ProfileScreen>
         ),
         onPressed: () async {
           Navigator.of(context).pop();
+          final store =
+              Provider.of<DatabaseProvider>(context, listen: false).store;
           user.removeUser(account.id);
-          await Provider.of<DatabaseProvider>(context, listen: false)
-              .store
-              .removeUser(account.id);
+          await kretaClient.signOut(account);
+          await store.removeUser(account.id);
         },
       ),
     ]);
@@ -1185,25 +1186,25 @@ Container(
                 onPressed: () async {
                   String? userId = user.id;
                   if (userId == null) return;
+                  final account = user.user!;
                   final isDemo = user.isDemo;
+                  final store =
+                      Provider.of<DatabaseProvider>(context, listen: false)
+                          .store;
                   final hasOtherUsers = user.getUsers().length > 1;
                   if (!hasOtherUsers) {
                     Navigator.of(context).pushNamedAndRemoveUntil(
                         "login", (_) => false);
                     user.removeUser(userId);
                     if (!isDemo) {
-                      await Provider.of<DatabaseProvider>(context,
-                              listen: false)
-                          .store
-                          .removeUser(userId);
+                      await kretaClient.signOut(account);
+                      await store.removeUser(userId);
                     }
                     return;
                   }
                   user.removeUser(userId);
-                  await Provider.of<DatabaseProvider>(context,
-                          listen: false)
-                      .store
-                      .removeUser(userId);
+                  await kretaClient.signOut(account);
+                  await store.removeUser(userId);
                   if (user.getUsers().isNotEmpty) {
                     user.setUser(user.getUsers().first.id);
                     restore().then(

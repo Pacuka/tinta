@@ -21,7 +21,8 @@ void main() {
     expect(KretaAPI.login, 'http://127.0.0.1:8765/connect/token');
     expect(KretaAPI.sendMessage,
         'http://127.0.0.1:8765/api/v1/kommunikacio/uzenetek');
-    expect(KretaAPI.uploadAttachment, 'http://127.0.0.1:8765/ideiglenesfajlok');
+    expect(KretaAPI.uploadTemp,
+        'http://127.0.0.1:8765/api/v1/ideiglenesfajlok');
     expect(BaseKreta.isIdpUrl('http://127.0.0.1:8765/connect/token'), isTrue);
     expect(BaseKreta.isIdpUrl('http://127.0.0.1:8765/ellenorzo/V3/x'), isFalse);
   });

@@ -235,8 +235,10 @@ class User {
   static Map<String, Object?> logoutBody({
     required String refreshToken,
   }) {
+    // RFC 7009 names the field "token"; KRÉTA answers 400 without it.
     return {
-      "refresh_token": refreshToken,
+      "token": refreshToken,
+      "token_type_hint": "refresh_token",
       "client_id": KretaAPI.clientId,
     };
   }

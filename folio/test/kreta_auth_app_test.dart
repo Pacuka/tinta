@@ -47,8 +47,12 @@ void main() {
     expect(
         User.refreshBody(refreshToken: 'r', instituteCode: 'i')['client_id'],
         'kreta-ellenorzo-student-mobile-ios');
-    expect(User.logoutBody(refreshToken: 'r')['client_id'],
-        'kreta-ellenorzo-student-mobile-ios');
+    // RFC 7009: the field is called "token", KRÉTA answers 400 without it.
+    expect(User.logoutBody(refreshToken: 'r'), {
+      'token': 'r',
+      'token_type_hint': 'refresh_token',
+      'client_id': 'kreta-ellenorzo-student-mobile-ios',
+    });
   });
 
   test('every login attempt gets its own PKCE pair, state and nonce', () {

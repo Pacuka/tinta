@@ -112,7 +112,10 @@ class HomeworkProvider with ChangeNotifier {
     if (!_context.mounted) return;
     final kreta = Provider.of<KretaClient>(_context, listen: false);
     await Future.forEach(homeworkJson.cast<Map>(), (Map hw) async {
-      Map? e = await kreta.getAPI(KretaAPI.homework(iss, id: hw["Uid"]));
+      final old = known[hw["Uid"]];
+      Map? e = Homework.savedIsCurrent(old, hw)
+          ? {...old!}
+          : await kreta.getAPI(KretaAPI.homework(iss, id: hw["Uid"]));
       // Map<String, String> renamedSubjects = _settings.renamedSubjectsEnabled
       //     ? await _database.userQuery.renamedSubjects(userId: _user.user!.id)
       //     : {};

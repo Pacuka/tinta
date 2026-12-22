@@ -90,6 +90,18 @@ class Message {
     );
   }
 
+  /// The [saved] message's JSON with the read state of the [listed] item, or
+  /// null when the detail has to be downloaded. A sent message never changes,
+  /// so one download is enough while it stays in the same [folder].
+  static Map? reuseDetail(Message? saved, Map listed, MessageType folder) {
+    final json = saved?.json;
+    if (json == null || saved!.type != folder) return null;
+    return {
+      ...json,
+      if (listed["isElolvasva"] is bool) "isElolvasva": listed["isElolvasva"],
+    };
+  }
+
   bool compareTo(dynamic other) {
     if (runtimeType != other.runtimeType) return false;
 

@@ -20,7 +20,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:html/parser.dart' show parse;
 import 'package:folio/models/config.dart';
 import 'package:folio/models/news.dart';
 import 'package:folio/models/release.dart';
@@ -81,37 +80,6 @@ class FilcAPI {
       }
     } catch (error, stacktrace) {
       log("ERROR: FilcAPI.getSchools: $error $stacktrace");
-    }
-    return null;
-  }
-
-  static const _schoolSearchBase =
-      "https://intezmenykereso.e-kreta.hu/instituteSelector/";
-
-  static Future<List<School>?> searchSchoolsFromKreta(String query) async {
-    if (query.length < 3) return null;
-    try {
-      final res = await http.get(
-        Uri.parse(
-            "$_schoolSearchBase${Uri.encodeComponent(query)}?showOnlyLive=true"),
-      );
-      if (res.statusCode == 200) {
-        final body = utf8.decode(res.bodyBytes);
-        final document = parse(body);
-        final items = document.querySelectorAll('a.dropdown-item');
-        return items
-            .map((item) {
-              final code = item.attributes['data-val'] ?? '';
-              final text = item.text.trim();
-              final nameMatch = RegExp(r'^(.+?)\s*\(').firstMatch(text);
-              final name = nameMatch?.group(1)?.trim() ?? text;
-              return School(instituteCode: code, name: name, city: '');
-            })
-            .where((s) => s.instituteCode.isNotEmpty)
-            .toList();
-      }
-    } catch (e) {
-      log("ERROR: FilcAPI.searchSchoolsFromKreta: $e");
     }
     return null;
   }

@@ -556,10 +556,14 @@ class KretaClient {
           loginUser.refreshToken = res["refresh_token"];
         }
         final stored = TokenLog.fingerprint(loginUser.refreshToken);
-        _database.store.storeUser(loginUser).then(
-            (_) => TokenLog.add("mentve", {"rt": stored}),
-            onError: (Object e) => TokenLog.add(
-                "mentes-hiba", {"rt": stored, "hiba": e.runtimeType}));
+        // Signed out while the refresh was running: storing would bring the
+        // account back.
+        if (_user.getUsers().any((u) => u.id == loginUser.id)) {
+          _database.store.storeUser(loginUser).then(
+              (_) => TokenLog.add("mentve", {"rt": stored}),
+              onError: (Object e) => TokenLog.add(
+                  "mentes-hiba", {"rt": stored, "hiba": e.runtimeType}));
+        }
         _user.refresh();
         if (res.containsKey("id_token")) {
           idToken = res["id_token"];
@@ -577,21 +581,56 @@ class KretaClient {
     // return null;
   }
 
-  Future<void> logout() async {
-    User? loginUser = _user.user;
-    if (loginUser == null) return;
+  /// Ends [account]'s login at KRÉTA too, not only on this phone: revokes its
+  /// refresh token. Call it after the account was taken out of [UserProvider]
+  /// and before it is deleted from the database (the tokens are read there).
+  ///
+  /// Returns without waiting for KRÉTA, so signing out also works offline; the
+  /// token then simply stays valid until it expires.
+  Future<void> signOut(User account) async {
+    if (account.isDemo) return;
 
-    Map<String, String> headers = {
-      "content-type": "application/x-www-form-urlencoded",
+    // The next account must not go on with this one's token.
+    if (accessToken == account.accessToken) {
+      accessToken = null;
+      refreshToken = null;
+      idpApplicationCookie = null;
+    }
+
+    final refreshing = _refreshing[account.id];
+    final stored = await TokenVault.restore(account.id, {});
+    final tokens = {
+      account.refreshToken,
+      stored.row["refresh_token"]?.toString() ?? "",
     };
+    unawaited(() async {
+      // A refresh in flight would bring a new token after the revocation.
+      if (refreshing != null) {
+        await refreshing;
+        tokens.add(account.refreshToken);
+      }
+      for (final token in tokens.where((t) => t.isNotEmpty)) {
+        await _revoke(token);
+      }
+    }());
+  }
 
-    await postAPI(
-      KretaAPI.logout,
-      headers: headers,
-      body: User.logoutBody(
-        refreshToken: refreshToken!,
-      ),
-      json: false,
-    );
+  Future<void> _revoke(String token) async {
+    String status;
+    try {
+      final res = await client
+          .post(Uri.parse(KretaAPI.logout),
+              headers: {
+                "content-type": "application/x-www-form-urlencoded",
+                if (userAgent != null) "user-agent": userAgent!,
+              },
+              body: User.logoutBody(refreshToken: token))
+          .timeout(requestTimeout);
+      status = "${res.statusCode}";
+    } catch (e) {
+      status = "nincs-valasz(${e.runtimeType})";
+    }
+    TokenLog.add(
+        "kijelentkezes", {"rt": TokenLog.fingerprint(token), "http": status});
   }
 }

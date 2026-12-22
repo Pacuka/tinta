@@ -84,13 +84,22 @@ class MessageProvider with ChangeNotifier {
         .getAPI(KretaAPI.messages(messageType));
     if (messagesJson == null) throw "Cannot fetch Messages for User ${user.id}";
 
+    final known = {
+      for (final m
+          in await Provider.of<DatabaseProvider>(_context, listen: false)
+              .userQuery
+              .getMessages(userId: user.id))
+        m.id: m
+    };
+
     // Parse messages
     List<Message> messages = [];
     await Future.wait(List.generate(messagesJson.length, (index) {
       return () async {
         Map message = messagesJson.cast<Map>()[index];
         try {
-          Map? messageJson =
+          Map? messageJson = Message.reuseDetail(
+                  known[message["azonosito"]], message, type) ??
               await Provider.of<KretaClient>(_context, listen: false)
                   .getAPI(KretaAPI.message(message["azonosito"].toString()));
           if (messageJson != null) {

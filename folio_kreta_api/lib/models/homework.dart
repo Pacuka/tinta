@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:folio_kreta_api/models/attachment.dart';
 import 'package:folio_kreta_api/client/api.dart';
 
@@ -54,6 +55,21 @@ class Homework {
             .toList()
           ..sort(),
       ].join("\u0000");
+
+  /// Whether the [saved] detail can be kept instead of downloading it again,
+  /// judging by the [listed] item. Only for homework that is already past and
+  /// looks the same: the list may not show a new attachment, so anything still
+  /// due is always downloaded.
+  static bool savedIsCurrent(Map? saved, Map listed, {DateTime? now}) {
+    if (saved == null) return false;
+    final due = DateTime.tryParse("${listed["HataridoDatuma"]}")?.toLocal();
+    final today = DateUtils.dateOnly(now ?? DateTime.now());
+    if (due == null || !due.isBefore(today)) return false;
+    final text = "${listed["Szoveg"] ?? ""}".trim();
+    if (text.isEmpty) return false;
+    return signature({"Csatolmanyok": saved["Csatolmanyok"], ...listed}) ==
+        signature(saved);
+  }
 
   // Stored inside [json], so they survive the database like the rest.
   static const modifiedKey = "TintaModositva";
