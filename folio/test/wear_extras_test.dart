@@ -111,6 +111,14 @@ void main() {
     expect(asked.single.start.day, 16);
   });
 
+  test('a week that is over early also needs the next one', () async {
+    final asked = <Week>[];
+    await fetchNextWeekIfNeeded(
+        DateTime(2026, 11, 10, 15), (w) async => asked.add(w),
+        weekOver: true);
+    expect(asked.single.start.day, 16);
+  });
+
   test('failed next week keeps sync going', () async {
     await fetchNextWeekIfNeeded(
         DateTime(2026, 11, 13), (_) async => throw Exception('nincs net'));

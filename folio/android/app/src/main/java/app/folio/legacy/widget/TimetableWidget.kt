@@ -76,6 +76,7 @@ class TimetableWidget : AppWidgetProvider() {
         private const val PREFS = "tinta_widget"
         private const val KEY_LESSONS = "lessons"
         private const val KEY_COLORS = "colors"
+        private const val KEY_BREAKS = "breaks"
         private const val KEY_DAY = "day_" // + widget id: a lapozással kiválasztott nap
         private const val KEY_DAY_AT = "day_at_" // + widget id: mikor lapoztak
         private const val ACTION_DAY = "app.zan1456.folio.widget.DAY"
@@ -89,9 +90,11 @@ class TimetableWidget : AppWidgetProvider() {
         private const val SOON_MS = 60 * 60 * 1000L
 
         /** A Tinta hívja: elmenti az órarendet és frissít. */
-        fun save(context: Context, json: String) {
+        fun save(context: Context, json: String, breaks: String?) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putString(KEY_LESSONS, json).apply()
+                .putString(KEY_LESSONS, json)
+                .apply { if (breaks != null) putString(KEY_BREAKS, breaks) }
+                .apply()
             refresh(context)
         }
 
@@ -148,6 +151,10 @@ class TimetableWidget : AppWidgetProvider() {
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
 
+        /** Volt már szinkron: szünetben üres a lista, de nem kell megnyitni az appot. */
+        private fun hasTimetable(context: Context): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains(KEY_LESSONS)
+
         private fun load(context: Context): List<Lesson> {
             val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(KEY_LESSONS, null) ?: return emptyList()
@@ -167,6 +174,43 @@ class TimetableWidget : AppWidgetProvider() {
                 }.sortedBy { it.start }
             } catch (e: Exception) {
                 emptyList()
+            }
+        }
+
+        private fun loadBreaks(context: Context): List<SchoolBreak> {
+            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_BREAKS, null) ?: return emptyList()
+            return try {
+                val arr = JSONArray(raw)
+                (0 until arr.length()).map {
+                    val o = arr.getJSONObject(it)
+                    SchoolBreak(
+                        o.getString("title"), o.optString("emoji"),
+                        o.getLong("start"), o.getLong("end"), o.getLong("back"),
+                    )
+                }
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+
+        private fun nextMidnight(now: Long) = startOfDay(startOfDay(now) + 26 * 60 * 60 * 1000L)
+
+        private fun currentBreak(context: Context, main: Lesson?, now: Long): SchoolBreak? =
+            WidgetBreaks.shown(loadBreaks(context), main?.start, now, nextMidnight(now))
+
+        private fun until(b: SchoolBreak): String {
+            val last = date(startOfDay(b.end - DAY_MS / 2)).removeSuffix(".")
+            return if (b.end - b.start > DAY_MS * 3 / 2) "$last-ig" else "$last."
+        }
+
+        private fun left(b: SchoolBreak, now: Long): String {
+            val days = WidgetBreaks.daysLeft(b, startOfDay(now))
+            return when {
+                b.start > now -> if (b.start == nextMidnight(now)) "Holnap kezdődik" else "Hamarosan kezdődik"
+                days > 0 -> "Még $days nap"
+                b.end - b.start > DAY_MS * 3 / 2 -> "Ma az utolsó nap"
+                else -> "Ma nincs tanítás"
             }
         }
 
@@ -254,9 +298,19 @@ class TimetableWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, openIntent(context, "timetable"))
             val current = lessons.firstOrNull { now >= it.start && now < it.end }
             val main = current ?: lessons.firstOrNull { it.start > now }
+            val free = currentBreak(context, main, now)
+            if (free != null) {
+                views.setTextViewText(R.id.widget_subject, "${free.title} ${free.emoji}".trim())
+                views.setTextViewText(R.id.widget_detail, "${until(free)} · ${left(free, now).lowercase()}")
+                showTimer(views, R.id.widget_timer, null, null)
+                return
+            }
             if (main == null) {
                 views.setTextViewText(R.id.widget_subject, "Tinta")
-                views.setTextViewText(R.id.widget_detail, "Még nincs órarend")
+                views.setTextViewText(
+                    R.id.widget_detail,
+                    if (hasTimetable(context)) "Nincs közelgő óra" else "Még nincs órarend"
+                )
                 showTimer(views, R.id.widget_timer, null, null)
                 return
             }
@@ -309,10 +363,38 @@ class TimetableWidget : AppWidgetProvider() {
 
             val current = lessons.firstOrNull { now >= it.start && now < it.end }
             val main = current ?: lessons.firstOrNull { it.start > now }
+            val free = currentBreak(context, main, now)
+            if (free != null) {
+                views.setTextViewText(R.id.widget_label, free.title)
+                views.setTextViewText(R.id.widget_time, until(free))
+                views.setViewVisibility(R.id.widget_time, View.VISIBLE)
+                showTimer(views, R.id.widget_timer, null, null)
+                views.setViewVisibility(R.id.widget_empty, View.GONE)
+                views.setViewVisibility(R.id.widget_prev, View.GONE)
+                views.setViewVisibility(R.id.widget_next, View.GONE)
+                val row = RemoteViews(context.packageName, R.layout.widget_row_normal)
+                row.setTextViewText(R.id.row_index, free.emoji)
+                row.setTextViewText(R.id.row_time, "")
+                row.setTextViewText(R.id.row_subject, left(free, now))
+                row.setTextViewText(
+                    R.id.row_teacher,
+                    "Első tanítási nap: ${date(free.back)}, ${dayName(free.back).lowercase()}"
+                )
+                row.setViewVisibility(R.id.row_teacher, View.VISIBLE)
+                row.setViewVisibility(R.id.row_room, View.GONE)
+                paintRow(row, palette, R.layout.widget_row_normal)
+                views.addView(R.id.widget_rows, row)
+                return
+            }
             if (main == null) {
                 views.setTextViewText(R.id.widget_label, "Órarend")
                 views.setTextViewText(R.id.widget_time, "")
                 showTimer(views, R.id.widget_timer, null, null)
+                views.setTextViewText(
+                    R.id.widget_empty,
+                    if (hasTimetable(context)) "Nincs közelgő óra."
+                    else "Még nincs órarend. Nyisd meg a Tintát, és betöltődik."
+                )
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_prev, View.GONE)
                 views.setViewVisibility(R.id.widget_next, View.GONE)
@@ -416,7 +498,9 @@ class TimetableWidget : AppWidgetProvider() {
             // Lapozás után vissza kell állni a mai napra.
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val resets = ids.map { prefs.getLong(KEY_DAY_AT + it, 0L) + WidgetDays.KEEP_MS }
-            val next = (lessons.flatMap { listOf(it.start - SOON_MS, it.start, it.end) } + resets)
+            val next = (lessons.flatMap { listOf(it.start - SOON_MS, it.start, it.end) } + resets +
+                // A szünet napjai éjfélkor fogynak.
+                (if (loadBreaks(context).isEmpty()) emptyList() else listOf(nextMidnight(now))))
                 .filter { it > now }.minOrNull()
             if (ids.isEmpty() || next == null) {
                 am.cancel(pi)

@@ -231,7 +231,9 @@ class MainActivity : FlutterActivity(), MessageClient.OnMessageReceivedListener 
         widgetChannel!!.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "save" -> {
-                        TimetableWidget.save(this, call.argument<String>("json") ?: "[]")
+                        TimetableWidget.save(
+                            this, call.argument<String>("json") ?: "[]", call.argument<String>("breaks")
+                        )
                         result.success(null)
                     }
                     "colors" -> {

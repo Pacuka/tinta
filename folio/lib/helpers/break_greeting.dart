@@ -39,6 +39,13 @@ SchoolCalendarItem? breakAfter(List<SchoolCalendarItem> items, DateTime today) {
   return null;
 }
 
+String breakEmoji(String type) => switch (type) {
+      "teli_szunet" => "🎄",
+      "oszi_szunet" => "🍂",
+      "tavaszi_szunet" => "🌷",
+      _ => "🎉",
+    };
+
 class BreakGreeting {
   const BreakGreeting(this.key, this.title, this.body);
 
@@ -74,12 +81,7 @@ BreakGreeting? breakGreeting({
   final what = title.toLowerCase().endsWith("szünet")
       ? "${title.toLowerCase()}et"
       : "szünetet";
-  final emoji = switch (it.type) {
-    "teli_szunet" => "🎄",
-    "oszi_szunet" => "🍂",
-    "tavaszi_szunet" => "🌷",
-    _ => "🎉",
-  };
+  final emoji = breakEmoji(it.type);
   final name = (firstName ?? "").trim();
   final head = "Kellemes $what${name.isEmpty ? "" : ", $name"}! $emoji";
 

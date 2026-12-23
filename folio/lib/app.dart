@@ -292,14 +292,16 @@ class _AppState extends State<App> {
                   final Widget app0 = MediaQuery(
                     data: MediaQuery.of(context)
                         .copyWith(textScaler: textScaler),
-                    child: LargePopupArea(
-                      child: child ??
-                          const Scaffold(
-                            backgroundColor: Colors.red,
-                            body: Center(
-                                child: Text("Route error - child is null",
-                                    style: TextStyle(color: Colors.white))),
-                          ),
+                    child: LargeSnackBars(
+                      child: LargePopupArea(
+                        child: child ??
+                            const Scaffold(
+                              backgroundColor: Colors.red,
+                              body: Center(
+                                  child: Text("Route error - child is null",
+                                      style: TextStyle(color: Colors.white))),
+                            ),
+                      ),
                     ),
                   );
 

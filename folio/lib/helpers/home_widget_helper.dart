@@ -4,20 +4,51 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:folio/helpers/break_greeting.dart';
 import 'package:folio/helpers/update_notifier.dart';
+import 'package:folio_kreta_api/models/school_calendar.dart';
 
 /// Android home/lock screen timetable widget (TimetableWidget.kt).
 class HomeWidgetHelper {
   static const _channel = MethodChannel('app.zan1456.folio/home_widget');
 
-  /// [json] is the lesson list built by WearProvider.timetableJson.
-  static Future<void> save(String json) async {
+  /// [json] is the lesson list built by WearProvider.timetableJson, [breaks]
+  /// comes from [breaksJson]; null keeps the ones sent before.
+  static Future<void> save(String json, {String? breaks}) async {
     if (!Platform.isAndroid) return;
     try {
-      await _channel.invokeMethod('save', {'json': json});
+      await _channel.invokeMethod('save', {'json': json, 'breaks': breaks});
     } catch (e) {
       debugPrint('HomeWidgetHelper save error: $e');
     }
+  }
+
+  /// The days off from today on, shown instead of lessons.
+  static String breaksJson(List<SchoolCalendarItem> items, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    DateTime next(DateTime d) => DateTime(d.year, d.month, d.day + 1);
+    bool free(DateTime d) =>
+        d.weekday >= DateTime.saturday ||
+        items.any(
+            (i) => i.isFree && !d.isBefore(i.first) && !d.isAfter(i.last));
+    return jsonEncode([
+      for (final i in items)
+        if (i.isFree && !i.last.isBefore(today))
+          {
+            'title': i.title,
+            'emoji': breakEmoji(i.type),
+            'start': i.first.millisecondsSinceEpoch,
+            'end': next(i.last).millisecondsSinceEpoch,
+            'back': () {
+              var d = next(i.last);
+              while (free(d)) {
+                d = next(d);
+              }
+              return d.millisecondsSinceEpoch;
+            }(),
+          }
+    ]);
   }
 
   static String? _lastColors;

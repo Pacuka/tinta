@@ -82,12 +82,15 @@ String buildWearExtras({
   });
 }
 
-/// From Friday the watch's "next school day" is in next week.
-bool needsNextWeek(DateTime now) => now.weekday >= DateTime.friday;
+/// From Friday the watch's "next school day" is in next week. Also earlier,
+/// when no lesson is left this week ([weekOver], for example before a break).
+bool needsNextWeek(DateTime now, {bool weekOver = false}) =>
+    weekOver || now.weekday >= DateTime.friday;
 
 Future<void> fetchNextWeekIfNeeded(
-    DateTime now, Future<void> Function(Week week) fetch) async {
-  if (!needsNextWeek(now)) return;
+    DateTime now, Future<void> Function(Week week) fetch,
+    {bool weekOver = false}) async {
+  if (!needsNextWeek(now, weekOver: weekOver)) return;
   try {
     await fetch(Week.fromDate(now).next());
   } catch (e) {

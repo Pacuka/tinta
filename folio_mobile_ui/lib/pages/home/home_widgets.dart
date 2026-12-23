@@ -679,7 +679,9 @@ class TimetableTodayWidget extends StatelessWidget {
       iconColor: Colors.indigo,
       children: todayLessons.isEmpty
           ? [_emptyLabel(context)]
-          : todayLessons.take(6).map((l) {
+          : todayLessons.take(10).map((l) {
+              final cancelled = l.status?.name == "Elmaradt";
+              final dim = AppColors.of(context).text.withOpacity(0.5);
               return _TapRow(
                   onTap: () =>
                       TimetableLessonPopup.show(context: context, lesson: l),
@@ -701,14 +703,23 @@ class TimetableTodayWidget extends StatelessWidget {
                         ),
                         Expanded(
                           child: Text(
-                            l.name,
+                            l.subject.name.isEmpty
+                                ? l.name
+                                : l.subject.renamedTo ??
+                                    l.subject.name.capital(),
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13),
+                            style: cancelled
+                                ? TextStyle(
+                                    fontSize: 13,
+                                    color: dim,
+                                    decoration: TextDecoration.lineThrough,
+                                  )
+                                : const TextStyle(fontSize: 13),
                           ),
                         ),
-                        if (l.room.isNotEmpty)
+                        if (cancelled || l.room.isNotEmpty)
                           Text(
-                            l.room,
+                            cancelled ? _t('cancelled') : l.room,
                             style: TextStyle(
                               fontSize: 11,
                               color:

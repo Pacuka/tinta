@@ -83,7 +83,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif"
         android:paddingHorizontal="4dp"
-        android:text="Még nincs órarend. Nyisd meg a Tintát, és betöltöm."
+        android:text="Még nincs órarend. Nyisd meg a Tintát, és betöltődik."
         android:textColor="@color/widget_text_dim"
         android:textSize="14sp"
         android:visibility="gone" />

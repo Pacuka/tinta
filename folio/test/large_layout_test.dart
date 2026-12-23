@@ -88,6 +88,35 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('message bars: a small box on a tablet, wide on a phone',
+      (tester) async {
+    Future<double> barWidth(Size size) async {
+      await pump(
+          tester,
+          size,
+          LargeSnackBars(
+              child: Scaffold(
+                  key: UniqueKey(),
+                  body: Builder(
+                      builder: (c) => TextButton(
+                          onPressed: () => ScaffoldMessenger.of(c).showSnackBar(
+                              const SnackBar(
+                                  behavior: SnackBarBehavior.floating,
+                                  content: SizedBox(
+                                      key: Key('bar'), height: 20))),
+                          child: const Text('go'))))));
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      final w = tester.getSize(find.byKey(const Key('bar'))).width;
+      ScaffoldMessenger.of(tester.element(find.text('go'))).clearSnackBars();
+      await tester.pumpAndSettle();
+      return w;
+    }
+
+    expect(await barWidth(const Size(1280, 800)), lessThan(480));
+    expect(await barWidth(const Size(590, 900)), greaterThan(500));
+  });
+
   testWidgets('popups keep clear of the sidebar only while it is shown',
       (tester) async {
     late MediaQueryData mq;

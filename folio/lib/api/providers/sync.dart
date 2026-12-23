@@ -75,7 +75,10 @@ Future<void> _syncAll(BuildContext context) async {
     ]);
     if (context.mounted) {
       HomeWidgetHelper.save(Provider.of<WearProvider>(context, listen: false)
-          .timetableJson(context));
+          .timetableJson(context),
+          breaks: HomeWidgetHelper.breaksJson(
+              Provider.of<SchoolCalendarProvider>(context, listen: false)
+                  .items));
     }
     return Future.value();
   }
@@ -125,13 +128,20 @@ Future<void> _syncAll(BuildContext context) async {
 
   tasks = [
     syncStatus(Provider.of<GradeProvider>(context, listen: false).fetch()),
-    syncStatus(Provider.of<TimetableProvider>(context, listen: false)
-        .fetch(week: Week.current())),
-    // Needed by the watch's next school day, its failure changes nothing here.
-    syncStatus(fetchNextWeekIfNeeded(
-        DateTime.now(),
-        (week) => Provider.of<TimetableProvider>(context, listen: false)
-            .fetch(week: week))),
+    syncStatus(() async {
+      final timetable = Provider.of<TimetableProvider>(context, listen: false);
+      try {
+        await timetable.fetch(week: Week.current());
+      } finally {
+        // Needed by the widget's and the watch's next school day, its failure
+        // changes nothing here.
+        final now = DateTime.now();
+        final lessons = timetable.getWeek(Week.current()) ?? const [];
+        await fetchNextWeekIfNeeded(now, (week) => timetable.fetch(week: week),
+            weekOver: !lessons
+                .any((l) => l.subject.name.isNotEmpty && l.end.isAfter(now)));
+      }
+    }()),
     syncStatus(Provider.of<ExamProvider>(context, listen: false).fetch()),
     syncStatus(Provider.of<HomeworkProvider>(context, listen: false)
         .fetch(from: DateTime.now().subtract(const Duration(days: 30)))),
@@ -207,7 +217,10 @@ Future<void> _syncAll(BuildContext context) async {
     // Home/lock screen widget: today's and next lessons.
     try {
       HomeWidgetHelper.save(
-          Provider.of<WearProvider>(context, listen: false).timetableJson(context));
+          Provider.of<WearProvider>(context, listen: false).timetableJson(context),
+          breaks: HomeWidgetHelper.breaksJson(
+              Provider.of<SchoolCalendarProvider>(context, listen: false)
+                  .items));
     } catch (_) {}
     // Push fresh data to the paired WearOS watch (no-op if not paired/enabled)
     try {

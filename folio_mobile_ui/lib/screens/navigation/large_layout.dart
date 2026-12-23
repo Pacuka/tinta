@@ -356,3 +356,30 @@ class LargePopupArea extends StatelessWidget {
     );
   }
 }
+
+/// On a big screen the message bars are a small box in the middle; full width
+/// they covered the sidebar.
+class LargeSnackBars extends StatelessWidget {
+  const LargeSnackBars({super.key, required this.child});
+
+  static const width = 480.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // The same tree on both sides of a fold or a resize, so nothing restarts.
+    return Theme(
+      data: useLargeLayout(context)
+          ? theme.copyWith(
+              snackBarTheme: theme.snackBarTheme.copyWith(
+                behavior: SnackBarBehavior.floating,
+                width: width,
+              ),
+            )
+          : theme,
+      child: child,
+    );
+  }
+}
