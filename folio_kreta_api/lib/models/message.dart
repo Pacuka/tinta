@@ -48,7 +48,8 @@ class Message {
 
     MessageType? type = forceType;
     if (type == null) {
-      switch (json["tipus"]["kod"]) {
+      // Without a type it is inbox: throwing here would hide every message.
+      switch ((json["tipus"] ?? const {"kod": "BEERKEZETT"})["kod"]) {
         case "BEERKEZETT":
           type = MessageType.inbox;
           break;
@@ -72,14 +73,14 @@ class Message {
           ? DateTime.parse(message["kuldesDatum"]).toLocal()
           : DateTime(0),
       author: (message["feladoNev"] ?? "").trim(),
-      content: message["szoveg"].replaceAll("\r", "") ?? "",
+      content: (message["szoveg"] ?? "").replaceAll("\r", ""),
       subject: message["targy"] ?? "",
       type: type,
-      recipients: (message["cimzettLista"] as List)
+      recipients: (message["cimzettLista"] as List? ?? const [])
           .cast<Map>()
           .map((Map recipient) => Recipient.fromJson(recipient))
           .toList(),
-      attachments: (message["csatolmanyok"] as List)
+      attachments: (message["csatolmanyok"] as List? ?? const [])
           .cast<Map>()
           .map((Map attachment) => Attachment.fromJson(attachment))
           .toList(),

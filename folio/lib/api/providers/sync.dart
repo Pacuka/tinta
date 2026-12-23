@@ -153,10 +153,11 @@ Future<void> _syncAll(BuildContext context) async {
     // Sync student
     syncStatus(() async {
       if (user.user == null) return;
-      Map? studentJson = await Provider.of<KretaClient>(context, listen: false)
+      final studentJson = await Provider.of<KretaClient>(context, listen: false)
           .getAPI(KretaAPI.student(user.instituteCode!));
-      if (studentJson == null) return;
-      Student student = Student.fromJson(studentJson);
+      // An error answer must not overwrite the saved name and profile.
+      final student = Student.tryParse(studentJson);
+      if (student == null) return;
 
       user.user?.name = student.name;
       user.user?.student = student;

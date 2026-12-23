@@ -1301,7 +1301,7 @@ class _RoundingRow extends StatelessWidget {
               Icon(Icons.tune_rounded, size: 14, color: muted),
               const SizedBox(width: 4),
               Text(
-                'rounding_row'.fill([
+                'rounding_row'.i18n.fill([
                   custom ? '$value · ${'rounding_own'.i18n}' : value,
                 ]),
                 style: style,

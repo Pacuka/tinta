@@ -488,9 +488,14 @@ class _QsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    // Flutter breaks at a soft hyphen but draws no hyphen, so a narrow tile
+    // gets a real one.
+    final name = tile.title.replaceAll("\u00AD", "");
+    final shownName =
+        tile.wide ? name : tile.title.replaceAll("\u00AD", "-\n");
     return Semantics(
       button: true,
-      label: tile.badge > 0 ? "${tile.title} · ${tile.badge}" : tile.title,
+      label: tile.badge > 0 ? "$name · ${tile.badge}" : name,
       excludeSemantics: true,
       child: Material(
         color: cs.surfaceContainerHigh,
@@ -539,7 +544,7 @@ class _QsTile extends StatelessWidget {
               const SizedBox(width: 12.0),
               Expanded(
                 child: Text(
-                  tile.title,
+                  shownName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

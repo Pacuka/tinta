@@ -81,8 +81,16 @@ class _FSTimetableState extends State<FSTimetable> {
             const gap = 4.0;
             final rowH = (box.maxHeight - headerH) / rows.length;
             final colW = (box.maxWidth - numW) / days.length;
-            final showRoom = rowH >= 40.0;
             final nameSize = rowH >= 44.0 ? 13.5 : 12.0;
+            // What the text can use of a cell, and what it needs: a two-line
+            // subject with the room under it, or else the room beside it.
+            const padV = 2.0;
+            final innerH = rowH - gap - 2 * padV;
+            final scaler = MediaQuery.textScalerOf(context);
+            final nameLineH = scaler.scale(nameSize) * 1.15;
+            final roomLineH = scaler.scale(11.0) * 1.3;
+            final showRoom = innerH >= 2 * nameLineH + roomLineH;
+            final sideLines = innerH >= 2 * nameLineH ? 2 : 1;
 
             Widget header(List<Lesson> day) {
               final date = day.first.date;
@@ -142,12 +150,12 @@ class _FSTimetableState extends State<FSTimetable> {
                       ? null
                       : Border(left: BorderSide(color: color, width: 3.5)),
                 ),
-                padding: const EdgeInsets.fromLTRB(8.0, 4.0, 6.0, 4.0),
+                padding: const EdgeInsets.fromLTRB(8.0, padV, 6.0, padV),
                 child: !showRoom
                     // Short row: subject and room side by side.
                     ? Row(children: [
                         Expanded(child: _name(lsn, nameSize, isCurrent,
-                            isCancelled, scheme, text)),
+                            isCancelled, scheme, text, sideLines)),
                         if (lsn.room.trim().isNotEmpty) ...[
                           const SizedBox(width: 6.0),
                           ConstrainedBox(
@@ -171,7 +179,7 @@ class _FSTimetableState extends State<FSTimetable> {
                     Flexible(
                       child: Text(
                         lsn.subject.renamedTo ?? lsn.subject.name.capital(),
-                        maxLines: showRoom ? 2 : 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: nameSize,
@@ -189,7 +197,7 @@ class _FSTimetableState extends State<FSTimetable> {
                         ),
                       ),
                     ),
-                    if (showRoom && lsn.room.trim().isNotEmpty)
+                    if (lsn.room.trim().isNotEmpty)
                       Text(
                         lsn.substituteTeacher != null
                             ? "${lsn.room.trim()} · ${"substitution_note".i18n}"
@@ -198,6 +206,7 @@ class _FSTimetableState extends State<FSTimetable> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11.0,
+                          height: 1.3,
                           color: lsn.substituteTeacher != null
                               ? Colors.orange
                               : text.withValues(alpha: .5),
@@ -259,13 +268,14 @@ class _FSTimetableState extends State<FSTimetable> {
   }
 
   Widget _name(Lesson lsn, double size, bool isCurrent, bool isCancelled,
-          ColorScheme scheme, Color text) =>
+          ColorScheme scheme, Color text, int maxLines) =>
       Text(
         lsn.subject.renamedTo ?? lsn.subject.name.capital(),
-        maxLines: 1,
+        maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: size,
+          height: 1.15,
           fontWeight: FontWeight.w600,
           color: isCurrent
               ? scheme.onSecondaryContainer

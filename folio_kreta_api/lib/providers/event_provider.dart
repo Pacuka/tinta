@@ -42,7 +42,14 @@ class EventProvider with ChangeNotifier {
   Future<void> fetch() async {
     User? user = Provider.of<UserProvider>(_context, listen: false).user;
     if (user == null) throw "Cannot fetch Events for User null";
-    if (DemoData.isDemo(user.id)) return;
+    if (DemoData.isDemo(user.id)) {
+      // the demo has none: don't keep showing the previous account's
+      if (_events.isNotEmpty) {
+        _events = [];
+        notifyListeners();
+      }
+      return;
+    }
     String iss = user.instituteCode;
 
     List? eventsJson = await Provider.of<KretaClient>(_context, listen: false)

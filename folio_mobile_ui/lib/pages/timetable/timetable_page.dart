@@ -95,7 +95,12 @@ class TimetablePageState extends State<TimetablePage>
 
     // find the first day with upcoming lessons
     index = _controller.days!.indexWhere((day) => day.last.end.isAfter(date));
-    if (index == -1) index = 0; // fallback
+    if (index == -1) {
+      // nothing left this week: today if it has a tab, else the first day
+      index = max(
+          _controller.days!.indexWhere((d) => _sameDate(d.first.date, date)),
+          0);
+    }
 
     return index;
   }
@@ -474,7 +479,7 @@ class TimetablePageState extends State<TimetablePage>
                               ),
                               indicatorSize: TabBarIndicatorSize.tab,
                               indicatorPadding: const EdgeInsets.symmetric(
-                                  horizontal: 8.0, vertical: 6.0),
+                                  horizontal: 8.0),
                               indicator: BoxDecoration(
                                 color: Theme.of(context)
                                     .colorScheme

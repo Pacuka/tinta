@@ -132,6 +132,10 @@ class _AppState extends State<App> {
             onLessonsChanged: (lessons) {
       if (user.isDemo) return;
       CalendarSync.sync(settings, lessons);
+      // Renames and hidden lessons reach the home screen widget right away,
+      // not only after the next sync. Empty = nothing loaded yet: keep it.
+      final json = WearProvider.lessonsJson(lessons);
+      if (json != '[]') HomeWidgetHelper.save(json);
     });
     UpdateNotifier.attach(kreta: kreta, user: user, settings: settings);
     // Firebase build only: a push message triggers the same check as the

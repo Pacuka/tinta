@@ -314,28 +314,40 @@ class WearProvider with ChangeNotifier {
           Provider.of<HomeworkProvider>(ctx, listen: false).homework;
       final exams = Provider.of<ExamProvider>(ctx, listen: false).exams;
 
-      final today = DateTime.now();
-      final week = Week.fromDate(today);
-      // Send the full week so the watch can filter for the current day itself.
-      // This prevents stale "today-only" cache from showing wrong data next day.
-      // KRÉTA also returns non-teaching days (e.g. autumn break) as
-      // subject-less "lessons"; the watch would show them as "0. 0:00".
-      // Next week is only known from Friday, when the sync fetches it too.
-      final lessons = [
-        ...(timetable.lessons[week] ?? []).where((l) => l.subject.name.isNotEmpty),
-        ...(timetable.lessons[week.next()] ?? [])
-            .where((l) => l.subject.name.isNotEmpty),
-      ]..sort((a, b) => a.start.compareTo(b.start));
-
-      return jsonEncode(
-          lessons.map((l) => _lessonToWearJson(l, homeworks, exams)).toList());
+      return lessonsJson(timetable.lessons.values.expand((e) => e),
+          homeworks: homeworks, exams: exams);
     } catch (e) {
       if (kDebugMode) print('WearProvider: buildTimetableJson error: $e');
       return '[]';
     }
   }
 
-  Map<String, dynamic> _lessonToWearJson(
+  /// This and next week's lessons from [all], with the user's own names.
+  static String lessonsJson(
+    Iterable<Lesson> all, {
+    List<Homework> homeworks = const [],
+    List<Exam> exams = const [],
+    DateTime? now,
+  }) {
+    final week = Week.fromDate(now ?? DateTime.now());
+    final weeks = {week, week.next()};
+    // Send the full week so the watch can filter for the current day itself.
+    // This prevents stale "today-only" cache from showing wrong data next day.
+    // KRÉTA also returns non-teaching days (e.g. autumn break) as
+    // subject-less "lessons"; the watch would show them as "0. 0:00".
+    // Next week is only known from Friday, when the sync fetches it too.
+    final lessons = all
+        .where((l) =>
+            l.subject.name.isNotEmpty &&
+            weeks.contains(Week.fromDate(l.start)))
+        .toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
+
+    return jsonEncode(
+        lessons.map((l) => _lessonToWearJson(l, homeworks, exams)).toList());
+  }
+
+  static Map<String, dynamic> _lessonToWearJson(
       Lesson lesson, List<Homework> homeworks, List<Exam> exams) {
     String status = 'normal';
     if (lesson.status?.name == 'Elmaradt' ||

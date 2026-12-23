@@ -248,6 +248,9 @@ class SettingsScreenState extends State<SettingsScreen>
     await Provider.of<ExamProvider>(context, listen: false).convertBySettings();
     await Provider.of<HomeworkProvider>(context, listen: false)
         .convertBySettings();
+    // The watch shows the same names (no-op if not paired).
+    if (!mounted) return;
+    Provider.of<WearProvider>(context, listen: false).syncToWatch(context);
   }
 
   /// Shows a scrollable list of all subjects (from grades, timetable, exams,
@@ -3129,12 +3132,12 @@ class SettingsScreenState extends State<SettingsScreen>
                               color: AppColors.of(context)
                                   .text
                                   .withValues(alpha: on ? .95 : .25))),
-                      // No official class average: say where the line
-                      // comes from (DKT backup) or that there is none.
+                      // No official class average: say whether there is
+                      // a line anyway.
                       if (!official)
                         Text(
                             (available
-                                    ? "graph_class_avg_dkt"
+                                    ? "graph_class_avg_backup"
                                     : "graph_class_avg_none")
                                 .i18n,
                             style: TextStyle(

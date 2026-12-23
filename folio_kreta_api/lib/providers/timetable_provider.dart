@@ -128,6 +128,8 @@ class TimetableProvider with ChangeNotifier {
       lesson.teacher.renamedTo = renamedTeachers.isNotEmpty
           ? renamedTeachers[lesson.teacher.id]
           : null;
+      lesson.substituteTeacher?.renamedTo =
+          renamedTeachers[lesson.substituteTeacher?.id];
 
       lesson.subject.customRounding = customRoundings[lesson.subject.id];
     }

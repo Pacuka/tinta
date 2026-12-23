@@ -35,7 +35,7 @@ extension Localization on String {
           "welcome_title_1": "Ez a te kis otthonod",
           "welcome_text_1":
               "A nap nézetben mindent megtalálsz, amire éppen szükséged van: az órarended, a feladataid, a számonkéréseid és az olvasatlan üzeneteid, egy helyen.",
-          "welcome_title_2": "A romló tendenciádat tízféle képpen láthatod",
+          "welcome_title_2": "A romló tendenciádat tízféleképpen láthatod",
           "welcome_text_2":
               "Annyi statisztikát láthatsz, hogy a 8 általánosos matek nem lesz elég a kisilabizálására.",
           "welcome_title_3":

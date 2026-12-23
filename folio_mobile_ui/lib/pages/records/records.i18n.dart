@@ -20,7 +20,8 @@ extension RecordsLocalization on String {
           "kreta_notes": "Feljegyzések",
           "kreta_notes_empty": "Nincs feljegyzésed.",
           "certificates": "Félévi és év végi jegyek",
-          "certificates_short": "Bizonyítványjegyek",
+          // \u00AD: where a narrow Több tile may break the word
+          "certificates_short": "Bizonyítvány\u00ADjegyek",
           "endYear": "Év végi jegyek",
           "halfYear": "Félévi jegyek",
           "fourthQ": "4. negyedév",

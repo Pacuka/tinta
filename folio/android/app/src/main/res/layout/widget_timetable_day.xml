@@ -55,6 +55,26 @@
             android:textColor="@color/widget_accent"
             android:textSize="15sp"
             android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_prev"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:contentDescription="Előző nap"
+            android:scaleType="center"
+            android:src="@drawable/widget_prev"
+            android:tint="@color/widget_accent"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_next"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:contentDescription="Következő nap"
+            android:scaleType="center"
+            android:src="@drawable/widget_next"
+            android:tint="@color/widget_accent"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView

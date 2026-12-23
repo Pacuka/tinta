@@ -456,9 +456,12 @@ class UpdateNotifier {
         if (!state.add("messages", id)) continue;
         if (!settings.notificationsMessagesEnabled) continue;
         if (m["isElolvasva"] == true) continue;
+        // Sender and subject sit on the list item, or inside "uzenet".
+        final inner = m["uzenet"] is Map ? m["uzenet"] as Map : const {};
         notes.add(_Note(
-          nt("message", [m["uzenetFeladoNev"] ?? ""]).trim(),
-          "${m["uzenetTargy"] ?? ""}",
+          nt("message", [m["uzenetFeladoNev"] ?? inner["feladoNev"] ?? ""])
+              .trim(),
+          "${m["uzenetTargy"] ?? inner["targy"] ?? ""}",
           notificationPayload("message", id),
         ));
       }

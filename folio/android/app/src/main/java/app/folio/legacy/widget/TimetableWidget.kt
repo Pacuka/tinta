@@ -47,8 +47,15 @@ class TimetableWidget : AppWidgetProvider() {
         when (intent.action) {
             ACTION_TICK, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_DATE_CHANGED -> refresh(context)
+            ACTION_DAY -> chooseDay(context, intent)
             else -> super.onReceive(context, intent)
         }
+    }
+
+    override fun onDeleted(context: Context, ids: IntArray) {
+        val edit = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        for (id in ids) edit.remove(KEY_DAY + id).remove(KEY_DAY_AT + id)
+        edit.apply()
     }
 
     override fun onDisabled(context: Context) {
@@ -69,6 +76,10 @@ class TimetableWidget : AppWidgetProvider() {
         private const val PREFS = "tinta_widget"
         private const val KEY_LESSONS = "lessons"
         private const val KEY_COLORS = "colors"
+        private const val KEY_DAY = "day_" // + widget id: a lapozással kiválasztott nap
+        private const val KEY_DAY_AT = "day_at_" // + widget id: mikor lapoztak
+        private const val ACTION_DAY = "app.zan1456.folio.widget.DAY"
+        private const val EXTRA_DAY = "day"
         private const val ACTION_TICK = "app.zan1456.folio.widget.TICK"
 
         /** Mit nyisson meg az app: "timetable" vagy "lesson:<kezdés ms>". */
@@ -103,10 +114,39 @@ class TimetableWidget : AppWidgetProvider() {
             val lessons = load(context)
             val now = System.currentTimeMillis()
             for (id in ids) {
-                manager.updateAppWidget(id, build(context, lessons, now))
+                manager.updateAppWidget(id, build(context, lessons, now, id))
             }
-            scheduleNext(context, lessons, now, ids.isNotEmpty())
+            scheduleNext(context, lessons, now, ids)
         }
+
+        /** Lapozás: [EXTRA_DAY] a kért nap eleje, 0 = vissza a maira. */
+        private fun chooseDay(context: Context, intent: Intent) {
+            val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_DAY + id, intent.getLongExtra(EXTRA_DAY, 0L))
+                .putLong(KEY_DAY_AT + id, System.currentTimeMillis())
+                .apply()
+            refresh(context)
+        }
+
+        private fun dayIntent(context: Context, id: Int, day: Long): PendingIntent =
+            PendingIntent.getBroadcast(
+                context, 4345,
+                Intent(context, TimetableWidget::class.java)
+                    .setAction(ACTION_DAY)
+                    .setData(Uri.parse("tinta-widget://day/$id/$day"))
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                    .putExtra(EXTRA_DAY, day),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+        private fun startOfDay(ms: Long): Long = Calendar.getInstance().apply {
+            timeInMillis = ms
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
 
         private fun load(context: Context): List<Lesson> {
             val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -168,6 +208,8 @@ class TimetableWidget : AppWidgetProvider() {
                 views.setTextColor(R.id.widget_label, p.text)
                 views.setTextColor(R.id.widget_time, p.dim)
                 views.setTextColor(R.id.widget_empty, p.dim)
+                views.setInt(R.id.widget_prev, "setColorFilter", p.accent)
+                views.setInt(R.id.widget_next, "setColorFilter", p.accent)
             }
         }
 
@@ -184,17 +226,19 @@ class TimetableWidget : AppWidgetProvider() {
             row.setTextColor(R.id.row_room, p.accent)
         }
 
-        private fun build(context: Context, lessons: List<Lesson>, now: Long): RemoteViews {
+        private fun build(
+            context: Context, lessons: List<Lesson>, now: Long, widgetId: Int
+        ): RemoteViews {
             val palette = loadPalette(context)
             val small = RemoteViews(context.packageName, R.layout.widget_timetable_small)
             fillSmall(context, small, lessons, now)
             paintFrame(small, palette, small = true)
             val medium = RemoteViews(context.packageName, R.layout.widget_timetable_day)
-            fillList(context, medium, lessons, now, wholeDay = false, palette)
+            fillList(context, medium, lessons, now, wholeDay = false, palette, widgetId)
             paintFrame(medium, palette, small = false)
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return medium
             val day = RemoteViews(context.packageName, R.layout.widget_timetable_day)
-            fillList(context, day, lessons, now, wholeDay = true, palette)
+            fillList(context, day, lessons, now, wholeDay = true, palette, widgetId)
             paintFrame(day, palette, small = false)
             return RemoteViews(
                 mapOf(
@@ -258,7 +302,7 @@ class TimetableWidget : AppWidgetProvider() {
          */
         private fun fillList(
             context: Context, views: RemoteViews, lessons: List<Lesson>, now: Long, wholeDay: Boolean,
-            palette: Palette?,
+            palette: Palette?, widgetId: Int,
         ) {
             views.setOnClickPendingIntent(R.id.widget_root, openIntent(context, "timetable"))
             views.removeAllViews(R.id.widget_rows)
@@ -270,11 +314,16 @@ class TimetableWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_time, "")
                 showTimer(views, R.id.widget_timer, null, null)
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_prev, View.GONE)
+                views.setViewVisibility(R.id.widget_next, View.GONE)
                 return
             }
             views.setViewVisibility(R.id.widget_empty, View.GONE)
 
-            val dayLessons = lessons.filter { sameDay(it.start, main.start) }
+            val defaultDay = startOfDay(main.start)
+            val day = if (wholeDay) pager(context, views, lessons, defaultDay, now, widgetId) else defaultDay
+            val paged = day != defaultDay
+            val dayLessons = lessons.filter { sameDay(it.start, day) }
             val shown = if (wholeDay) {
                 dayLessons
             } else {
@@ -282,15 +331,15 @@ class TimetableWidget : AppWidgetProvider() {
             }
 
             val label = when {
-                wholeDay -> dayLabel(main.start, now)
+                wholeDay -> dayLabel(day, now)
                 main === current -> "Most"
                 sameDay(main.start, now) -> "Következő"
                 else -> dayLabel(main.start, now)
             }
             views.setTextViewText(R.id.widget_label, label)
-            val (target, format) = countdown(main, current, now)
+            val (target, format) = if (paged) null to null else countdown(main, current, now)
             showTimer(views, R.id.widget_timer, target, format, now)
-            views.setTextViewText(R.id.widget_time, date(main.start))
+            views.setTextViewText(R.id.widget_time, date(day))
             views.setViewVisibility(R.id.widget_time, if (target == null) View.VISIBLE else View.GONE)
 
             for (l in shown) {
@@ -320,6 +369,34 @@ class TimetableWidget : AppWidgetProvider() {
             }
         }
 
+        /** A nyilak bekötése; a mutatandó nap elejét adja vissza. */
+        private fun pager(
+            context: Context, views: RemoteViews, lessons: List<Lesson>, defaultDay: Long,
+            now: Long, widgetId: Int,
+        ): Long {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val days = lessons.map { startOfDay(it.start) }.distinct()
+            val day = WidgetDays.shown(
+                days, defaultDay, prefs.getLong(KEY_DAY + widgetId, 0L),
+                prefs.getLong(KEY_DAY_AT + widgetId, 0L), now
+            )
+            for ((view, target) in listOf(
+                R.id.widget_prev to WidgetDays.previous(days, day),
+                R.id.widget_next to WidgetDays.next(days, day),
+            )) {
+                views.setViewVisibility(view, if (days.size < 2) View.GONE else View.VISIBLE)
+                // A szélén halvány, és ugyanott marad: ha eltűnne, a koppintás az appot nyitná meg.
+                views.setInt(view, "setImageAlpha", if (target == null) 70 else 255)
+                views.setOnClickPendingIntent(view, dayIntent(context, widgetId, target ?: day))
+            }
+            // A nap nevére koppintva vissza a maira.
+            views.setOnClickPendingIntent(
+                R.id.widget_label,
+                if (day != defaultDay) dayIntent(context, widgetId, 0L) else openIntent(context, "timetable")
+            )
+            return day
+        }
+
         private fun title(l: Lesson): String {
             val name = if (l.index > 0) "${l.index}. ${l.subject}" else l.subject
             return if (l.status == "cancelled") "$name (elmarad)" else name
@@ -332,13 +409,16 @@ class TimetableWidget : AppWidgetProvider() {
         }
 
         /** Következő ébresztés: a legközelebbi óra eleje vagy vége. */
-        private fun scheduleNext(context: Context, lessons: List<Lesson>, now: Long, active: Boolean) {
+        private fun scheduleNext(context: Context, lessons: List<Lesson>, now: Long, ids: IntArray) {
             val am = alarmManager(context)
             val pi = tickIntent(context)
             // Az óra előtti egy órában a "x perc múlva" visszaszámlálás is bekapcsol.
-            val next = lessons.flatMap { listOf(it.start - SOON_MS, it.start, it.end) }
+            // Lapozás után vissza kell állni a mai napra.
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val resets = ids.map { prefs.getLong(KEY_DAY_AT + it, 0L) + WidgetDays.KEEP_MS }
+            val next = (lessons.flatMap { listOf(it.start - SOON_MS, it.start, it.end) } + resets)
                 .filter { it > now }.minOrNull()
-            if (!active || next == null) {
+            if (ids.isEmpty() || next == null) {
                 am.cancel(pi)
                 return
             }

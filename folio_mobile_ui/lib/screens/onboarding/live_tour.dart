@@ -59,14 +59,28 @@ class LiveTour {
         targets: ["profile"]),
   ];
 
-  static final Map<String, GlobalKey> _targets = {};
+  /// The mounted targets per id, the newest last.
+  static final Map<String, List<GlobalKey>> _targets = {};
 
   /// Marks [child] as a spotlight target of the tour (a plain wrapper
   /// otherwise).
+  ///
+  /// Each place has its own key. One shared key froze the app (ANR) when a
+  /// second home page came up while the old one was still there (adding a
+  /// user: the new page pushed over the old one): the key's subtree jumped
+  /// between the two pages on every layout.
   static Widget target(String id, Widget child) =>
-      KeyedSubtree(key: _targets.putIfAbsent(id, GlobalKey.new), child: child);
+      _TourTarget(id: id, child: child);
 
-  static GlobalKey? targetKey(String id) => _targets[id];
+  /// The newest mounted target for [id] (the page on top).
+  static GlobalKey? targetKey(String id) {
+    final keys = _targets[id];
+    if (keys == null) return null;
+    for (final k in keys.reversed) {
+      if (k.currentContext != null) return k;
+    }
+    return null;
+  }
 
   static void start({bool demo = false}) {
     LiveTour.demo = demo;
@@ -651,4 +665,44 @@ class _HoleClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(_HoleClipper old) =>
       old.hole != hole || old.radius != radius;
+}
+
+
+class _TourTarget extends StatefulWidget {
+  const _TourTarget({required this.id, required this.child});
+
+  final String id;
+  final Widget child;
+
+  @override
+  State<_TourTarget> createState() => _TourTargetState();
+}
+
+class _TourTargetState extends State<_TourTarget> {
+  final _key = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    (LiveTour._targets[widget.id] ??= []).add(_key);
+  }
+
+  @override
+  void didUpdateWidget(_TourTarget old) {
+    super.didUpdateWidget(old);
+    if (old.id != widget.id) {
+      LiveTour._targets[old.id]?.remove(_key);
+      (LiveTour._targets[widget.id] ??= []).add(_key);
+    }
+  }
+
+  @override
+  void dispose() {
+    LiveTour._targets[widget.id]?.remove(_key);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      KeyedSubtree(key: _key, child: widget.child);
 }

@@ -44,6 +44,13 @@ class Student {
     this.json,
   });
 
+  /// Null when [json] is not a profile, e.g. an error answer of the server.
+  static Student? tryParse(dynamic json) {
+    if (json is! Map) return null;
+    final student = Student.fromJson(json);
+    return student.name.isEmpty ? null : student;
+  }
+
   factory Student.fromJson(Map json) {
     List<String> parents = [];
 

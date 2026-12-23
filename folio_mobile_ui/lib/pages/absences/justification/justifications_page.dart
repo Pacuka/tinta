@@ -132,7 +132,14 @@ class _JustificationsPageState extends State<JustificationsPage> {
       ]);
     }
     if (cases.cases.isEmpty) {
-      return ListView(children: [Empty(subtitle: "no_justifications".i18n)]);
+      // Closed ones may exist, they are just not listed.
+      return ListView(children: [
+        Empty(
+            subtitle: (cases.includeClosed
+                    ? "no_justifications"
+                    : "no_open_justifications")
+                .i18n)
+      ]);
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20.0, 8.0, 20.0, 100.0),

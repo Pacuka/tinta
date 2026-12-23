@@ -131,7 +131,7 @@ extension ProfileLocalization on String {
           "oopsie": "Hoppá!",
           "session_expired":
               "A munkamenet lejárt. Kérlek, jelentkezz be újra.",
-          "grade_streak": "Jegy sorozat",
+          "grade_streak": "Jegysorozat",
           "grade_streak_subtitle": "%s ötös egymás után",
           "grade_streak_days": "%s napon át",
           "account": "Fiók",

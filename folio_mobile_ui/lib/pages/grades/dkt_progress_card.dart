@@ -25,6 +25,10 @@ class DktProgress {
   /// that, so "0/45" would look like nothing was done. Hidden at 0.
   bool get showHw => hwAll > 0 && hwDone > 0;
 
+  /// The demo account's card (made-up numbers).
+  static const demo = DktProgress(
+      level: 3, points: 240, toNext: 60, rank: 2, hwDone: 18, hwAll: 21);
+
   bool get isEmpty => level <= 0 && !showHw;
 
   static int _i(dynamic m, String k) =>
@@ -61,8 +65,14 @@ class _DktProgressCardState extends State<DktProgressCard> {
 
   Future<void> _load() async {
     final user = Provider.of<UserProvider>(context, listen: false).user;
-    if (user == null || user.role != Role.student || user.isDemo) return;
+    if (user == null || user.role != Role.student) return;
     if (!_asked.add(user.id)) return;
+    if (user.isDemo) {
+      // made-up numbers, so the demo shows the card too
+      _cache[user.id] = DktProgress.demo;
+      if (mounted) setState(() {});
+      return;
+    }
     final kreta = Provider.of<KretaClient>(context, listen: false);
     final base = "${BaseKreta.kreta(user.instituteCode)}/dktapi/intezmenyek/tanulok";
     final h = <String, String>{"X-version": "2"};

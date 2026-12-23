@@ -293,9 +293,9 @@ class ProfileScreenState extends State<ProfileScreen>
           if (user.user != null && iss.isNotEmpty) {
             final studentJson =
                 await kretaClient.getAPI(KretaAPI.student(iss));
-            if (studentJson != null) {
-              user.user!.student =
-                  Student.fromJson(Map.from(studentJson as Map));
+            final student = Student.tryParse(studentJson);
+            if (student != null) {
+              user.user!.student = student;
               Provider.of<DatabaseProvider>(context, listen: false)
                   .store
                   .storeUser(user.user!);
@@ -618,8 +618,8 @@ Container(
                           const SizedBox(width: 8.0),
                           Text(
                             streak.days > 1
-                                ? "${"grade_streak_subtitle".fill([streak.fives])} · ${"grade_streak_days".fill([streak.days])}"
-                                : "grade_streak_subtitle".fill([streak.fives]),
+                                ? "${"grade_streak_subtitle".i18n.fill([streak.fives])} · ${"grade_streak_days".i18n.fill([streak.days])}"
+                                : "grade_streak_subtitle".i18n.fill([streak.fives]),
                             style: TextStyle(
                               fontSize: 13.0,
                               fontWeight: FontWeight.w600,

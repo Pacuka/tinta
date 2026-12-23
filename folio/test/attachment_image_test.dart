@@ -17,7 +17,7 @@ void main() {
     for (final name in ['a.jpg', 'FOTO.JPG', 'Kep.Jpeg', 'b.PNG']) {
       expect(HomeworkAttachment(id: '1', name: name).isImage, isTrue);
       expect(
-          Attachment(id: 1, name: name, kretaFilePath: '').isImage, isTrue);
+          Attachment(id: '1', name: name, kretaFilePath: '').isImage, isTrue);
     }
     expect(HomeworkAttachment(id: '1', name: 'lap.pdf').isImage, isFalse);
   });

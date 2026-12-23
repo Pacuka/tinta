@@ -208,6 +208,8 @@ class HomeworkPopup extends StatelessWidget {
                               spacing: 6.0,
                               runSpacing: 6.0,
                               children: [
+                                // KRÉTA may leave the entry time out
+                                if (homework.date.year != 0)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 5.5, vertical: 3.0),

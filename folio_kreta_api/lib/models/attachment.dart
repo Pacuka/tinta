@@ -9,7 +9,7 @@ bool isImageName(String name) {
 
 class Attachment {
   Map? json;
-  int id;
+  String id; // only used in the download address
   PlatformFile? file;
   String name;
   String? fileId;
@@ -26,13 +26,13 @@ class Attachment {
 
   factory Attachment.fromJson(Map json) {
     return Attachment(
-      id: json["azonosito"],
+      id: json["azonosito"].toString(),
       name: (json["fajlNev"] ?? "attachment").trim(),
       kretaFilePath: json["utvonal"] ?? "",
       json: json,
     );
   }
 
-  String get downloadUrl => KretaAPI.downloadAttachment(id.toString());
+  String get downloadUrl => KretaAPI.downloadAttachment(id);
   bool get isImage => isImageName(name);
 }
