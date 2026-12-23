@@ -22,6 +22,10 @@ class SheetScrollView extends StatefulWidget {
 class _SheetScrollViewState extends State<SheetScrollView> {
   bool _closing = false;
 
+  /// The finger went down while the content was at its top. Only then does a
+  /// flick close: flicking back up a long text must not close the sheet.
+  bool _fromTop = false;
+
   void _close() {
     _closing = true;
     Navigator.of(context).maybePop();
@@ -30,6 +34,10 @@ class _SheetScrollViewState extends State<SheetScrollView> {
   bool _onScroll(ScrollNotification n) {
     if (_closing || n.depth != 0) return false;
     final sheet = SheetDragScope.of(context);
+
+    if (n is ScrollStartNotification && n.dragDetails != null) {
+      _fromTop = n.metrics.pixels <= n.metrics.minScrollExtent;
+    }
 
     if (sheet == null) {
       // No handle on the sheet: close after a pull past the top.
@@ -42,7 +50,9 @@ class _SheetScrollViewState extends State<SheetScrollView> {
       return false;
     }
 
-    final height = context.size?.height ?? 600.0;
+    // the whole sheet (with what stands beside this body, and the keyboard's
+    // room), or it would run ahead of the finger
+    final height = SheetDragScope.heightOf(context) ?? 600.0;
     if (n is OverscrollNotification &&
         n.dragDetails != null &&
         n.overscroll < 0) {
@@ -60,7 +70,7 @@ class _SheetScrollViewState extends State<SheetScrollView> {
           .correctPixels(n.metrics.minScrollExtent);
     } else if (n is ScrollEndNotification && sheet.value < 1.0) {
       final speed = n.dragDetails?.velocity.pixelsPerSecond.dy ?? 0.0;
-      if (speed > 700.0 || sheet.value < 0.7) {
+      if ((_fromTop && speed > 700.0) || sheet.value < 0.7) {
         _close();
       } else {
         sheet.forward();
@@ -104,4 +114,15 @@ class _NoTopBouncePhysics extends TintaScrollPhysics {
     }
     return super.applyBoundaryConditions(position, value);
   }
+
+  // Let go while pulling down at the top: nothing to roll on, so the scroll
+  // ends right here, with the finger's speed. A started roll would end
+  // without it, and a quick flick sprang back instead of closing (iPhone
+  // tester, 2026-12-23).
+  @override
+  Simulation? createBallisticSimulation(
+          ScrollMetrics position, double velocity) =>
+      velocity <= 0 && position.pixels <= position.minScrollExtent
+          ? null
+          : super.createBallisticSimulation(position, velocity);
 }

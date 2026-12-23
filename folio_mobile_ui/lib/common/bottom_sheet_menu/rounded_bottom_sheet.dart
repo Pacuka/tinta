@@ -251,8 +251,8 @@ Future<T?> showDraggableModalSheet<T>(
   bool rootNavigator = true,
 }) async {
   // Our own controller, so the body can drive the sheet's position.
-  final controller = BottomSheet.createAnimationController(
-      Navigator.of(context, rootNavigator: rootNavigator));
+  final controller = _SheetController(
+      vsync: Navigator.of(context, rootNavigator: rootNavigator));
   try {
     return await showModalBottomSheet<T>(
       useSafeArea: false,
@@ -263,6 +263,9 @@ Future<T?> showDraggableModalSheet<T>(
       useRootNavigator: rootNavigator,
       isScrollControlled: true,
       transitionAnimationController: controller,
+      // the easing is in the controller (see there)
+      sheetAnimationStyle: const AnimationStyle(
+          curve: Curves.linear, reverseCurve: Curves.linear),
       builder: (context) =>
           SheetDragScope(controller: controller, child: builder(context)),
     );
@@ -286,6 +289,32 @@ Future<T?> showDraggableModalSheet<T>(
   }
 }
 
+/// Opens and closes with the usual easing and times of a Material sheet, but
+/// its value is the sheet's real position (1 open, 0 closed). Flutter eases
+/// the position after the value instead, so a finger moving the value by 10%
+/// moved the sheet by 0.5%: it seemed stuck (iPhone tester, 2026-12-23).
+class _SheetController extends AnimationController {
+  _SheetController({required super.vsync})
+      : super(
+          duration: const Duration(milliseconds: 250),
+          reverseDuration: const Duration(milliseconds: 200),
+        );
+
+  static const _curve = Easing.legacyDecelerate;
+
+  @override
+  TickerFuture forward({double? from}) {
+    if (from != null) value = from;
+    return animateTo(1.0, curve: _curve);
+  }
+
+  @override
+  TickerFuture reverse({double? from}) {
+    if (from != null) value = from;
+    return animateBack(0.0, curve: _curve.flipped);
+  }
+}
+
 /// The open/close animation of the sheet around it, for a scrolling body
 /// that moves the sheet itself (see SheetScrollView).
 class SheetDragScope extends InheritedWidget {
@@ -297,6 +326,12 @@ class SheetDragScope extends InheritedWidget {
   static AnimationController? of(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<SheetDragScope>()
       ?.controller;
+
+  /// Height of the whole sheet. Not during build.
+  static double? heightOf(BuildContext context) => context
+      .getElementForInheritedWidgetOfExactType<SheetDragScope>()
+      ?.size
+      ?.height;
 
   @override
   bool updateShouldNotify(SheetDragScope oldWidget) =>

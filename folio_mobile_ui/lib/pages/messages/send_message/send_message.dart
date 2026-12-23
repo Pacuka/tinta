@@ -2,11 +2,11 @@
 
 import 'dart:math' show max, min;
 
-import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/theme/colors/utils.dart';
 import 'package:folio/theme/glass.dart';
@@ -14,6 +14,7 @@ import 'package:folio/utils/presentation.dart';
 import 'package:folio_kreta_api/models/message.dart';
 import 'package:folio_kreta_api/providers/message_provider.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
+import 'package:folio_mobile_ui/common/bottom_sheet_menu/sheet_scroll_view.dart';
 import 'package:folio_mobile_ui/common/custom_snack_bar.dart';
 import 'package:folio_mobile_ui/common/round_border_icon.dart';
 import 'package:folio_mobile_ui/pages/absences/justification/attachments.dart';
@@ -29,13 +30,8 @@ class SendMessageSheet extends StatefulWidget {
 
   static void show(BuildContext context, List<SendRecipient> recipients,
           {Message? replyTo}) =>
-      showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: const Color(0x00000000),
-        elevation: 0,
-        isDismissible: true,
-        useRootNavigator: true,
-        isScrollControlled: true,
+      showDraggableModalSheet<void>(
+        context,
         builder: (ctx) => Padding(
           padding:
               EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
@@ -61,6 +57,12 @@ class SendMessageSheetState extends State<SendMessageSheet> {
   final _attachments = AttachmentController();
   bool _sending = false;
 
+  /// Text of a closed, unsent message, until the app is closed: the sheet is
+  /// easy to pull down by accident. Per account and per answered message.
+  static final Map<String, ({String subject, String text})> _drafts = {};
+  late final String _draftKey;
+  bool _sent = false;
+
   List<SendRecipient> selectedRecipients = [];
   late List<SendRecipient> _available;
 
@@ -71,10 +73,21 @@ class SendMessageSheetState extends State<SendMessageSheet> {
     final replyTo = widget.replyTo;
     if (replyTo != null)
       _subjectController.text = replySubject(replyTo.subject);
+    final account = Provider.of<UserProvider>(context, listen: false).id;
+    _draftKey = '$account/${replyTo?.id ?? 'new'}';
+    final draft = _drafts.remove(_draftKey);
+    if (draft != null) {
+      _subjectController.text = draft.subject;
+      _messageController.text = draft.text;
+    }
   }
 
   @override
   void dispose() {
+    if (!_sent && _messageController.text.trim().isNotEmpty) {
+      _drafts[_draftKey] =
+          (subject: _subjectController.text, text: _messageController.text);
+    }
     _subjectController.dispose();
     _messageController.dispose();
     _attachments.dispose();
@@ -223,8 +236,7 @@ class SendMessageSheetState extends State<SendMessageSheet> {
             // as tall as the content, up to the limit above
             Column(mainAxisSize: MainAxisSize.min, children: [
               Flexible(
-                child: SingleChildScrollView(
-                  physics: const TintaScrollPhysics(),
+                child: SheetScrollView(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 18.0),
                     child: Column(
@@ -506,6 +518,10 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                                 );
                               } catch (_) {
                                 res = 'send_failed';
+                              }
+                              if (res == 'successfully_sent') {
+                                _sent = true;
+                                _drafts.remove(_draftKey);
                               }
                               if (!mounted) return;
                               setState(() => _sending = false);

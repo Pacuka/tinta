@@ -164,6 +164,16 @@ void main() {
     expect(tester.getTopLeft(find.byType(HomeworkPopup)).dy, top);
   });
 
+  testWidgets('homework popup: a quick flick down at the top closes it',
+      (tester) async {
+    await _open(tester,
+        (ctx) => HomeworkPopup(homework: _homework(long), outsideContext: ctx));
+    // short, but fast: far less than what a slow pull needs
+    await tester.fling(find.byType(HomeworkPopup), const Offset(0, 90), 1500);
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeworkPopup), findsNothing);
+  });
+
   testWidgets('homework popup: pulling down mid-text only scrolls back',
       (tester) async {
     await _open(tester,
@@ -171,6 +181,17 @@ void main() {
     await tester.drag(find.byType(HomeworkPopup), const Offset(0, -500));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(HomeworkPopup), const Offset(0, 200));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeworkPopup), findsOneWidget);
+  });
+
+  testWidgets('homework popup: flicking back up a long text keeps it open',
+      (tester) async {
+    await _open(tester,
+        (ctx) => HomeworkPopup(homework: _homework(long), outsideContext: ctx));
+    await tester.drag(find.byType(HomeworkPopup), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    await tester.fling(find.byType(HomeworkPopup), const Offset(0, 200), 2000);
     await tester.pumpAndSettle();
     expect(find.byType(HomeworkPopup), findsOneWidget);
   });
