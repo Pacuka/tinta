@@ -23,7 +23,7 @@ class Config {
   /// --dart-define=KRETA_CLIENT_VERSION=x.y.z; the default is not updated
   /// automatically (see ugyved/tinta-firebase-es-verzio-allapot-*.md).
   static const kretaAppVersion =
-      String.fromEnvironment("KRETA_CLIENT_VERSION", defaultValue: "5.18.0");
+      String.fromEnvironment("KRETA_CLIENT_VERSION", defaultValue: "5.21.0");
 
   static String? _deviceUserAgent;
 
