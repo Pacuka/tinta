@@ -33,6 +33,15 @@ Ez az eddigi legnagyobb frissítésünk! Végre tableten is kényelmesen haszná
 - Ha egy órára nem jársz, hosszan nyomva elrejtheted. Az **Elrejtés minden héten** lehetőséggel ez a változtatás a következő hetekben is érvényes marad. Később bármikor visszaállíthatod.
 - Az órarendedet a telefonod naptárába is exportálhatod a Beállítások › Általános menüpontban. A Tinta külön naptárat hoz létre, a meglévő eseményeidhez nem nyúl.
 
+## Okosóra
+
+- Teljesen új a **Tinta-számlap**: középen az idő és az aktuális órád, körülötte az akku, a lépéseid és az, hogy mennyi van még az órából. Samsung-órán a pulzus és az időjárás is megjelenik.
+- 11 kész sablonból választhatsz, vagy összeállíthatod a sajátodat, akár átmenetes színekkel. A hátteret, az ívek vastagságát és az idő betűjét is átállíthatod.
+- A lépés, a pulzus és az időjárás helyére más adatot is tehetsz.
+- Az órás alkalmazásban már a hét többi napjának órarendjét is megnézheted a nap neve melletti nyilakkal.
+
+*A számlap mostantól csak digitális, a mutatós változat kikerült belőle. A telefonról nem frissül magától, a `tinta-szamlap-1.9.0.apk` fájlt külön kell az órára telepíteni.*
+
 ## Házi
 
 - A kezdőlapon külön **Házi** fülön követheted a még hátralévő feladatokat.

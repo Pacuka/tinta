@@ -2,7 +2,7 @@ name: folio_wear
 description: "Tinta Wear OS companion app – unofficial e-KRÉTA client for Wear OS"
 publish_to: "none"
 
-version: 1.8.2+16
+version: 1.9.0+2100
 
 environment:
   sdk: ^3.6.0

@@ -1,0 +1,11 @@
+• Tablet: új elrendezés fekvő módban
+• Üzenetek: Válasz gomb, diákfiókból is, ha az iskola engedi
+• Osztály- és évfolyamátlag diákfiókkal
+• Házi kipipálása, óra elrejtése, tömör órarend
+• Szünetszámláló a kezdőlapon és a widgeten
+• Gyermekek oldal több gyermekes családoknak
+• Saját téma, jegyszínek, mentés és visszaállítás
+• Okosóra: új számlap, heti órarend
+• Gyorsabb indulás és sok javítás
+
+Boldog karácsonyt! 🎄
