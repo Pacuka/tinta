@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -149,17 +150,9 @@ class MoreMenu extends StatelessWidget {
 
           // Action cards: all pages NOT in the navbar
           Builder(builder: (context) {
-            const allPages = [
-              "home",
-              "grades",
-              "timetable",
-              "messages",
-              "absences",
-              "notes"
-            ];
             final navbarOrder = settings.navbarOrder;
             final morePages =
-                allPages.where((p) => !navbarOrder.contains(p)).toList();
+                _allPages.where((p) => !navbarOrder.contains(p)).toList();
             if (morePages.isEmpty) return const SizedBox.shrink();
 
             // Split into rows of max 3
@@ -214,93 +207,26 @@ class MoreMenu extends StatelessWidget {
           // Android 16 quick-settings style: long titles get a full row,
           // the rest are half tiles side by side.
           Builder(builder: (context) {
-            final info = Provider.of<SchoolInfoProvider>(context);
-            final programs = Provider.of<ProgramEventProvider>(context);
-            final masters = info.classMasters;
-            final open = info.open(DateTime.now()).length;
-            final pending = programs.pendingCount(DateTime.now());
-            void push(Widget page) {
-              performHapticFeedback(settings.vibrate);
-              Navigator.of(context).pop();
-              Navigator.of(outsideContext, rootNavigator: true)
-                  .push(moreMenuRoute(page));
-            }
-
-            final allTiles = <_MenuTile>[
-              // Parents with two or more children: overview of all of them
-              if (ChildrenPage.shown(user))
+            final tiles = [
+              for (final e in moreMenuEntries(context))
                 _MenuTile(
-                    id: "children",
-                    Icons.family_restroom_rounded,
-                    "children".i18n,
-                    () => push(const ChildrenPage())),
-              // Parents only (KRÉTA denies students), when there are some
-              if (user.user?.role == Role.parent &&
-                  Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
-                _MenuTile(
-                    id: "consulting",
-                    Icons.event_available_rounded,
-                    consultingTitle,
-                    () => push(const ConsultingPage())),
-              if (masters.isNotEmpty)
-                _MenuTile(
-                  id: "class_master",
-                  Icons.person_pin_rounded,
-                  "$classMasterTitle: ${Presentation.on ? Presentation.teacherPlaceholder : masters.map((m) => m.name).join(", ")}",
+                  id: e.id,
+                  e.icon,
+                  e.fullTitle ?? e.title,
                   () {
                     performHapticFeedback(settings.vibrate);
-                    showClassMasterSheet(context, masters);
+                    final page = e.page;
+                    if (page == null) {
+                      e.open!(context);
+                      return;
+                    }
+                    Navigator.of(context).pop();
+                    Navigator.of(outsideContext, rootNavigator: true)
+                        .push(moreMenuRoute(page));
                   },
-                  wide: true,
+                  wide: e.fullTitle != null,
+                  badge: e.badge,
                 ),
-              // Only while there is a questionnaire round
-              if (info.round?.items.isNotEmpty ?? false)
-                _MenuTile(
-                    id: "questionnaires",
-                    Icons.rate_review_rounded,
-                    questionnairesShortTitle,
-                    () => push(const QuestionnairesPage()),
-                    badge: open),
-              // LÉP / NÉP, only when there are programmes
-              if (programs.events.isNotEmpty)
-                _MenuTile(
-                    id: "programs",
-                    Icons.theater_comedy_rounded,
-                    programsShortTitle,
-                    () => push(const ProgramsPage()),
-                    badge: pending),
-              // KRÉTA notes (szaktanári, intők…), only when there are some
-              if (KretaNotesPage.shown(context))
-                _MenuTile(
-                    id: "kreta_notes",
-                    Icons.sticky_note_2_rounded,
-                    recordsText("kreta_notes"),
-                    () => push(const KretaNotesPage())),
-              // Half-year / final grades, once the school has given any
-              if (CertificatesPage.shown(context))
-                _MenuTile(
-                    id: "certificates",
-                    Icons.workspace_premium_rounded,
-                    recordsText("certificates_short"),
-                    () => push(const CertificatesPage())),
-              _MenuTile(
-                  id: "school_calendar",
-                  Icons.calendar_month_rounded,
-                  schoolCalendarTitle,
-                  () => push(const SchoolCalendarPage())),
-              _MenuTile(
-                  id: "settings",
-                  Icons.settings_rounded,
-                  "settings".i18n,
-                  () => push(const SettingsScreen())),
-            ];
-
-            // The user's order and hidden tiles (Beállítások › Menüsor).
-            final cfg = settings.moreTiles;
-            final byId = {for (final t in allTiles) t.id: t};
-            final tiles = [
-              for (final id in cfg.sort(byId.keys.toList()))
-                if (!cfg.isHidden(id)) byId[id]!,
             ];
 
             // Pair the half tiles; a half tile left alone fills its row.
@@ -344,6 +270,107 @@ class MoreMenu extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One entry of the "Több" menu, shared with the tablet's sidebar.
+class MoreEntry {
+  const MoreEntry(this.id, this.icon, this.title,
+      {this.page, this.open, this.fullTitle, this.badge = 0});
+
+  /// Stable key for the user's order / hidden list ([MoreTilesConfig]).
+  final String id;
+  final IconData icon;
+  final String title;
+
+  /// The page it opens, or [open] for the ones that show a sheet.
+  final Widget? page;
+  final void Function(BuildContext context)? open;
+
+  /// Longer text for a full-width tile.
+  final String? fullTitle;
+  final int badge;
+}
+
+/// Pages that are not in the user's bottom bar.
+List<MoreEntry> moreMenuPages(BuildContext context) {
+  final order = Provider.of<SettingsProvider>(context).navbarOrder;
+  return [
+    for (final p in _allPages)
+      if (!order.contains(p))
+        MoreEntry(p, _pageIcon(p), p.i18n,
+            page: _mainPages.contains(p) ? null : _buildPage(p)),
+  ];
+}
+
+const _allPages = [
+  "home",
+  "grades",
+  "timetable",
+  "messages",
+  "absences",
+  "notes"
+];
+const _mainPages = ["home", "grades", "timetable"];
+
+/// The other entries, in the user's order, without the ones they hid
+/// (Beállítások › Menüsor).
+List<MoreEntry> moreMenuEntries(BuildContext context) {
+  final user = Provider.of<UserProvider>(context);
+  final info = Provider.of<SchoolInfoProvider>(context);
+  final programs = Provider.of<ProgramEventProvider>(context);
+  final masters = info.classMasters;
+  final all = <MoreEntry>[
+    // Parents with two or more children: overview of all of them
+    if (ChildrenPage.shown(user))
+      MoreEntry("children", Icons.family_restroom_rounded, "children".i18n,
+          page: const ChildrenPage()),
+    // Parents only (KRÉTA denies students), when there are some
+    if (user.user?.role == Role.parent &&
+        Provider.of<ConsultingProvider>(context).hours.isNotEmpty)
+      MoreEntry("consulting", Icons.event_available_rounded, consultingTitle,
+          page: const ConsultingPage()),
+    if (masters.isNotEmpty)
+      MoreEntry(
+        "class_master",
+        Icons.person_pin_rounded,
+        classMasterTitle,
+        fullTitle:
+            "$classMasterTitle: ${Presentation.on ? Presentation.teacherPlaceholder : masters.map((m) => m.name).join(", ")}",
+        open: (context) => showClassMasterSheet(context, masters),
+      ),
+    // Only while there is a questionnaire round
+    if (info.round?.items.isNotEmpty ?? false)
+      MoreEntry("questionnaires", Icons.rate_review_rounded,
+          questionnairesShortTitle,
+          page: const QuestionnairesPage(),
+          badge: info.open(DateTime.now()).length),
+    // LÉP / NÉP, only when there are programmes
+    if (programs.events.isNotEmpty)
+      MoreEntry("programs", Icons.theater_comedy_rounded, programsShortTitle,
+          page: const ProgramsPage(),
+          badge: programs.pendingCount(DateTime.now())),
+    // KRÉTA notes (szaktanári, intők…), only when there are some
+    if (KretaNotesPage.shown(context))
+      MoreEntry("kreta_notes", Icons.sticky_note_2_rounded,
+          recordsText("kreta_notes"),
+          page: const KretaNotesPage()),
+    // Half-year / final grades, once the school has given any
+    if (CertificatesPage.shown(context))
+      MoreEntry("certificates", Icons.workspace_premium_rounded,
+          recordsText("certificates_short"),
+          page: const CertificatesPage()),
+    MoreEntry("school_calendar", Icons.calendar_month_rounded,
+        schoolCalendarTitle,
+        page: const SchoolCalendarPage()),
+    MoreEntry("settings", Icons.settings_rounded, "settings".i18n,
+        page: const SettingsScreen()),
+  ];
+  final cfg = Provider.of<SettingsProvider>(context).moreTiles;
+  final byId = {for (final e in all) e.id: e};
+  return [
+    for (final id in cfg.sort(byId.keys.toList()))
+      if (!cfg.isHidden(id)) byId[id]!,
+  ];
 }
 
 IconData _pageIcon(String page) {
@@ -578,8 +605,10 @@ Route<T> moreMenuRoute<T>(Widget page) =>
         ? _KeepBarPageRoute<T>(
             // solid base: some pages paint a see-through background
             builder: (context) => ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor, child: page))
-        : _MoreMenuPageRoute<T>(builder: (_) => page);
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: PhoneColumn(child: page)))
+        : _MoreMenuPageRoute<T>(
+            builder: (_) => PhoneColumn(child: page));
 
 class _KeepBarPageRoute<T> extends _MoreMenuPageRoute<T> {
   _KeepBarPageRoute({required super.builder});

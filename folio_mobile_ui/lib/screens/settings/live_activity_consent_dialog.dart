@@ -1,3 +1,4 @@
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +14,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
     final settings = Provider.of<SettingsProvider>(context, listen: false);
     await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
-        builder: (context) => const LiveActivityConsentDialog(),
+        builder: (context) => const PhoneColumn(child: LiveActivityConsentDialog()),
       ),
     );
     // Closed without a button (iPhone swipe back, Android back): that is a
@@ -174,7 +175,7 @@ class LiveActivityConsentDialog extends StatelessWidget {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) =>
-                                  const LiveActivityPrivacyPolicyScreen(),
+                                  const PhoneColumn(child: LiveActivityPrivacyPolicyScreen()),
                             ),
                           );
                         },

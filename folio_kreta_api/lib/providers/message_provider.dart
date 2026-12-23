@@ -321,15 +321,14 @@ class MessageProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // send message
+  // send message; [replyTo]: answers that message, [recipients] stay empty
   Future<String?> sendMessage({
-    required List<SendRecipient> recipients,
+    List<SendRecipient> recipients = const [],
+    Message? replyTo,
     String subject = "Nincs tárgy",
     required String messageText,
     List<UploadedFile> attachments = const [],
   }) async {
-    List<Object> recipientList = [];
-
     User? user = Provider.of<UserProvider>(_context, listen: false).user;
     if (user == null) throw "Cannot send Message as User null";
 
@@ -347,10 +346,8 @@ class MessageProvider with ChangeNotifier {
     //     }
     //   });
     // }
-    recipientList.addAll(recipients.map((e) => e.kretaJson));
-
-    Map body = {
-      "cimzettLista": recipientList,
+    final body = {
+      ...messageTarget(recipients, replyTo),
       "csatolmanyok": [for (final f in attachments) messageAttachmentJson(f)],
       "azonosito": (Random().nextInt(10000) + 10000),
       "feladoNev": user.senderName,
@@ -358,7 +355,6 @@ class MessageProvider with ChangeNotifier {
       "kuldesDatum": DateTime.now().toIso8601String(),
       "targy": subject,
       "szoveg": messageText,
-      // "elozoUzenetAzonosito": 0,
     };
 
     Map<String, String> headers = {
@@ -379,6 +375,27 @@ class MessageProvider with ChangeNotifier {
   }
 }
 
+
+/// Who a sent message goes to. A received message does not say its sender's id,
+/// so a reply has no recipients, only the id of the answered message (its own
+/// one, not that of the mailbox item) and KRÉTA addresses it.
+Map<String, Object> messageTarget(
+        List<SendRecipient> recipients, Message? replyTo) =>
+    {
+      "cimzettLista": [
+        if (replyTo == null)
+          for (final r in recipients) r.kretaJson
+      ],
+      if (replyTo != null) "elozoUzenetAzonosito": replyTo.messageId,
+    };
+
+/// Subject of a reply: one "Re:" however long the exchange is, and KRÉTA's
+/// 100 character limit.
+String replySubject(String subject) {
+  final s = subject.trim();
+  final re = RegExp(r'^re:', caseSensitive: false).hasMatch(s) ? s : "Re: $s";
+  return re.length > 100 ? re.substring(0, 100) : re;
+}
 
 /// Maps KRÉTA's answer to a message send onto the UI result codes.
 /// [status] null means no answer at all (network error, timeout).

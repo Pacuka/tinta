@@ -1,3 +1,4 @@
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio_kreta_api/models/grade.dart';
 import 'package:folio_mobile_ui/common/panel/panel.dart';
@@ -17,7 +18,7 @@ class CertificationView extends StatelessWidget {
           {required BuildContext context, required GradeType gradeType}) =>
       Navigator.of(context, rootNavigator: true).push(CupertinoPageRoute(
           builder: (context) =>
-              CertificationView(grades, gradeType: gradeType)));
+              PhoneColumn(child: CertificationView(grades, gradeType: gradeType))));
 
   @override
   Widget build(BuildContext context) {

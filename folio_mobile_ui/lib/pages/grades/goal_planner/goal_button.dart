@@ -1,3 +1,4 @@
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/api/providers/database_provider.dart';
@@ -51,7 +52,7 @@ class _GoalButtonState extends State<GoalButton> {
 
   Future<void> _openState() async {
     await Navigator.of(context).push(CupertinoPageRoute(
-        builder: (_) => GoalStateScreen(subject: widget.subject)));
+        builder: (_) => PhoneColumn(child: GoalStateScreen(subject: widget.subject))));
     await _refresh(); // a célt ott törölni is lehet
   }
 

@@ -1,3 +1,5 @@
+import 'package:folio/theme/glass.dart';
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_kreta_api/client/api.dart';
@@ -73,7 +75,7 @@ class _JustificationDetailPageState extends State<JustificationDetailPage> {
     final detail = _detail;
     if (detail == null) return;
     final sent = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => _RectificationPage(detail: detail)));
+        MaterialPageRoute(builder: (_) => PhoneColumn(child: _RectificationPage(detail: detail))));
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text("rectification_sent".i18n)));
@@ -294,6 +296,7 @@ class _Card extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
+          border: Border.fromBorderSide(glassHairline(context)),
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
         ),

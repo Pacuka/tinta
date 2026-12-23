@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/ui/widgets/grade/grade_tile.dart';
@@ -48,6 +49,7 @@ class CertificatesPage extends StatelessWidget {
       children.add(recordSectionHeader(context, type.name.i18n));
       children.add(Container(
         decoration: BoxDecoration(
+          border: Border.fromBorderSide(glassHairline(context)),
           color: scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(20.0),
         ),

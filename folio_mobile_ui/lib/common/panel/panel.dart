@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ class Panel extends StatelessWidget {
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
+              border: isTransparent ? null : Border.fromBorderSide(glassHairline(context)),
               borderRadius: BorderRadius.circular(24.0),
               color: isTransparent
                   ? Colors.transparent

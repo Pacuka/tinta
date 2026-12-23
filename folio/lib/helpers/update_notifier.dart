@@ -1,3 +1,4 @@
+import 'package:folio/helpers/family_accounts.dart';
 import 'package:folio/helpers/break_greeting.dart';
 import 'package:folio_kreta_api/models/school_calendar.dart';
 import 'package:folio/helpers/token_log.dart';
@@ -257,12 +258,12 @@ class UpdateNotifier {
       SettingsProvider settings) async {
     if (!settings.notificationsEnabled) return;
     final users = userProvider.getUsers();
-    final multi = users.where((u) => !u.isDemo).length > 1;
+    final real = users.where((u) => !u.isDemo).toList();
     final lessons = <Lesson>[];
 
     Future<void> one(KretaClient k, UserProvider p) async {
       try {
-        lessons.addAll(await _check(k, p, settings, multi: multi));
+        lessons.addAll(await _check(k, p, settings, accounts: real));
       } catch (e) {
         // one child's error must not stop the others
         // ignore: avoid_print
@@ -353,9 +354,10 @@ class UpdateNotifier {
   static String shortName(User u) => u.shortName;
 
   /// Checks one account; returns its lessons for [_scheduleNextCheck].
+  /// [accounts]: every login on the phone.
   static Future<List<Lesson>> _check(
       KretaClient kreta, UserProvider userProvider, SettingsProvider settings,
-      {bool multi = false}) async {
+      {List<User> accounts = const []}) async {
     final user = userProvider.user;
     if (user == null || user.accessToken.trim().isEmpty) return const [];
 
@@ -366,6 +368,7 @@ class UpdateNotifier {
     final iss = user.instituteCode;
     final state = await NotifyState.load(user.id);
     final notes = <_Note>[];
+    final messages = <_Note>[]; // the login's own, not the child's
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
@@ -458,7 +461,7 @@ class UpdateNotifier {
         if (m["isElolvasva"] == true) continue;
         // Sender and subject sit on the list item, or inside "uzenet".
         final inner = m["uzenet"] is Map ? m["uzenet"] as Map : const {};
-        notes.add(_Note(
+        messages.add(_Note(
           nt("message", [m["uzenetFeladoNev"] ?? inner["feladoNev"] ?? ""])
               .trim(),
           "${m["uzenetTargy"] ?? inner["targy"] ?? ""}",
@@ -537,12 +540,21 @@ class UpdateNotifier {
     }
 
     if (!state.firstRun) {
-      await _show(multi
-          ? notes
-              .map((n) => _Note("${shortName(user)} · ${n.title}", n.body,
+      // Two parents of one child: the child's news come from one login only
+      // (the other just remembers them), the messages from both.
+      final show = [
+        if (speaksForChild(user, accounts, selectedId: settings.lastAccountId))
+          ...notes,
+        ...messages,
+      ];
+      await _show(accounts.length > 1
+          ? show
+              .map((n) => _Note(
+                  "${withHint(shortName(user), user, accounts)} · ${n.title}",
+                  n.body,
                   withAccount(n.payload ?? "", user.id)))
               .toList()
-          : notes);
+          : show);
     }
     await state.save();
     return lessons;

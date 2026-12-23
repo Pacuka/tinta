@@ -41,4 +41,28 @@ void main() {
     expect(find.byType(ShaderMask), findsNothing);
     expect(find.byKey(const Key('art')), findsOneWidget);
   });
+
+  testWidgets('wide sheet: the art stays above the text, phones unchanged',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<double> heightAt(double width) async {
+      tester.view.physicalSize = Size(width, 1000);
+      await tester.pumpWidget(_app(
+          AccentColor.kobalt,
+          (context) => Align(
+                alignment: Alignment.topLeft,
+                child: KeyedSubtree(
+                  key: const Key('sheet'),
+                  child: popupArtFade(context,
+                      stops: _stops,
+                      child: SizedBox(width: width, height: width * 174 / 375)),
+                ),
+              )));
+      return tester.getSize(find.byKey(const Key('sheet'))).height;
+    }
+
+    expect(await heightAt(720), 200);
+    expect(await heightAt(375), 174);
+  });
 }

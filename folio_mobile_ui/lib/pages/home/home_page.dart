@@ -1,6 +1,8 @@
 // ignore_for_file: dead_code
+import 'package:folio/helpers/family_accounts.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/models/user.dart';
+
 import 'dart:math';
 
 import 'package:google_fonts/google_fonts.dart';
@@ -27,6 +29,8 @@ import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/api/providers/status_provider.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:folio_kreta_api/models/week.dart';
+import 'package:folio_mobile_ui/pages/home/large_side_column.dart';
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
 import 'package:folio_mobile_ui/common/empty.dart';
 import 'package:folio_mobile_ui/common/filter_bar.dart';
@@ -40,13 +44,16 @@ import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
+
 import 'home_page.i18n.dart';
+
 import 'package:folio/ui/date_widget.dart';
 import 'package:folio/ui/filter/widgets.dart';
 import 'package:folio/ui/filter/list_motion.dart';
 import 'package:folio/ui/filter/sort.dart';
 import 'package:folio_mobile_ui/common/glass_backdrop.dart';
 import 'package:folio/theme/glass.dart';
+
 // import 'package:dropdown_button2/dropdown_button2.dart';
 
 class HomePage extends StatefulWidget {
@@ -92,10 +99,14 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     user = Provider.of<UserProvider>(context, listen: false);
     _liveCard = Provider.of<LiveCardProvider>(context, listen: false);
     _liveCardAnimation = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
 
-    _liveCardAnimation.animateTo(_liveCard.show ? 1.0 : 0.0,
-        duration: Duration.zero);
+    _liveCardAnimation.animateTo(
+      _liveCard.show ? 1.0 : 0.0,
+      duration: Duration.zero,
+    );
 
     listOrder = List.generate(pageCount, (index) => "$index");
 
@@ -121,7 +132,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     confettiAllowedToday().then((allowed) {
       if (!allowed || !mounted) return;
       setState(
-          () => _confettiController = ConfettiController(duration: duration));
+        () => _confettiController = ConfettiController(duration: duration),
+      );
       Future.delayed(const Duration(seconds: 1))
           .then((value) => mounted ? _confettiController?.play() : null);
     });
@@ -138,11 +150,25 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _hasLessonsToday(DateTime now) =>
       Provider.of<TimetableProvider>(context, listen: false)
           .getWeek(Week.current())
-          ?.any((l) =>
-              l.date.year == now.year &&
-              l.date.month == now.month &&
-              l.date.day == now.day) ??
+          ?.any(
+            (l) =>
+                l.date.year == now.year &&
+                l.date.month == now.month &&
+                l.date.day == now.day,
+          ) ??
       false;
+
+  /// Whose data a parent sees; the school or the parent too, when another
+  /// login shows the same name.
+  String _childLine() {
+    if (settings.presentationMode) return "János";
+    final u = user.user!;
+    final given = u.nickname.trim().isNotEmpty
+        ? u.nickname.trim()
+        : u.name.trim().split(RegExp(r"\s+")).skip(1).join(" ");
+    return withHint(
+        given.isEmpty ? u.displayName : given, u, user.getUsers());
+  }
 
   void setGreeting() {
     DateTime now = DateTime.now();
@@ -167,8 +193,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
       greeting = "happybirthday";
       final age = now.year - user.student!.birth.year;
       if (age > 0 && age < 100) {
-        greeting =
-            Localization("happybirthday_age".i18n).fill([age, firstName]);
+        greeting = Localization("happybirthday_age".i18n)
+            .fill([age, firstName]);
         customWelcome = true;
       }
       if (_hasLessonsToday(now)) greetingSub = "noschoolruin".i18n;
@@ -216,8 +242,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
   int _upcomingExamCount(BuildContext context) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    return Provider.of<ExamProvider>(context)
-        .exams
+    return Provider.of<ExamProvider>(context).exams
         .where((e) => !e.writeDate.isBefore(today))
         .length;
   }
@@ -226,8 +251,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
   int _openHomeworkCount(BuildContext context) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    return Provider.of<HomeworkProvider>(context)
-        .homework
+    return Provider.of<HomeworkProvider>(context).homework
         .where((h) => !h.deadline.isBefore(today))
         .length;
   }
@@ -235,30 +259,31 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
   // Only recent ones: old unread KRÉTA messages would keep the badge stuck.
   int _unreadMessageCount(BuildContext context) {
     final since = DateTime.now().subtract(const Duration(days: 30));
-    return Provider.of<MessageProvider>(context)
-        .messages
-        .where((m) =>
-            m.type == MessageType.inbox &&
-            !m.seen &&
-            !m.deleted &&
-            m.date.isAfter(since))
+    return Provider.of<MessageProvider>(context).messages
+        .where(
+          (m) =>
+              m.type == MessageType.inbox &&
+              !m.seen &&
+              !m.deleted &&
+              m.date.isAfter(since),
+        )
         .length;
   }
 
   // Ink line (Tinta's page signature) above the filter chips.
   PreferredSizeWidget _withInkStroke(FilterBar bar) => PreferredSize(
-        preferredSize:
-            Size.fromHeight(bar.preferredSize.height + _inkStrokeHeight),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const InkStroke(
-                padding: EdgeInsets.fromLTRB(24.0, 0, 24.0, 4.0),
-                motionKey: "home"),
-            LiveTour.target("home_feed", bar),
-          ],
+    preferredSize: Size.fromHeight(bar.preferredSize.height + _inkStrokeHeight),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const InkStroke(
+          padding: EdgeInsets.fromLTRB(24.0, 0, 24.0, 4.0),
+          motionKey: "home",
         ),
-      );
+        LiveTour.target("home_feed", bar),
+      ],
+    ),
+  );
   static const _inkStrokeHeight = 30.0;
 
   /// Filter chip with a small count badge (hidden when 0).
@@ -315,199 +340,218 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     }
 
     setGreeting();
-    return Scaffold(
-      body: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 12.0),
-            child: NestedScrollView(
+    return _withSideColumn(
+      context,
+      Scaffold(
+        body: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 12.0),
+              child: NestedScrollView(
                 physics: const TintaScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics()),
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
                 headerSliverBuilder: (context, _) => [
-                      AnimatedBuilder(
-                        animation: _liveCardAnimation,
-                        builder: (context, child) {
-                          final colorScheme = Theme.of(context).colorScheme;
-                          final Color greetingColor =
-                              Theme.of(context).textTheme.bodyMedium?.color ??
-                                  colorScheme.onSurface;
-                          final Color dateColor = AppColors.of(context)
-                              .text
-                              .withValues(alpha: 0.55);
+                  AnimatedBuilder(
+                    animation: _liveCardAnimation,
+                    builder: (context, child) {
+                      final colorScheme = Theme.of(context).colorScheme;
+                      final Color greetingColor =
+                          Theme.of(context).textTheme.bodyMedium?.color ??
+                          colorScheme.onSurface;
+                      final Color dateColor = AppColors.of(context).text
+                          .withValues(alpha: 0.55);
 
-                          return SliverAppBar(
-                            automaticallyImplyLeading: false,
-                            backgroundColor:
-                                Theme.of(context).scaffoldBackgroundColor,
-                            surfaceTintColor: Colors.transparent,
-                            scrolledUnderElevation: 0.0,
-                            shape: const RoundedRectangleBorder(),
-                            centerTitle: false,
-                            titleSpacing: 0.0,
-                            // several accounts: swipe the picture to switch
-                            actions: [
-                              LiveTour.target(
-                                  "profile", const AccountSwipeAvatar())
-                            ],
-                            // Welcome text
-                            title: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 24.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Long greetings shrink to one line.
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      greeting,
-                                      overflow: TextOverflow.fade,
-                                      textAlign: TextAlign.start,
-                                      style:
+                      return SliverAppBar(
+                        automaticallyImplyLeading: false,
+                        backgroundColor: Theme.of(context)
+                            .scaffoldBackgroundColor,
+                        surfaceTintColor: Colors.transparent,
+                        scrolledUnderElevation: 0.0,
+                        shape: const RoundedRectangleBorder(),
+                        centerTitle: false,
+                        titleSpacing: 0.0,
+                        // several accounts: swipe the picture to switch
+                        actions: [
+                          LiveTour.target(
+                            "profile",
+                            const AccountSwipeAvatar(),
+                          ),
+                        ],
+                        // Welcome text
+                        title: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Long greetings shrink to one line.
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  greeting,
+                                  overflow: TextOverflow.fade,
+                                  textAlign: TextAlign.start,
+                                  style:
+                                      Provider.of<SettingsProvider>(context)
+                                                  .fontFamily !=
+                                              '' &&
                                           Provider.of<SettingsProvider>(context)
-                                                          .fontFamily !=
-                                                      '' &&
-                                                  Provider.of<SettingsProvider>(
-                                                          context)
-                                                      .titleOnlyFont
-                                              ? GoogleFonts.getFont(
-                                                  Provider.of<SettingsProvider>(
-                                                          context)
-                                                      .fontFamily,
-                                                  textStyle: TextStyle(
-                                                    fontWeight: FontWeight.w800,
-                                                    fontSize: 24.0,
-                                                    color: greetingColor,
-                                                  ),
-                                                )
-                                              : TextStyle(
-                                                  fontWeight: FontWeight.w800,
-                                                  fontSize: 24.0,
-                                                  color: greetingColor,
-                                                ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2.0),
-                                  Text(
-                                    greetingSub ??
-                                        // Parents see whose data this is
-                                        (user.user?.role == Role.parent
-                                                ? "${user.user!.displayName.split(" ").skip(1).join(" ")} · "
-                                                : "") +
-                                            DateFormat('EEEE, MMM d',
-                                                    I18n.locale.countryCode)
-                                                .format(DateTime.now())
-                                                .capital() +
-                                            (I18n.locale.languageCode == "hu"
-                                                ? "."
-                                                : ""),
-                                    textAlign: TextAlign.start,
-                                    style: TextStyle(
-                                      fontSize: 14.0,
-                                      fontWeight: FontWeight.w500,
-                                      color: dateColor,
-                                    ),
-                                  ),
-                                ],
+                                              .titleOnlyFont
+                                      ? GoogleFonts.getFont(
+                                          Provider.of<SettingsProvider>(context)
+                                              .fontFamily,
+                                          textStyle: TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 24.0,
+                                            color: greetingColor,
+                                          ),
+                                        )
+                                      : TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 24.0,
+                                          color: greetingColor,
+                                        ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 2.0),
+                              Text(
+                                greetingSub ??
+                                    // Parents see whose data this is
+                                    (user.user?.role == Role.parent
+                                            ? "${_childLine()} · "
+                                            : "") +
+                                        DateFormat(
+                                          'EEEE, MMM d',
+                                          I18n.locale.countryCode,
+                                        ).format(DateTime.now()).capital() +
+                                        (I18n.locale.languageCode == "hu"
+                                            ? "."
+                                            : ""),
+                                textAlign: TextAlign.start,
+                                style: TextStyle(
+                                  fontSize: 14.0,
+                                  fontWeight: FontWeight.w500,
+                                  color: dateColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
 
-                            expandedHeight: _liveCardAnimation.value *
-                                (_liveCard.currentState == LiveCardState.morning
-                                    ? 270.0
-                                    : (_liveCard.currentState ==
-                                            LiveCardState.duringLesson
-                                        ? (_liveCard.currentLesson?.description
+                        expandedHeight:
+                            _liveCardAnimation.value *
+                            (_liveCard.currentState == LiveCardState.morning
+                                ? 270.0
+                                : (_liveCard.currentState ==
+                                          LiveCardState.duringLesson
+                                      ? (_liveCard
+                                                    .currentLesson
+                                                    ?.description
                                                     .isNotEmpty ==
                                                 true
                                             ? 292.0
                                             : 268.0)
-                                        : (_liveCard.currentState ==
+                                      : (_liveCard.currentState ==
                                                 LiveCardState.duringBreak
                                             ? 268.0
                                             : (_liveCard.currentState ==
-                                                    LiveCardState.summary
-                                                ? 260.0
-                                                : 184.0)))),
+                                                      LiveCardState.summary
+                                                  ? 260.0
+                                                  : 184.0)))),
 
-                            // Live Card
-                            flexibleSpace:
-                                Stack(fit: StackFit.expand, children: [
-                              // Üveg: frosted header, the list scrolls
-                              // under it blurred (page bg is transparent)
-                              if (isGlassTheme(context))
-                                const GlassHeaderFill(screenTop: 12.0),
-                              FlexibleSpaceBar(
-                                background: Container(
-                                  color:
-                                      Theme.of(context).scaffoldBackgroundColor,
-                                  child: Padding(
-                                    padding: EdgeInsets.only(
-                                      left: 24.0,
-                                      right: 24.0,
-                                      top: 32.0 +
-                                          MediaQuery.of(context).padding.top,
-                                      bottom: 48.0,
-                                    ),
-                                    child: Transform.scale(
-                                      scale: _liveCardAnimation.value,
-                                      child: Opacity(
-                                        opacity: _liveCardAnimation.value,
-                                        child: const LiveCard(),
-                                      ),
+                        // Live Card
+                        flexibleSpace: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // Üveg: frosted header, the list scrolls
+                            // under it blurred (page bg is transparent)
+                            if (isGlassTheme(context))
+                              const GlassHeaderFill(screenTop: 12.0),
+                            FlexibleSpaceBar(
+                              background: Container(
+                                color: Theme.of(context)
+                                    .scaffoldBackgroundColor,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    left: 24.0,
+                                    right: 24.0,
+                                    top:
+                                        32.0 +
+                                        MediaQuery.of(context).padding.top,
+                                    bottom: 48.0,
+                                  ),
+                                  child: Transform.scale(
+                                    scale: _liveCardAnimation.value,
+                                    child: Opacity(
+                                      opacity: _liveCardAnimation.value,
+                                      child: const LiveCard(),
                                     ),
                                   ),
                                 ),
                               ),
-                            ]),
-                            shadowColor: Colors.black,
-                            // Filter Bar
-                            bottom: _withInkStroke(FilterBar(
-                              items: [
-                                Tab(text: "All".i18n),
-                                Tab(text: "Grades".i18n),
-                                _countTab(context, "Exams".i18n,
-                                    _upcomingExamCount(context)),
-                                _countTab(context, "Homework".i18n,
-                                    _openHomeworkCount(context)),
-                                _countTab(context, "Messages".i18n,
-                                    _unreadMessageCount(context)),
-                                Tab(text: "Absences".i18n),
-                              ],
-                              controller: _tabController,
-                              disableFading: true,
-                              pillStyle: true,
-                              onTap: (i) async {
-                                performHapticFeedback(settings.vibrate);
-                                int selectedPage =
-                                    _pageController.page!.round();
+                            ),
+                          ],
+                        ),
+                        shadowColor: Colors.black,
+                        // Filter Bar
+                        bottom: _withInkStroke(
+                          FilterBar(
+                            items: [
+                              Tab(text: "All".i18n),
+                              Tab(text: "Grades".i18n),
+                              _countTab(
+                                context,
+                                "Exams".i18n,
+                                _upcomingExamCount(context),
+                              ),
+                              _countTab(
+                                context,
+                                "Homework".i18n,
+                                _openHomeworkCount(context),
+                              ),
+                              _countTab(
+                                context,
+                                "Messages".i18n,
+                                _unreadMessageCount(context),
+                              ),
+                              Tab(text: "Absences".i18n),
+                            ],
+                            controller: _tabController,
+                            disableFading: true,
+                            pillStyle: true,
+                            onTap: (i) async {
+                              performHapticFeedback(settings.vibrate);
+                              int selectedPage = _pageController.page!.round();
 
-                                if (i == selectedPage) return;
-                                if (_pageController.page?.roundToDouble() !=
-                                    _pageController.page) {
-                                  _pageController.animateToPage(i,
-                                      curve: Curves.easeIn,
-                                      duration: kTabScrollDuration);
-                                  return;
-                                }
+                              if (i == selectedPage) return;
+                              if (_pageController.page?.roundToDouble() !=
+                                  _pageController.page) {
+                                _pageController.animateToPage(
+                                  i,
+                                  curve: Curves.easeIn,
+                                  duration: kTabScrollDuration,
+                                );
+                                return;
+                              }
 
-                                // swap current page with target page
-                                setState(() {
-                                  _pageController.jumpToPage(i);
-                                  String currentList = listOrder[selectedPage];
-                                  listOrder[selectedPage] = listOrder[i];
-                                  listOrder[i] = currentList;
-                                });
-                              },
-                            )),
-                            pinned: true,
-                            floating: false,
-                            snap: false,
-                          );
-                        },
-                      ),
-                    ],
+                              // swap current page with target page
+                              setState(() {
+                                _pageController.jumpToPage(i);
+                                String currentList = listOrder[selectedPage];
+                                listOrder[selectedPage] = listOrder[i];
+                                listOrder[i] = currentList;
+                              });
+                            },
+                          ),
+                        ),
+                        pinned: true,
+                        floating: false,
+                        snap: false,
+                      );
+                    },
+                  ),
+                ],
                 body: Padding(
                   padding: const EdgeInsets.only(top: 4.0),
                   child: NotificationListener<ScrollNotification>(
@@ -546,13 +590,17 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                               List<DateWidget> dateWidgets;
                               try {
                                 dateWidgets = getFilterWidgetsNow(
-                                    homeFilters[index],
-                                    context: context);
+                                  homeFilters[index],
+                                  context: context,
+                                );
                               } catch (e, st) {
-                                FlutterError.reportError(FlutterErrorDetails(
+                                FlutterError.reportError(
+                                  FlutterErrorDetails(
                                     exception: e,
                                     stack: st,
-                                    library: 'home filters'));
+                                    library: 'home filters',
+                                  ),
+                                );
                                 dateWidgets = const [];
                               }
                               return Column(
@@ -560,12 +608,18 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                   if (index == 0 && updateProvider.available)
                                     Padding(
                                       padding: const EdgeInsets.fromLTRB(
-                                          24.0, 4.0, 24.0, 4.0),
+                                        24.0,
+                                        4.0,
+                                        24.0,
+                                        4.0,
+                                      ),
                                       child: UpdateTile(
                                         updateProvider.update!,
                                         padding: EdgeInsets.zero,
                                         onTap: () => UpdateDialog.show(
-                                            context, updateProvider.update!),
+                                          context,
+                                          updateProvider.update!,
+                                        ),
                                       ),
                                     ),
                                   Expanded(
@@ -575,18 +629,23 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                         items: [
                                           if (index == 0)
                                             const SizedBox(
-                                                key: Key("\$premium")),
-                                          ...sortDateWidgetsCached(context,
-                                              slot: homeFilters[index],
-                                              dateWidgets: dateWidgets,
-                                              padding: EdgeInsets.zero),
+                                              key: Key("\$premium"),
+                                            ),
+                                          ...sortDateWidgetsCached(
+                                            context,
+                                            slot: homeFilters[index],
+                                            dateWidgets: dateWidgets,
+                                            padding: EdgeInsets.zero,
+                                          ),
                                           if (dateWidgets.isEmpty)
                                             Padding(
                                               key: const Key("\$empty"),
                                               padding: const EdgeInsets.only(
-                                                  top: 48.0),
-                                              child:
-                                                  Empty(subtitle: "empty".i18n),
+                                                top: 48.0,
+                                              ),
+                                              child: Empty(
+                                                subtitle: "empty".i18n,
+                                              ),
                                             ),
                                         ],
                                         itemBuilder: filterItemBuilder,
@@ -597,12 +656,14 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                         areItemsTheSame: (a, b) =>
                                             a.key == b.key,
                                         physics: const TintaScrollPhysics(
-                                            parent:
-                                                AlwaysScrollableScrollPhysics()),
+                                          parent:
+                                              AlwaysScrollableScrollPhysics(),
+                                        ),
                                         padding: EdgeInsets.only(
                                           left: 24.0,
                                           right: 24.0,
-                                          bottom: MediaQuery.of(context)
+                                          bottom:
+                                              MediaQuery.of(context)
                                                   .padding
                                                   .bottom +
                                               8.0,
@@ -623,30 +684,33 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           return listOrder.indexOf(data);
                         },
                       ),
-                      physics: const PageScrollPhysics()
-                          .applyTo(const TintaScrollPhysics()),
+                      physics: const PageScrollPhysics().applyTo(
+                        const TintaScrollPhysics(),
+                      ),
                     ),
                   ),
-                )),
-          ),
-
-          // confetti 🎊
-          if (_confettiController != null)
-            Align(
-              alignment: Alignment.topCenter,
-              child: ConfettiWidget(
-                confettiController: _confettiController!,
-                blastDirectionality: BlastDirectionality.explosive,
-                emissionFrequency: 0.02,
-                numberOfParticles: 120,
-                maxBlastForce: 20,
-                minBlastForce: 10,
-                gravity: 0.3,
-                minimumSize: const Size(5, 5),
-                maximumSize: const Size(20, 20),
+                ),
               ),
             ),
-        ],
+
+            // confetti 🎊
+            if (_confettiController != null)
+              Align(
+                alignment: Alignment.topCenter,
+                child: ConfettiWidget(
+                  confettiController: _confettiController!,
+                  blastDirectionality: BlastDirectionality.explosive,
+                  emissionFrequency: 0.02,
+                  numberOfParticles: 120,
+                  maxBlastForce: 20,
+                  minBlastForce: 10,
+                  gravity: 0.3,
+                  minimumSize: const Size(5, 5),
+                  maximumSize: const Size(20, 20),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -723,8 +787,21 @@ String pickGreeting({
   }
   final day =
       DateTime.utc(now.year, now.month, now.day).millisecondsSinceEpoch ~/
-          86400000;
+      86400000;
   // mix day and account so neighbours get different texts
   final mixed = ((day * 2654435761) ^ (seed * 40503)) & 0x7fffffff;
   return pool[mixed % pool.length];
+}
+
+/// Tablet held sideways: the feed stays on the left, [LargeSideColumn] goes
+/// on the right.
+Widget _withSideColumn(BuildContext context, Widget page) {
+  if (!useTwoColumns(context)) return page;
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: page),
+      const LargeSideColumn(),
+    ],
+  );
 }

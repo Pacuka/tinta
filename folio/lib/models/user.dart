@@ -19,6 +19,12 @@ String parentFirstNameFromFullName(Object? fullName) {
       .where((p) => p.isNotEmpty && !p.endsWith('.'))
       .toList();
   if (parts.isEmpty) return '';
+  // Married name first: "Kissné Molnár Éva", "Nagy Jánosné Szabó Éva". The
+  // given names that end the same way do not count.
+  final married = parts.indexWhere((p) =>
+      p.toLowerCase().endsWith('né') &&
+      !const {'rené', 'irené'}.contains(p.toLowerCase()));
+  if (married >= 0 && parts.length - married >= 3) return parts[married + 2];
   return parts.length > 1 ? parts[1] : parts[0];
 }
 

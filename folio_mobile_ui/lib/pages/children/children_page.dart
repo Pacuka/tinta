@@ -1,3 +1,4 @@
+import 'package:folio/helpers/family_accounts.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/adaptive_icons.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
@@ -22,11 +23,11 @@ import 'children_page.i18n.dart';
 class ChildrenPage extends StatefulWidget {
   const ChildrenPage({super.key});
 
-  /// Parent accounts that get the overview (at least two of them).
-  static List<User> parentAccounts(UserProvider users) => users
-      .getUsers()
-      .where((u) => u.role == Role.parent && !u.isDemo)
-      .toList();
+  /// Parent accounts that get the overview (at least two of them), one per
+  /// child even when both parents are logged in.
+  static List<User> parentAccounts(UserProvider users) => onePerChild(
+      users.getUsers().where((u) => u.role == Role.parent && !u.isDemo),
+      selectedId: users.id);
 
   static bool shown(UserProvider users) => parentAccounts(users).length >= 2;
 
@@ -84,7 +85,9 @@ class _ChildrenPageState extends State<ChildrenPage> {
     final muted = TextStyle(color: cs.onSurfaceVariant, fontSize: 13);
 
     final cards = [
-      for (final u in accounts) _ChildCard(user: u, data: _data[u.id]),
+      for (final u in accounts)
+        _ChildCard(
+            user: u, hint: accountHint(u, accounts), data: _data[u.id]),
     ];
 
     return Scaffold(
@@ -161,9 +164,12 @@ class _ChildrenPageState extends State<ChildrenPage> {
 }
 
 class _ChildCard extends StatelessWidget {
-  const _ChildCard({required this.user, required this.data});
+  const _ChildCard({required this.user, required this.data, this.hint});
 
   final User user;
+
+  /// The school, when the same child is in two of them.
+  final String? hint;
   final ChildSummary? data;
 
   @override
@@ -186,7 +192,7 @@ class _ChildCard extends StatelessWidget {
           children: [
             Row(children: [
               ProfileImage(
-                name: name,
+                name: user.shortName,
                 radius: 20,
                 role: Role.parent,
                 backgroundColor: cs.tertiary,
@@ -201,6 +207,9 @@ class _ChildCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 17, fontWeight: FontWeight.w700)),
+                    if (hint != null)
+                      Text(hint!,
+                          overflow: TextOverflow.ellipsis, style: muted),
                     if (d != null)
                       Text(
                           d.today.isEmpty
@@ -359,7 +368,9 @@ class _UpcomingPanel extends StatelessWidget {
                       color: cs.secondaryContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Text(u.shortName,
+                    constraints: const BoxConstraints(maxWidth: 190),
+                    child: Text(withHint(u.shortName, u, accounts),
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

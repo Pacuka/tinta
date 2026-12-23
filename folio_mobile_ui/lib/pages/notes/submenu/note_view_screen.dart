@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:folio/api/providers/self_note_provider.dart';
 import 'package:folio/models/self_note.dart';
@@ -51,7 +52,7 @@ class NoteViewScreenState extends State<NoteViewScreen> {
                   Navigator.of(context, rootNavigator: true).push(
                       CupertinoPageRoute(
                           builder: (context) =>
-                              AddNoteScreen(initialNote: widget.note)));
+                              PhoneColumn(child: AddNoteScreen(initialNote: widget.note))));
                 },
                 child: Container(
                   color: Theme.of(context)

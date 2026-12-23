@@ -13,9 +13,12 @@ import 'grade_calculator.i18n.dart';
 import 'package:folio_mobile_ui/common/tinta_switch.dart';
 
 class GradeCalculator extends StatefulWidget {
-  const GradeCalculator(this.subject, {super.key});
+  const GradeCalculator(this.subject, {super.key, this.aboveNavbar = true});
 
   final GradeSubject? subject;
+
+  /// Leaves room for the floating bottom bar (there is none by the sidebar).
+  final bool aboveNavbar;
 
   @override
   GradeCalculatorState createState() => GradeCalculatorState();
@@ -30,7 +33,8 @@ class GradeCalculatorState extends State<GradeCalculator> {
   @override
   Widget build(BuildContext context) {
     calculatorProvider = Provider.of<GradeCalculatorProvider>(context);
-    final bottom = MediaQuery.of(context).padding.bottom + 82;
+    final bottom =
+        MediaQuery.of(context).padding.bottom + (widget.aboveNavbar ? 82 : 0);
 
     return Container(
       width: double.infinity,

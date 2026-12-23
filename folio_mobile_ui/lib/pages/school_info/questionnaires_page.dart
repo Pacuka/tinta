@@ -1,3 +1,5 @@
+import 'package:folio/theme/glass.dart';
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
@@ -118,7 +120,10 @@ class _QuestionnairesPageState extends State<QuestionnairesPage> {
               padding: const EdgeInsets.only(bottom: 6.0),
               child: Material(
                 color: scheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(16.0),
+                shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.0),
+          side: glassHairline(context),
+        ),
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   contentPadding:
@@ -132,7 +137,7 @@ class _QuestionnairesPageState extends State<QuestionnairesPage> {
                   ].join(" · ")),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => QuestionnaireFillPage(q))),
+                      builder: (_) => PhoneColumn(child: QuestionnaireFillPage(q)))),
                 ),
               ),
             ),

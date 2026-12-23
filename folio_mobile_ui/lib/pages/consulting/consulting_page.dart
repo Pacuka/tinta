@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:folio/utils/presentation.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
@@ -263,6 +264,7 @@ class _HourTile extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 5.0),
         padding: const EdgeInsets.all(16.0),
         decoration: BoxDecoration(
+          border: Border.fromBorderSide(glassHairline(context)),
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16.0),
         ),

@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:folio/models/settings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,7 @@ class SelfNoteTile extends StatelessWidget {
             width: MediaQuery.of(context).size.width / 2.42,
             padding: const EdgeInsets.all(10.0),
             decoration: BoxDecoration(
+              border: Border.fromBorderSide(glassHairline(context)),
               borderRadius: BorderRadius.circular(16.0),
               color: Theme.of(context).colorScheme.surface,
               boxShadow: [

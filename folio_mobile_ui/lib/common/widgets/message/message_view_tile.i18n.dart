@@ -6,7 +6,10 @@ extension Localization on String {
         "en-US": {
           "me": "me",
           "to": "to",
+          "reply": "Reply",
           "to_trash": "Move to trash",
+          "to_trash_q": "Move to trash?",
+          "to_trash_body": "You can restore the message from the Trash tab.",
           "trashed": "Moved to trash.",
           "restore": "Restore",
           "restored": "Message restored.",
@@ -21,7 +24,10 @@ extension Localization on String {
         "hu-HU": {
           "me": "én",
           "to": "Címzett:",
+          "reply": "Válasz",
           "to_trash": "Kukába",
+          "to_trash_q": "Kukába teszed?",
+          "to_trash_body": "Az üzenetet a Kuka fülön vissza tudod állítani.",
           "trashed": "Kukába került.",
           "restore": "Visszaállítás",
           "restored": "Üzenet visszaállítva.",
@@ -36,7 +42,10 @@ extension Localization on String {
         "de-DE": {
           "me": "mich",
           "to": "zu",
+          "reply": "Antworten",
           "to_trash": "In den Papierkorb",
+          "to_trash_q": "In den Papierkorb verschieben?",
+          "to_trash_body": "Du kannst die Nachricht im Papierkorb wiederherstellen.",
           "trashed": "In den Papierkorb verschoben.",
           "restore": "Wiederherstellen",
           "restored": "Nachricht wiederhergestellt.",

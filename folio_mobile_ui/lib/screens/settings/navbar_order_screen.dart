@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:folio/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -185,6 +186,7 @@ class _NavbarOrderSheetState extends State<_NavbarOrderSheet> {
           ),
           Container(
             decoration: BoxDecoration(
+              border: Border.fromBorderSide(glassHairline(context)),
               color: colorScheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(18.0),
             ),
@@ -285,6 +287,7 @@ class _NavbarOrderSheetState extends State<_NavbarOrderSheet> {
             ),
             Container(
               decoration: BoxDecoration(
+                border: Border.fromBorderSide(glassHairline(context)),
                 color: colorScheme.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(18.0),
               ),

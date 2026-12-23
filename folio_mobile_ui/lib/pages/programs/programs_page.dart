@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio/api/providers/user_provider.dart';
@@ -202,7 +203,10 @@ class _ProgramTile extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 6.0),
         child: Material(
           color: scheme.surfaceContainerHigh,
+          shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16.0),
+          side: glassHairline(context),
+        ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => showProgramSheet(context, event),

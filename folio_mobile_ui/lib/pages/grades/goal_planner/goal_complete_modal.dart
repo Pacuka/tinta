@@ -1,3 +1,4 @@
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -159,7 +160,7 @@ class GoalCompleteModal extends StatelessWidget {
                 // „Részletes statisztikám” → a cél állása oldal
                 Navigator.of(context).pop();
                 Navigator.of(context).push(CupertinoPageRoute(
-                    builder: (_) => GoalStateScreen(subject: subject)));
+                    builder: (_) => PhoneColumn(child: GoalStateScreen(subject: subject))));
               },
             ),
             const SizedBox(height: 8.0),

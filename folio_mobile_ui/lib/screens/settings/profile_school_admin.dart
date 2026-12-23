@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/helpers/contact_form.dart';
@@ -240,6 +241,7 @@ class _ProfileSchoolAdminState extends State<ProfileSchoolAdmin> {
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
+            border: Border.fromBorderSide(glassHairline(context)),
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(16.0),
           ),

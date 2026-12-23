@@ -551,6 +551,8 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
     final mq = MediaQuery.of(context);
     final rootBox = _rootKey.currentContext?.findRenderObject() as RenderBox?;
     final size = rootBox?.hasSize == true ? rootBox!.size : mq.size;
+    // tablet: a card, not a banner across the screen
+    final side = size.width > 600 ? (size.width - 560) / 2 : 14.0;
     final dark = Theme.of(context).brightness == Brightness.dark;
     // Reduced motion: jump instead of gliding.
     final glide = Duration(milliseconds: mq.disableAnimations ? 0 : 420);
@@ -629,8 +631,8 @@ class _LiveTourOverlayState extends State<LiveTourOverlay> {
           AnimatedPositioned(
             duration: glide,
             curve: Curves.easeOutCubic,
-            left: 14,
-            right: 14,
+            left: side,
+            right: side,
             top: top,
             child: LiveTourCard(
               key: _cardKey,

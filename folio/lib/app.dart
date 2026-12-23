@@ -18,6 +18,7 @@
 
 // ignore_for_file: deprecated_member_use
 
+import 'package:folio/helpers/app_orientation.dart';
 import 'package:tinta_push/tinta_push.dart';
 import 'dart:io';
 
@@ -54,6 +55,7 @@ import 'package:folio_mobile_ui/screens/login/login_route.dart' as mobile;
 import 'package:folio_mobile_ui/screens/login/login_screen.dart' as mobile;
 import 'package:folio_mobile_ui/screens/navigation/navigation_screen.dart'
     as mobile;
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio_mobile_ui/screens/settings/settings_route.dart' as mobile;
 import 'package:folio_mobile_ui/screens/settings/settings_screen.dart'
     as mobile;
@@ -285,40 +287,24 @@ class _AppState extends State<App> {
                       .textScaler
                       .clamp(maxScaleFactor: 1.3);
 
-                  // Wide screens (unfolded Fold, tablet): keep a phone-width
-                  // column in the middle instead of stretching every page.
-                  const maxWidth = 640.0;
-                  final mq = MediaQuery.of(context);
-                  // A phone turned sideways (full-screen timetable) is not a
-                  // wide screen: only tablets / unfolded Folds get the column.
-                  final wide = mq.size.width > maxWidth &&
-                      mq.size.shortestSide >= 600;
-
-                  Widget app = MediaQuery(
-                    data: mq.copyWith(
-                      textScaler: textScaler,
-                      size: wide ? Size(maxWidth, mq.size.height) : null,
+                  AppOrientation.sync();
+                  // Big screens are laid out per screen, see large_layout.dart.
+                  final Widget app0 = MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(textScaler: textScaler),
+                    child: LargePopupArea(
+                      child: child ??
+                          const Scaffold(
+                            backgroundColor: Colors.red,
+                            body: Center(
+                                child: Text("Route error - child is null",
+                                    style: TextStyle(color: Colors.white))),
+                          ),
                     ),
-                    child: child ??
-                        const Scaffold(
-                          backgroundColor: Colors.red,
-                          body: Center(
-                              child: Text("Route error - child is null",
-                                  style: TextStyle(color: Colors.white))),
-                        ),
                   );
-                  if (wide) {
-                    // A slightly darker frame, so the column reads as intended.
-                    app = ColoredBox(
-                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                      child: Center(
-                        child: SizedBox(width: maxWidth, child: app),
-                      ),
-                    );
-                  }
 
                   // every Üveg sheet/dialog photographs this once on open
-                  app = FrozenBackdrop.wrapApp(app);
+                  final app = FrozenBackdrop.wrapApp(app0);
 
                   return I18n(
                     initialLocale: Locale(
@@ -400,7 +386,8 @@ class _AppState extends State<App> {
         case "login_to_navigation":
           return mobile.loginRoute(const mobile.NavigationScreen());
         case "settings":
-          return mobile.settingsRoute(const mobile.SettingsScreen());
+          return mobile.settingsRoute(
+              const PhoneColumn(child: mobile.SettingsScreen()));
       }
     } else if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
       return null;

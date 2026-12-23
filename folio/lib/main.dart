@@ -17,6 +17,7 @@ import 'dart:async';
     along with this program, if not, see <https://www.gnu.org/licenses/>.
 */
 
+import 'package:folio/helpers/app_orientation.dart';
 import 'package:folio/helpers/fake_kreta.dart';
 import 'dart:io';
 
@@ -59,7 +60,7 @@ void main() async {
     WidgetsBinding binding = WidgetsFlutterBinding.ensureInitialized();
     // ignore: deprecated_member_use
     binding.renderView.automaticSystemUiAdjustment = false;
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AppOrientation.restore();
     setupLocator();
     // Independent startup work runs side by side: the user agent (device
     // info over a platform channel), the database and accounts, the glass

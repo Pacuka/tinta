@@ -1,6 +1,7 @@
 import 'package:folio/helpers/subject.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
+import 'package:folio/theme/glass.dart';
 import 'package:folio/utils/format.dart';
 import 'package:folio_kreta_api/models/subject.dart';
 import 'package:flutter/material.dart';
@@ -29,18 +30,18 @@ class AbsenceSubjectTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final settingsProvider = Provider.of<SettingsProvider>(context);
 
-    Color cardColor;
-    Color onCardColor;
-    if (unexcused > 0 && percentage > 35) {
-      cardColor = colorScheme.errorContainer;
-      onCardColor = colorScheme.onErrorContainer;
-    } else if (unexcused > 0 && percentage > 25) {
-      cardColor = colorScheme.tertiaryContainer;
-      onCardColor = colorScheme.onTertiaryContainer;
-    } else {
-      cardColor = colorScheme.surfaceContainerHigh;
-      onCardColor = colorScheme.onSurface;
-    }
+    // A light tint of the warning colour, like the counters above: on a fully
+    // red card the percentage and the badges could not be read.
+    final Color? warning = unexcused > 0 && percentage > 35
+        ? AppColors.of(context).red
+        : unexcused > 0 && percentage > 25
+            ? AppColors.of(context).orange
+            : null;
+    final cardColor = warning == null
+        ? colorScheme.surfaceContainerHigh
+        : Color.alphaBlend(
+            warning.withValues(alpha: 0.12), colorScheme.surfaceContainerHigh);
+    final onCardColor = colorScheme.onSurface;
 
     final pctColor = getColorByPercentage(percentage, context: context);
 
@@ -48,7 +49,12 @@ class AbsenceSubjectTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6.0),
       child: Material(
         color: cardColor,
-        borderRadius: BorderRadius.circular(18.0),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18.0),
+          side: warning == null
+              ? glassHairline(context)
+              : BorderSide(color: warning.withValues(alpha: 0.45)),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -179,5 +185,5 @@ Color getColorByPercentage(double percentage,
   } else if (percentage > 15) {
     color = AppColors.of(context).yellow;
   }
-  return color.withValues(alpha: .8);
+  return color;
 }

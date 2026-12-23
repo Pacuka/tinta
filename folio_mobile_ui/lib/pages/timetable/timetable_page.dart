@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:folio/helpers/app_orientation.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:animations/animations.dart';
 import 'package:i18n_extension/i18n_extension.dart';
@@ -808,8 +809,7 @@ class TimetablePageState extends State<TimetablePage>
                 ),
               ))
                   .then((_) {
-                SystemChrome.setPreferredOrientations(
-                    [DeviceOrientation.portraitUp]);
+                AppOrientation.restore();
                 if (context.mounted) setSystemChrome(context);
               });
             },

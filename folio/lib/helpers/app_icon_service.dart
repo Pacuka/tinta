@@ -37,10 +37,37 @@ class AppIconService {
     }
   }
 
+  /// The icon in use, for the logo inside the app.
+  static final ValueNotifier<String> shown = ValueNotifier(kDefaultIcon);
+
+  static Iterable<DateTime> _birthdays = const [];
+  static List<SchoolCalendarDay> _days = const [];
+
+  /// Works out [shown] again (start, coming back to the app, new choice).
+  static Future<void> refreshShown(
+      {List<SchoolCalendarDay>? days, Iterable<DateTime>? birthdays}) async {
+    if (!supported) return;
+    _days = days ?? _days;
+    _birthdays = birthdays ?? _birthdays;
+    shown.value = await _wanted(_days, _birthdays);
+  }
+
+  static Future<String> _wanted(
+      List<SchoolCalendarDay> days, Iterable<DateTime> birthdays) async {
+    final now = DateTime.now();
+    final c = await choice();
+    return c != auto
+        ? c
+        : seasonalIconFor(now,
+            graduation: graduationFromCalendar(days, now.year),
+            birthdays: birthdays);
+  }
+
   static Future<void> setChoice(String c) async {
     try {
       await (await SharedPreferences.getInstance()).setString(_choiceKey, c);
     } catch (_) {}
+    await refreshShown();
   }
 
   /// A ballagási hetek a saját iskola tanévrendjéből (ha betöltött).
@@ -65,13 +92,7 @@ class AppIconService {
       Iterable<DateTime> birthdays = const []}) async {
     if (!supported) return;
     try {
-      final now = DateTime.now();
-      final c = await choice();
-      final wanted = c != auto
-          ? c
-          : seasonalIconFor(now,
-              graduation: graduationFromCalendar(days, now.year),
-              birthdays: birthdays);
+      final wanted = await _wanted(days, birthdays);
       final current = await _channel.invokeMethod<String>('current');
       if (current != wanted) {
         await _channel.invokeMethod('set', {'name': wanted});

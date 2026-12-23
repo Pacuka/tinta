@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folio/theme/glass.dart';
 import 'package:folio_kreta_api/providers/note_provider.dart';
 import 'package:folio_mobile_ui/common/empty.dart';
 import 'package:folio_mobile_ui/common/widgets/note/note_viewable.dart';
@@ -34,7 +35,16 @@ class KretaNotesPage extends StatelessWidget {
       }
       children.add(Padding(
         padding: const EdgeInsets.only(bottom: 8.0),
-        child: NoteViewable(n),
+        // the same card as in the home feed
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(glassRadius(context, 16.0)),
+            border: Border.fromBorderSide(glassHairline(context)),
+          ),
+          child: NoteViewable(n),
+        ),
       ));
     }
     if (notes.isEmpty) {

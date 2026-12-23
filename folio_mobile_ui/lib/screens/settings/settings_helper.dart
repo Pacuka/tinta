@@ -2,6 +2,7 @@
 
 import 'dart:io';
 
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/helpers/average_helper.dart';
 import 'package:folio/helpers/grade_insights.dart';
@@ -328,7 +329,7 @@ class SettingsHelper {
   static void accentColor(BuildContext context) {
     Navigator.of(context, rootNavigator: true).push(
       CupertinoPageRoute(
-        builder: (context) => const PremiumCustomAccentColorSetting(),
+        builder: (context) => const PhoneColumn(child: PremiumCustomAccentColorSetting()),
       ),
     );
   }

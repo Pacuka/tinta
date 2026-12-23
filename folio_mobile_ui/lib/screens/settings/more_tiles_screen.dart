@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -107,6 +108,7 @@ class _MoreTilesSheetState extends State<_MoreTilesSheet> {
             Flexible(
               child: Container(
                 decoration: BoxDecoration(
+                  border: Border.fromBorderSide(glassHairline(context)),
                   color: scheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(18.0),
                 ),

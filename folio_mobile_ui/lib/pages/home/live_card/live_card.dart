@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:folio/helpers/app_orientation.dart';
 import 'package:animations/animations.dart';
 import 'package:flutter/services.dart';
 import 'package:folio/api/providers/user_provider.dart';
@@ -41,9 +42,7 @@ class LiveCardStateA extends State<LiveCard> {
     liveCard = Provider.of<LiveCardProvider>(context, listen: false);
     _userProvider.addListener(liveCard.update);
 
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
+    AppOrientation.restore();
   }
 
   @override
@@ -292,7 +291,7 @@ class LiveCardStateA extends State<LiveCard> {
           HeadsUpCountdown(maxTime: maxTime, elapsedTime: elapsedTime),
     );
     if (result != null) {
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+      AppOrientation.restore();
     }
   }
 

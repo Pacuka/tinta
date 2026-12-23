@@ -1,5 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'dart:math' show max, min;
+
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +9,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/theme/colors/utils.dart';
+import 'package:folio/theme/glass.dart';
+import 'package:folio/utils/presentation.dart';
 import 'package:folio_kreta_api/models/message.dart';
 import 'package:folio_kreta_api/providers/message_provider.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/rounded_bottom_sheet.dart';
@@ -16,11 +20,15 @@ import 'package:folio_mobile_ui/pages/absences/justification/attachments.dart';
 import 'package:folio_mobile_ui/pages/messages/send_message/send_message.i18n.dart';
 
 class SendMessageSheet extends StatefulWidget {
-  const SendMessageSheet(this.availableRecipients, {super.key});
+  const SendMessageSheet(this.availableRecipients, {super.key, this.replyTo});
 
   final List<SendRecipient> availableRecipients;
 
-  static void show(BuildContext context, List<SendRecipient> recipients) =>
+  /// The received message this one answers: its sender is the recipient.
+  final Message? replyTo;
+
+  static void show(BuildContext context, List<SendRecipient> recipients,
+          {Message? replyTo}) =>
       showModalBottomSheet<void>(
         context: context,
         backgroundColor: const Color(0x00000000),
@@ -33,7 +41,7 @@ class SendMessageSheet extends StatefulWidget {
               EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
           child: RoundedBottomSheet(
             showHandle: false,
-            child: SendMessageSheet(recipients),
+            child: SendMessageSheet(recipients, replyTo: replyTo),
           ),
         ),
       );
@@ -60,6 +68,9 @@ class SendMessageSheetState extends State<SendMessageSheet> {
   void initState() {
     super.initState();
     _available = List.from(widget.availableRecipients);
+    final replyTo = widget.replyTo;
+    if (replyTo != null)
+      _subjectController.text = replySubject(replyTo.subject);
   }
 
   @override
@@ -146,11 +157,16 @@ class SendMessageSheetState extends State<SendMessageSheet> {
   @override
   Widget build(BuildContext context) {
     messageProvider = Provider.of<MessageProvider>(context);
+    // What the keyboard leaves free, so the send button stays above it.
+    final mq = MediaQuery.of(context);
+    final room = max(
+      0.0,
+      mq.size.height - mq.viewInsets.bottom - mq.viewPadding.top - 24.0,
+    );
 
     return ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: MediaQuery.of(context).size.height * 0.65,
-        maxHeight: MediaQuery.of(context).size.height * 0.88,
+        maxHeight: min(mq.size.height * 0.88, room),
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -164,14 +180,18 @@ class SendMessageSheetState extends State<SendMessageSheet> {
             // Background SVG + gradient
             Stack(
               children: [
-                SvgPicture.asset(
-                  "assets/svg/cover_arts/line.svg",
-                  // ignore: deprecated_member_use
-                  color: ColorsUtils()
-                      .fade(context, Theme.of(context).colorScheme.secondary,
-                          darkenAmount: 0.1, lightenAmount: 0.1)
-                      .withValues(alpha: 0.33),
-                  width: MediaQuery.of(context).size.width,
+                popupArtFade(
+                  context,
+                  stops: const [0.0, 0.3, 0.6, 0.95],
+                  child: SvgPicture.asset(
+                    "assets/svg/cover_arts/line.svg",
+                    // ignore: deprecated_member_use
+                    color: ColorsUtils()
+                        .fade(context, Theme.of(context).colorScheme.secondary,
+                            darkenAmount: 0.1, lightenAmount: 0.1)
+                        .withValues(alpha: 0.33),
+                    width: MediaQuery.of(context).size.width,
+                  ),
                 ),
                 Container(
                   decoration: BoxDecoration(
@@ -200,326 +220,346 @@ class SendMessageSheetState extends State<SendMessageSheet> {
               ],
             ),
 
-            Positioned.fill(
-              child: SingleChildScrollView(
-                physics: const TintaScrollPhysics(),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 18.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Handle
-                      Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: ColorsUtils()
-                              .fade(context,
-                                  Theme.of(context).colorScheme.secondary,
-                                  darkenAmount: 0.1, lightenAmount: 0.1)
-                              .withValues(alpha: 0.33),
-                          borderRadius: BorderRadius.circular(2.0),
+            // as tall as the content, up to the limit above
+            Column(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const TintaScrollPhysics(),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 18.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Handle
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: ColorsUtils()
+                                .fade(context,
+                                    Theme.of(context).colorScheme.secondary,
+                                    darkenAmount: 0.1, lightenAmount: 0.1)
+                                .withValues(alpha: 0.33),
+                            borderRadius: BorderRadius.circular(2.0),
+                          ),
                         ),
-                      ),
 
-                      const SizedBox(height: 38.0),
+                        const SizedBox(height: 14.0),
 
-                      // Centered icon
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).scaffoldBackgroundColor,
-                          borderRadius: BorderRadius.circular(50.0),
-                        ),
-                        child: RoundBorderIcon(
-                          color: ColorsUtils()
-                              .darken(
-                                Theme.of(context).colorScheme.secondary,
-                                amount: 0.1,
-                              )
-                              .withValues(alpha: 0.9),
-                          width: 1.5,
-                          padding: 10.0,
-                          icon: Icon(
-                            Icons.edit_rounded,
-                            size: 32.0,
+                        // Centered icon
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                            borderRadius: BorderRadius.circular(50.0),
+                          ),
+                          child: RoundBorderIcon(
                             color: ColorsUtils()
                                 .darken(
                                   Theme.of(context).colorScheme.secondary,
                                   amount: 0.1,
                                 )
-                                .withValues(alpha: 0.8),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 55.0),
-
-                      // Recipients card
-                      Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(12.0),
-                            bottom: Radius.circular(6.0),
-                          ),
-                        ),
-                        padding: const EdgeInsets.all(14.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "send_message".i18n,
-                              style: TextStyle(
-                                color: AppColors.of(context).text,
-                                fontSize: 20.0,
-                                fontWeight: FontWeight.w700,
-                              ),
+                                .withValues(alpha: 0.9),
+                            width: 1.5,
+                            padding: 10.0,
+                            icon: Icon(
+                              Icons.edit_rounded,
+                              size: 32.0,
+                              color: ColorsUtils()
+                                  .darken(
+                                    Theme.of(context).colorScheme.secondary,
+                                    amount: 0.1,
+                                  )
+                                  .withValues(alpha: 0.8),
                             ),
-                            const SizedBox(height: 10.0),
-                            Wrap(
-                              spacing: 6.0,
-                              runSpacing: 6.0,
-                              children: [
-                                ...selectedRecipients.map(
-                                  (r) => GestureDetector(
-                                    onTap: () => setState(() {
-                                      selectedRecipients.remove(r);
-                                      _available.add(r);
-                                    }),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10.0, vertical: 5.0),
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondaryContainer,
-                                        borderRadius:
-                                            BorderRadius.circular(20.0),
+                          ),
+                        ),
+
+                        const SizedBox(height: 24.0),
+
+                        // Recipients card
+                        Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(12.0),
+                              bottom: Radius.circular(6.0),
+                            ),
+                          ),
+                          padding: const EdgeInsets.all(14.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                (widget.replyTo == null
+                                        ? "send_message"
+                                        : "reply")
+                                    .i18n,
+                                style: TextStyle(
+                                  color: AppColors.of(context).text,
+                                  fontSize: 20.0,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 10.0),
+                              Wrap(
+                                spacing: 6.0,
+                                runSpacing: 6.0,
+                                children: [
+                                  if (widget.replyTo != null)
+                                    Text(
+                                      "${"reply_to".i18n} "
+                                      "${Presentation.teacher(widget.replyTo!.author)}",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.of(context)
+                                            .text
+                                            .withValues(alpha: 0.75),
                                       ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            r.name ??
-                                                (r.id ?? 'Nincs név')
-                                                    .toString(),
-                                            style: TextStyle(
-                                              fontSize: 13.0,
-                                              fontWeight: FontWeight.w600,
+                                    ),
+                                  ...selectedRecipients.map(
+                                    (r) => GestureDetector(
+                                      onTap: () => setState(() {
+                                        selectedRecipients.remove(r);
+                                        _available.add(r);
+                                      }),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10.0, vertical: 5.0),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .secondaryContainer,
+                                          borderRadius:
+                                              BorderRadius.circular(20.0),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              r.name ??
+                                                  (r.id ?? 'Nincs név')
+                                                      .toString(),
+                                              style: TextStyle(
+                                                fontSize: 13.0,
+                                                fontWeight: FontWeight.w600,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSecondaryContainer,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4.0),
+                                            Icon(
+                                              Icons.close_rounded,
+                                              size: 14.0,
                                               color: Theme.of(context)
                                                   .colorScheme
-                                                  .onSecondaryContainer,
+                                                  .onSecondaryContainer
+                                                  .withValues(alpha: 0.7),
                                             ),
-                                          ),
-                                          const SizedBox(width: 4.0),
-                                          Icon(
-                                            Icons.close_rounded,
-                                            size: 14.0,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSecondaryContainer
-                                                .withValues(alpha: 0.7),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                if (_available.isNotEmpty)
-                                  GestureDetector(
-                                    onTap: _showRecipientPicker,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10.0, vertical: 5.0),
-                                      decoration: BoxDecoration(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondary
-                                            .withValues(alpha: 0.12),
-                                        borderRadius:
-                                            BorderRadius.circular(20.0),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.add_rounded,
-                                            size: 15.0,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .secondary,
-                                          ),
-                                          const SizedBox(width: 4.0),
-                                          Text(
-                                            "select_recipient".i18n,
-                                            style: TextStyle(
-                                              fontSize: 13.0,
-                                              fontWeight: FontWeight.w600,
+                                  if (_available.isNotEmpty)
+                                    GestureDetector(
+                                      onTap: _showRecipientPicker,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10.0, vertical: 5.0),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .secondary
+                                              .withValues(alpha: 0.12),
+                                          borderRadius:
+                                              BorderRadius.circular(20.0),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.add_rounded,
+                                              size: 15.0,
                                               color: Theme.of(context)
                                                   .colorScheme
                                                   .secondary,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(width: 4.0),
+                                            Text(
+                                              "select_recipient".i18n,
+                                              style: TextStyle(
+                                                fontSize: 13.0,
+                                                fontWeight: FontWeight.w600,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .secondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Subject card
-                      const SizedBox(height: 6.0),
-                      _NeutralTextField(
-                        controller: _subjectController,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(6.0),
-                          bottom: Radius.circular(6.0),
-                        ),
-                        hintText: "message_subject".i18n,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16.0,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(100),
-                        ],
-                      ),
-
-                      // Content card
-                      const SizedBox(height: 6.0),
-                      _NeutralTextField(
-                        controller: _messageController,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(6.0),
-                          bottom: Radius.circular(12.0),
-                        ),
-                        hintText: "message_text".i18n,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 15.0,
-                        keyboardType: TextInputType.multiline,
-                        maxLines: 8,
-                        minLines: 4,
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(500),
-                        ],
-                      ),
-
-                      const SizedBox(height: 12.0),
-
-                      // Full width, so the title stays left-aligned when empty.
-                      SizedBox(
-                        width: double.infinity,
-                        child: AttachmentSection(
-                          title: "attachments".i18n,
-                          controller: _attachments,
-                          maxItems: 5,
-                          enabled: !_sending,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12.0),
-
-                      // Send button: waits for uploads, keeps the draft on failure
-                      ListenableBuilder(
-                        listenable: _attachments,
-                        builder: (context, _) => SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: _sending || _attachments.uploading
-                                ? null
-                                : () async {
-                                    if (_messageController.text
-                                            .replaceAll(' ', '') ==
-                                        '') return;
-                                    if (selectedRecipients.isEmpty) return;
-                                    if (_attachments.hasFailed) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(CustomSnackBar(
-                                              content:
-                                                  Text('attach_failed'.i18n),
-                                              context: context));
-                                      return;
-                                    }
-                                    setState(() => _sending = true);
-
-                                    final subjectText = _subjectController.text
-                                                .replaceAll(' ', '') !=
-                                            ''
-                                        ? _subjectController.text
-                                        : 'Nincs tárgy';
-
-                                    // No network / timeout can throw instead of
-                                    // returning; treat it as a failed send so the
-                                    // draft stays and the user gets told.
-                                    String? res;
-                                    try {
-                                      res = await messageProvider.sendMessage(
-                                        recipients: selectedRecipients,
-                                        subject: subjectText,
-                                        messageText: _messageController.text,
-                                        attachments: _attachments.uploaded,
-                                      );
-                                    } catch (_) {
-                                      res = 'send_failed';
-                                    }
-                                    if (!mounted) return;
-                                    setState(() => _sending = false);
-
-                                    if (res == 'send_failed') {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(CustomSnackBar(
-                                              content: Text('send_failed'.i18n),
-                                              context: context));
-                                      return; // keep the sheet and the draft
-                                    }
-
-                                    if (res == 'send_permission_error') {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(CustomSnackBar(
-                                              content: Text('cant_send'.i18n),
-                                              context: context));
-                                    }
-                                    if (res == 'successfully_sent') {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(CustomSnackBar(
-                                              content: Text('sent'.i18n),
-                                              context: context));
-                                      // Show the new message in the Sent tab right away.
-                                      messageProvider
-                                          .fetch(type: MessageType.sent)
-                                          .catchError((_) {});
-                                    }
-
-                                    Navigator.of(context).pop();
-                                  },
-                            icon: _sending
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator.adaptive(
-                                        strokeWidth: 2))
-                                : const Icon(Icons.send_rounded, size: 18.0),
-                            label: Text("send".i18n),
-                            style: FilledButton.styleFrom(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14.0),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.0),
+                                ],
                               ),
-                            ),
+                            ],
                           ),
                         ),
-                      ),
 
-                      SizedBox(
-                          height: MediaQuery.of(context).padding.bottom + 8.0),
-                    ],
+                        // Subject card
+                        const SizedBox(height: 6.0),
+                        _NeutralTextField(
+                          controller: _subjectController,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6.0),
+                            bottom: Radius.circular(6.0),
+                          ),
+                          hintText: "message_subject".i18n,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16.0,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(100),
+                          ],
+                        ),
+
+                        // Content card
+                        const SizedBox(height: 6.0),
+                        _NeutralTextField(
+                          controller: _messageController,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(6.0),
+                            bottom: Radius.circular(12.0),
+                          ),
+                          hintText: "message_text".i18n,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 15.0,
+                          keyboardType: TextInputType.multiline,
+                          maxLines: 8,
+                          minLines: 4,
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(500),
+                          ],
+                        ),
+
+                        const SizedBox(height: 12.0),
+
+                        // Full width, so the title stays left-aligned when empty.
+                        SizedBox(
+                          width: double.infinity,
+                          child: AttachmentSection(
+                            title: "attachments".i18n,
+                            controller: _attachments,
+                            maxItems: 5,
+                            enabled: !_sending,
+                          ),
+                        ),
+                        const SizedBox(height: 12.0),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
+              // Pinned below the scrolled part: always in reach
+              Padding(
+                padding: EdgeInsets.fromLTRB(18.0, 8.0, 18.0, 12.0),
+                child:
+                    // Send button: waits for uploads, keeps the draft on failure
+                    ListenableBuilder(
+                  listenable: _attachments,
+                  builder: (context, _) => SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _sending || _attachments.uploading
+                          ? null
+                          : () async {
+                              if (_messageController.text.replaceAll(' ', '') ==
+                                  '') return;
+                              if (widget.replyTo == null &&
+                                  selectedRecipients.isEmpty) return;
+                              if (_attachments.hasFailed) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    CustomSnackBar(
+                                        content: Text('attach_failed'.i18n),
+                                        context: context));
+                                return;
+                              }
+                              setState(() => _sending = true);
+
+                              final subjectText =
+                                  _subjectController.text.replaceAll(' ', '') !=
+                                          ''
+                                      ? _subjectController.text
+                                      : 'Nincs tárgy';
+
+                              // No network / timeout can throw instead of
+                              // returning; treat it as a failed send so the
+                              // draft stays and the user gets told.
+                              String? res;
+                              try {
+                                res = await messageProvider.sendMessage(
+                                  recipients: selectedRecipients,
+                                  replyTo: widget.replyTo,
+                                  subject: subjectText,
+                                  messageText: _messageController.text,
+                                  attachments: _attachments.uploaded,
+                                );
+                              } catch (_) {
+                                res = 'send_failed';
+                              }
+                              if (!mounted) return;
+                              setState(() => _sending = false);
+
+                              if (res == 'send_failed') {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    CustomSnackBar(
+                                        content: Text('send_failed'.i18n),
+                                        context: context));
+                                return; // keep the sheet and the draft
+                              }
+
+                              if (res == 'send_permission_error') {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    CustomSnackBar(
+                                        content: Text((widget.replyTo == null
+                                                ? 'cant_send'
+                                                : 'cant_reply')
+                                            .i18n),
+                                        context: context));
+                                return; // keep the text here too
+                              }
+                              if (res == 'successfully_sent') {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    CustomSnackBar(
+                                        content: Text('sent'.i18n),
+                                        context: context));
+                                // Show the new message in the Sent tab right away.
+                                messageProvider
+                                    .fetch(type: MessageType.sent)
+                                    .catchError((_) {});
+                              }
+
+                              Navigator.of(context).pop();
+                            },
+                      icon: _sending
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator.adaptive(
+                                  strokeWidth: 2))
+                          : const Icon(Icons.send_rounded, size: 18.0),
+                      label: Text("send".i18n),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14.0),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ]),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:folio/helpers/update_notifier.dart';
 import 'package:folio_kreta_api/providers/absence_provider.dart';
@@ -34,7 +35,7 @@ Future<void> openFromNotification(
   final (type, id) = parseNotificationPayload(payload);
 
   void push(Widget page) => Navigator.of(context, rootNavigator: true)
-      .push(CupertinoPageRoute(builder: (_) => page));
+      .push(CupertinoPageRoute(builder: (_) => PhoneColumn(child: page)));
 
   // Finds the item, refreshing its provider once when it isn't there yet.
   Future<T?> find<T>(

@@ -17,6 +17,11 @@ void main() {
     expect(parentFirstNameFromFullName('Pintér István'), 'István');
     expect(parentFirstNameFromFullName('Dr. Kiss Anna Mária'), 'Anna');
     expect(parentFirstNameFromFullName('Kata'), 'Kata');
+    expect(parentFirstNameFromFullName('Kissné Molnár Éva'), 'Éva');
+    expect(parentFirstNameFromFullName('Nagy Jánosné Szabó Éva Mária'), 'Éva');
+    expect(parentFirstNameFromFullName('Dr. Kissné Molnár Éva'), 'Éva');
+    expect(parentFirstNameFromFullName('Kissné Éva'), 'Éva');
+    expect(parentFirstNameFromFullName('Kovács René Zoltán Pál'), 'René');
     expect(parentFirstNameFromFullName(null), '');
   });
 

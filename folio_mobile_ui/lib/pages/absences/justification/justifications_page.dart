@@ -1,3 +1,5 @@
+import 'package:folio/theme/glass.dart';
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
@@ -30,7 +32,7 @@ class _JustificationsPageState extends State<JustificationsPage> {
 
   Future<void> _openForm() async {
     final sent = await Navigator.of(context).push<bool>(
-        CupertinoPageRoute(builder: (_) => const JustificationForm()));
+        CupertinoPageRoute(builder: (_) => const PhoneColumn(child: JustificationForm())));
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text("sent_ok".i18n)));
@@ -168,11 +170,12 @@ class _CaseTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () => Navigator.of(context).push(CupertinoPageRoute(
-          builder: (_) => JustificationDetailPage(caseId: item.id))),
+          builder: (_) => PhoneColumn(child: JustificationDetailPage(caseId: item.id)))),
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6.0),
         padding: const EdgeInsets.all(16.0),
         decoration: BoxDecoration(
+          border: Border.fromBorderSide(glassHairline(context)),
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16.0),
         ),

@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio/theme/colors/colors.dart';
@@ -283,6 +284,7 @@ class _ItemTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 6.0),
         padding: const EdgeInsets.fromLTRB(12.0, 10.0, 14.0, 10.0),
         decoration: BoxDecoration(
+          border: Border.fromBorderSide(glassHairline(context)),
           color: isNow ? scheme.secondaryContainer : scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(16.0),
         ),

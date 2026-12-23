@@ -1,5 +1,7 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
+import 'package:folio/theme/glass.dart';
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:math';
 
@@ -335,7 +337,7 @@ class AbsencesPageState extends State<AbsencesPage>
                                     Navigator.of(context).push(
                                         CupertinoPageRoute(
                                             builder: (_) =>
-                                                const JustificationsPage()));
+                                                const PhoneColumn(child: JustificationsPage())));
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -693,6 +695,7 @@ class _StatCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
           decoration: BoxDecoration(
+            border: Border.fromBorderSide(glassHairline(context)),
             color: value > 0 ? color.withValues(alpha: 0.14) : cardColor,
             borderRadius: BorderRadius.circular(16.0),
           ),

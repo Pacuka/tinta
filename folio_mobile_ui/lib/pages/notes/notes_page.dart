@@ -18,6 +18,8 @@
 
 // ignore_for_file: no_leading_underscores_for_local_identifiers, use_build_context_synchronously
 
+import 'package:folio/theme/glass.dart';
+import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'dart:convert';
 import 'dart:math';
@@ -211,12 +213,12 @@ if (selfNoteProvider.todos.isNotEmpty) {
                 content: e.content,
                 onTap: () => Navigator.of(context, rootNavigator: true).push(
                     CupertinoPageRoute(
-                        builder: (context) => NoteViewScreen(note: e))),
+                        builder: (context) => PhoneColumn(child: NoteViewScreen(note: e)))),
               )
             : GestureDetector(
                 onTap: () => Navigator.of(context, rootNavigator: true).push(
                     CupertinoPageRoute(
-                        builder: (context) => NoteViewScreen(note: e))),
+                        builder: (context) => PhoneColumn(child: NoteViewScreen(note: e)))),
                 child: Container(
                   height: MediaQuery.of(context).size.width / 2.42,
                   width: MediaQuery.of(context).size.width / 2.42,
@@ -429,7 +431,7 @@ Container(
                         performHapticFeedback(settings.vibrate);
                         Navigator.of(context, rootNavigator: true)
                             .push(CupertinoPageRoute(
-                                builder: (context) => const AddNoteScreen()));
+                                builder: (context) => const PhoneColumn(child: AddNoteScreen())));
                       },
                     ),
                     const SizedBox(width: 8.0),
@@ -521,6 +523,7 @@ Container(
       child: BottomSheetMenu(items: [
         Container(
           decoration: BoxDecoration(
+              border: Border.fromBorderSide(glassHairline(context)),
               borderRadius: BorderRadius.circular(12.0),
               color: Theme.of(context).colorScheme.surface),
           child: ListTile(
@@ -538,7 +541,7 @@ Container(
                   Provider.of<SettingsProvider>(context, listen: false).vibrate);
               Navigator.of(context, rootNavigator: true).push(
                   CupertinoPageRoute(
-                      builder: (context) => const AddNoteScreen()));
+                      builder: (context) => const PhoneColumn(child: AddNoteScreen())));
             },
           ),
         ),
@@ -547,6 +550,7 @@ Container(
         ),
         Container(
           decoration: BoxDecoration(
+              border: Border.fromBorderSide(glassHairline(context)),
               borderRadius: BorderRadius.circular(12.0),
               color: Theme.of(context).colorScheme.surface),
           child: ListTile(
@@ -573,6 +577,7 @@ Container(
         ),
         Container(
           decoration: BoxDecoration(
+              border: Border.fromBorderSide(glassHairline(context)),
               borderRadius: BorderRadius.circular(12.0),
               color: Theme.of(context).colorScheme.surface),
           child: ListTile(

@@ -1,5 +1,9 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:folio_mobile_ui/common/widgets/lesson/lesson_viewable.dart';
+import 'package:folio_mobile_ui/common/widgets/exam/exam_viewable.dart';
+import 'package:folio_mobile_ui/common/widgets/homework/homework_viewable.dart';
+import 'package:folio/theme/glass.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,8 +55,10 @@ class _HomeWidgetCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(20),
+        // Üveg: the same hairline of light as every other glass card
+        border: Border.fromBorderSide(glassHairline(context)),
       ),
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -116,7 +122,9 @@ class GreetingWidget extends StatelessWidget {
         now.year > 2026) {
       final age = now.year - 2026;
       return localizeFill(_t('folioopen'), [age]);
-    } else if (now.month == DateTime.december && now.day >= 24 && now.day <= 26) {
+    } else if (now.month == DateTime.december &&
+        now.day >= 24 &&
+        now.day <= 26) {
       return localizeFill(_t('merryxmas'), [firstName]);
     } else if (now.month == DateTime.january && now.day == 1) {
       return localizeFill(_t('happynewyear'), [firstName]);
@@ -212,7 +220,15 @@ class GradeAverageWidget extends StatelessWidget {
         .grades
         .where((g) => g.type == GradeType.midYear && g.value.value > 0)
         .toList();
-    final avg = grades.isEmpty ? 0.0 : AverageHelper.averageEvals(grades);
+    if (grades.isEmpty) {
+      return _HomeWidgetCard(
+        title: _t('grade_average'),
+        icon: Icons.star_rounded,
+        iconColor: Colors.amber,
+        children: [_emptyLabel(context)],
+      );
+    }
+    final avg = AverageHelper.averageEvals(grades);
     final rounded = avg.isNaN ? 0 : avg.round().clamp(0, 5);
 
     final fakeValue = GradeValue(rounded, '', '', 100);
@@ -228,7 +244,7 @@ class GradeAverageWidget extends StatelessWidget {
               GradeValueWidget(fakeValue, size: 44, fill: true),
               const SizedBox(height: 6),
               Text(
-                avg.isNaN ? '-' : avg.toStringAsFixed(2),
+                avg.isNaN ? '-' : _dec(context, avg),
                 style: TextStyle(
                   fontSize: 13,
                   color: AppColors.of(context).text.withOpacity(0.6),
@@ -270,8 +286,8 @@ class RecentGradesWidget extends StatelessWidget {
       children: recent.isEmpty
           ? [_emptyLabel(context)]
           : recent.map((g) {
-              final subjectName = g.subject.renamedTo ??
-                  g.subject.name.escapeHtml().capital();
+              final subjectName =
+                  g.subject.renamedTo ?? g.subject.name.escapeHtml().capital();
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
@@ -335,7 +351,7 @@ class SubjectAveragesWidget extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          sa.average.toStringAsFixed(2),
+                          _dec(context, sa.average),
                           style: const TextStyle(
                               fontSize: 12, fontWeight: FontWeight.w600),
                         ),
@@ -347,9 +363,8 @@ class SubjectAveragesWidget extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: (sa.average / 5).clamp(0.0, 1.0),
                         minHeight: 5,
-                        backgroundColor: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHigh,
+                        backgroundColor:
+                            Theme.of(context).colorScheme.surfaceContainerHigh,
                       ),
                     ),
                   ],
@@ -384,9 +399,10 @@ class UpcomingExamWidget extends StatelessWidget {
           ? [_emptyLabel(context)]
           : [
               Text(
-                next.subject.renamedTo ?? next.subject.name.escapeHtml().capital(),
-                style: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w600),
+                next.subject.renamedTo ??
+                    next.subject.name.escapeHtml().capital(),
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
@@ -421,6 +437,7 @@ class ExamListWidget extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final exams = Provider.of<ExamProvider>(context)
         .exams
+        // writeDate = the day of the exam (date is when it was announced)
         .where((e) => !e.writeDate.isBefore(today))
         .toList()
       ..sort((a, b) => a.writeDate.compareTo(b.writeDate));
@@ -433,27 +450,30 @@ class ExamListWidget extends StatelessWidget {
       children: list.isEmpty
           ? [_emptyLabel(context)]
           : list.map((e) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        e.subject.renamedTo ?? e.subject.name.escapeHtml().capital(),
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13),
-                      ),
+              return _TapRow(
+                  onTap: () => ExamPopup.show(context: context, exam: e),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            e.subject.renamedTo ??
+                                e.subject.name.escapeHtml().capital(),
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                        Text(
+                          DateFormat('MM.dd').format(e.writeDate),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.of(context).text.withOpacity(0.5),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      DateFormat('MM.dd').format(e.writeDate),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.of(context).text.withOpacity(0.5),
-                      ),
-                    ),
-                  ],
-                ),
-              );
+                  ));
             }).toList(),
     );
   }
@@ -467,9 +487,8 @@ class UnreadMessagesWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final msgs = Provider.of<MessageProvider>(context).messages;
-    final count = msgs
-        .where((m) => !m.isSeen && m.type == MessageType.inbox)
-        .length;
+    final count =
+        msgs.where((m) => !m.isSeen && m.type == MessageType.inbox).length;
 
     return _HomeWidgetCard(
       title: _t('unread_messages'),
@@ -481,8 +500,8 @@ class UnreadMessagesWidget extends StatelessWidget {
             children: [
               Text(
                 '$count',
-                style: const TextStyle(
-                    fontSize: 40, fontWeight: FontWeight.w800),
+                style:
+                    const TextStyle(fontSize: 40, fontWeight: FontWeight.w800),
               ),
               Text(
                 _t('new_msgs'),
@@ -530,9 +549,8 @@ class RecentMessagesWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: m.isSeen
-                              ? FontWeight.normal
-                              : FontWeight.bold,
+                          fontWeight:
+                              m.isSeen ? FontWeight.normal : FontWeight.bold,
                         ),
                       ),
                     ),
@@ -646,15 +664,13 @@ class TimetableTodayWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final allLessons = Provider.of<TimetableProvider>(context)
-            .getWeek(Week.fromDate(today)) ??
-        [];
-    final todayLessons = allLessons
-        .where((l) {
-          final d = DateTime(l.date.year, l.date.month, l.date.day);
-          return d == today;
-        })
-        .toList()
+    final allLessons =
+        Provider.of<TimetableProvider>(context).getWeek(Week.fromDate(today)) ??
+            [];
+    final todayLessons = allLessons.where((l) {
+      final d = DateTime(l.date.year, l.date.month, l.date.day);
+      return d == today;
+    }).toList()
       ..sort((a, b) => a.start.compareTo(b.start));
 
     return _HomeWidgetCard(
@@ -664,39 +680,44 @@ class TimetableTodayWidget extends StatelessWidget {
       children: todayLessons.isEmpty
           ? [_emptyLabel(context)]
           : todayLessons.take(6).map((l) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 22,
-                      child: Text(
-                        l.lessonIndex,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.of(context).text.withOpacity(0.5),
+              return _TapRow(
+                  onTap: () =>
+                      TimetableLessonPopup.show(context: context, lesson: l),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 22,
+                          child: Text(
+                            l.lessonIndex,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color:
+                                  AppColors.of(context).text.withOpacity(0.5),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        l.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ),
-                    if (l.room.isNotEmpty)
-                      Text(
-                        l.room,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.of(context).text.withOpacity(0.4),
+                        Expanded(
+                          child: Text(
+                            l.name,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13),
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-              );
+                        if (l.room.isNotEmpty)
+                          Text(
+                            l.room,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color:
+                                  AppColors.of(context).text.withOpacity(0.4),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ));
             }).toList(),
     );
   }
@@ -711,9 +732,9 @@ class NextLessonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final allLessons = Provider.of<TimetableProvider>(context)
-            .getWeek(Week.fromDate(today)) ??
-        [];
+    final allLessons =
+        Provider.of<TimetableProvider>(context).getWeek(Week.fromDate(today)) ??
+            [];
     final upcoming = allLessons.where((l) {
       final d = DateTime(l.date.year, l.date.month, l.date.day);
       return d == today && l.start.isAfter(now);
@@ -727,15 +748,17 @@ class NextLessonWidget extends StatelessWidget {
       icon: Icons.schedule_rounded,
       iconColor: Colors.purple,
       children: next == null
-          ? [Text(_t('no_more_lessons'),
-              style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.of(context).text.withOpacity(0.5)))]
+          ? [
+              Text(_t('no_more_lessons'),
+                  style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.of(context).text.withOpacity(0.5)))
+            ]
           : [
               Text(
                 next.name,
-                style: const TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w700),
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
@@ -782,29 +805,32 @@ class HomeworkListWidget extends StatelessWidget {
       children: list.isEmpty
           ? [_emptyLabel(context)]
           : list.map((h) {
-              final subjectName = h.subject.renamedTo ??
-                  h.subject.name.escapeHtml().capital();
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        subjectName,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13),
-                      ),
+              final subjectName =
+                  h.subject.renamedTo ?? h.subject.name.escapeHtml().capital();
+              return _TapRow(
+                  onTap: () =>
+                      HomeworkPopup.show(context: context, homework: h),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            subjectName,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                        Text(
+                          DateFormat('MM.dd').format(h.deadline),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.of(context).text.withOpacity(0.5),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      DateFormat('MM.dd').format(h.deadline),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.of(context).text.withOpacity(0.5),
-                      ),
-                    ),
-                  ],
-                ),
-              );
+                  ));
             }).toList(),
     );
   }
@@ -864,14 +890,15 @@ class AttendanceRateWidget extends StatelessWidget {
     final absences = Provider.of<AbsenceProvider>(context).absences;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final allLessons = Provider.of<TimetableProvider>(context)
-            .getWeek(Week.fromDate(today)) ??
-        [];
+    final allLessons =
+        Provider.of<TimetableProvider>(context).getWeek(Week.fromDate(today)) ??
+            [];
     // estimate total lessons from timetable (multiply weekly count by ~36 weeks)
     final weeklyCount = allLessons.length;
     final totalEstimate = (weeklyCount * 36).clamp(1, 9999);
     final absenceCount = absences.length;
-    final rate = ((totalEstimate - absenceCount) / totalEstimate).clamp(0.0, 1.0);
+    final rate =
+        ((totalEstimate - absenceCount) / totalEstimate).clamp(0.0, 1.0);
 
     return _HomeWidgetCard(
       title: _t('attendance_rate'),
@@ -933,10 +960,12 @@ class ExamCountdownWidget extends StatelessWidget {
       icon: Icons.timer_rounded,
       iconColor: Colors.redAccent,
       children: next == null
-          ? [Text(_t('no_upcoming_exams'),
-              style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.of(context).text.withOpacity(0.5)))]
+          ? [
+              Text(_t('no_upcoming_exams'),
+                  style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.of(context).text.withOpacity(0.5)))
+            ]
           : [
               Center(
                 child: Column(
@@ -955,7 +984,8 @@ class ExamCountdownWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      next.subject.renamedTo ?? next.subject.name.escapeHtml().capital(),
+                      next.subject.renamedTo ??
+                          next.subject.name.escapeHtml().capital(),
                       style: const TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w600),
                       overflow: TextOverflow.ellipsis,
@@ -1107,9 +1137,8 @@ class QuickStatsWidget extends StatelessWidget {
     final upcomingExams =
         exams.where((e) => !e.writeDate.isBefore(today)).length;
     final totalAbsences = absences.length;
-    final unreadMsgs = messages
-        .where((m) => !m.isSeen && m.type == MessageType.inbox)
-        .length;
+    final unreadMsgs =
+        messages.where((m) => !m.isSeen && m.type == MessageType.inbox).length;
 
     Widget stat(String label, int value, IconData icon, Color color) {
       return Column(
@@ -1144,8 +1173,8 @@ class QuickStatsWidget extends StatelessWidget {
                 Colors.amber),
             stat(_t('exam_list'), upcomingExams, Icons.assignment_rounded,
                 Colors.red),
-            stat(_t('absence_count'), totalAbsences,
-                Icons.event_busy_rounded, Colors.pink),
+            stat(_t('absence_count'), totalAbsences, Icons.event_busy_rounded,
+                Colors.pink),
             stat(_t('unread_messages'), unreadMsgs, Icons.mail_rounded,
                 Colors.teal),
           ],
@@ -1200,4 +1229,29 @@ Widget buildHomeWidget(HomeWidgetType type) {
     case HomeWidgetType.quickStats:
       return const QuickStatsWidget();
   }
+}
+
+/// Two decimals with the locale's separator (Hungarian: 4,47), like
+/// AverageDisplay.
+String _dec(BuildContext context, double v) {
+  final t = v.toStringAsFixed(2);
+  return I18n.of(context).locale.languageCode == "en"
+      ? t
+      : t.replaceAll(".", ",");
+}
+
+/// A row in a home widget card that opens its item like the feed does
+/// (lesson / exam / homework popup), with a hover + ripple highlight.
+class _TapRow extends StatelessWidget {
+  const _TapRow({required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: child,
+      );
 }

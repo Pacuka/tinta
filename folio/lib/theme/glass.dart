@@ -55,11 +55,27 @@ Color popupBackground(BuildContext context) => isGlassTheme(context)
 /// measured on the art itself so it always fades out before its own bottom
 /// edge (the art is often shorter than the overlay). Other themes get [child]
 /// unchanged.
+///
+/// On a wide sheet (tablet) the art would grow with the width and run through
+/// the text below, so there it is cut to the overlay's height.
 Widget popupArtFade(
   BuildContext context, {
   required List<double> stops,
   required Widget child,
 }) {
+  final width = MediaQuery.sizeOf(context).width;
+  if (width > 500) {
+    child = SizedBox(
+      width: width,
+      height: 200,
+      child: FittedBox(
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.hardEdge,
+        child: child,
+      ),
+    );
+  }
   if (!isGlassTheme(context)) return child;
   return ShaderMask(
     blendMode: BlendMode.dstIn,

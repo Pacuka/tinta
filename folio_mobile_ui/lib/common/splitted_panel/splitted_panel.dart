@@ -1,3 +1,4 @@
+import 'package:folio/theme/glass.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:flutter/material.dart';
@@ -58,7 +59,9 @@ class SplittedPanel extends StatelessWidget {
                         .secondary
                         .withValues(alpha: .25),
                     width: 1.0)
-                : null,
+                : isTransparent
+                    ? null
+                    : Border.fromBorderSide(glassHairline(context)),
           ),
           margin: EdgeInsets.only(top: i == 0 ? 0.0 : sp),
           padding: cardPadding ?? EdgeInsets.zero,

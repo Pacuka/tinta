@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
+import 'package:folio/helpers/family_accounts.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/api/providers/sync.dart';
 import 'dart:convert';
@@ -1081,9 +1082,13 @@ Container(
                   name: Text(displayName,
                       style:
                           const TextStyle(fontWeight: FontWeight.w600)),
-                  username: Text(user.role == Role.parent
-                      ? "$username · ${'parent_account'.i18n}"
-                      : username),
+                  username: Text([
+                    username,
+                    if (user.role == Role.parent) 'parent_account'.i18n,
+                    if (!settings.presentationMode &&
+                        accountHint(currentUser, user.getUsers()) != null)
+                      accountHint(currentUser, user.getUsers())!,
+                  ].join(" · ")),
                   profileImage: ProfileImage(
                     name: firstName,
                     role: user.role,
@@ -1256,10 +1261,13 @@ Container(
           style: const TextStyle(fontWeight: FontWeight.w500),
         ),
         username: Text(
-          (settings.presentationMode ? "01234567890" : account.username) +
-              (account.role == Role.parent
-                  ? " · ${'parent_account'.i18n}"
-                  : ""),
+          [
+            settings.presentationMode ? "01234567890" : account.username,
+            if (account.role == Role.parent) 'parent_account'.i18n,
+            if (!settings.presentationMode &&
+                accountHint(account, user.getUsers()) != null)
+              accountHint(account, user.getUsers())!,
+          ].join(" · "),
         ),
         profileImage: ProfileImage(
           name: firstName,
