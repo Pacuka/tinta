@@ -66,9 +66,11 @@ Kész: az órán megjelennek a mai órák és az értesítések.
 
 - **Tinta-számlap (Wear OS 5 vagy újabb, pl. Galaxy Watch7, Pixel Watch 3):** töltsd le a `tinta-szamlap-….apk` fájlt is a Releases oldalról, és telepítsd ugyanúgy, mint a 3. lépésben:
 
-      adb install tinta-szamlap-1.8.0.apk
+      adb install -r tinta-szamlap-1.9.0.apk
 
-  Utána nyomd hosszan a számlapot, lapozz a végére, nyomd meg a **+** gombot, és válaszd a **Tinta** számlapot. Körben a Tinta-kör mutatja, mennyi telt el az órából, középen a tantárgy, a terem és a hátralévő idő. Mutatós és digitális változata is van: hosszan nyomva a számlapot, **Testreszabás → Óra típusa**.
+  Utána nyomd hosszan a számlapot, lapozz a végére, nyomd meg a **+** gombot, és válaszd a **Tinta** számlapot. Középen az idő, a tantárgy, a terem és a hátralévő idő látható, a szélén pedig négy ív: az akku, az óra haladása, a pulzus és a lépések. Az idő fölött az időjárás jelenik meg. A pulzus és az időjárás alapból csak Samsung-órán működik; amihez nincs adat, annak a helye üres marad.
+
+  Hosszan nyomva a számlapot, a **Testreszabás** alatt választhatsz a 11 kész sablon közül. Ha saját színeket szeretnél, a **Sablon** maradjon **Saját színek**.
 - **Gyorsnézeti lap:** a számlapról húzz balra a lapok végéig, nyomd meg a **+** gombot, és válaszd a **Tinta** lapot.
 - **Számlap-kiegészítő:** nyomd hosszan a számlapot, majd **Testreszabás → Kiegészítők**. Egy mezőben válaszd a **Tinta óra** lehetőséget. Nem minden számlapon van ilyen mező.
 
