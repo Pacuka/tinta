@@ -686,7 +686,13 @@ class NavigationScreenState extends State<NavigationScreen>
                     ValueListenableBuilder<bool>(
                       valueListenable: MoreMenuBar.hidden,
                       builder: (context, hidden, child) => AnimatedSlide(
-                        offset: hidden ? const Offset(0, 1.4) : Offset.zero,
+                        // Apple's native bar stays in place under the page:
+                        // moved off the screen, iOS dropped it, and it popped
+                        // back about 0.4 s after the return.
+                        offset:
+                            hidden && !(Platform.isIOS && isGlassTheme(context))
+                            ? const Offset(0, 1.4)
+                            : Offset.zero,
                         duration:
                             hidden || MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
