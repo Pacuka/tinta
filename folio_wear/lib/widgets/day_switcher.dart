@@ -2,61 +2,96 @@ import 'package:flutter/material.dart';
 import '../theme/wear_theme.dart';
 import 'edge_fade.dart';
 
-/// Today or the next school day, nothing further: the phone is for the rest.
+/// Steps through the days of the timetable: arrows, or a swipe on the name.
+/// Tapping the name goes back to the starting day.
 class DaySwitcher extends StatelessWidget {
-  final String nextLabel;
-  final bool showNext;
-  final ValueChanged<bool> onChanged;
+  final String label;
+  final bool isHome;
+
+  /// Null at the first and the last known day.
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final VoidCallback onHome;
 
   const DaySwitcher({
     super.key,
-    required this.nextLabel,
-    required this.showNext,
-    required this.onChanged,
+    required this.label,
+    required this.isHome,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onHome,
   });
+
+  /// A slower drag than this is not meant as a swipe.
+  static const _swipeVelocity = 100.0;
 
   @override
   Widget build(BuildContext context) => EdgeFade(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _Chip(
-                label: 'Ma',
-                selected: !showNext,
-                onTap: () => onChanged(false)),
-            const SizedBox(width: 6.0),
-            _Chip(
-                label: nextLabel,
-                selected: showNext,
-                onTap: () => onChanged(true)),
-          ],
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0.0;
+            if (v <= -_swipeVelocity) onNext?.call();
+            if (v >= _swipeVelocity) onPrevious?.call();
+          },
+          child: Row(
+            children: [
+              _Arrow(Icons.chevron_left_rounded, 'Előző nap', onPrevious),
+              Expanded(
+                child: GestureDetector(
+                  onTap: isHome ? null : onHome,
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 6.0, vertical: 8.0),
+                    decoration: BoxDecoration(
+                      color: isHome ? WearColors.cobalt : WearColors.surface,
+                      borderRadius: BorderRadius.circular(99.0),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12.0,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              _Arrow(Icons.chevron_right_rounded, 'Következő nap', onNext),
+            ],
+          ),
         ),
       );
 }
 
-class _Chip extends StatelessWidget {
+class _Arrow extends StatelessWidget {
+  final IconData icon;
   final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  const _Chip(
-      {required this.label, required this.selected, required this.onTap});
+  final VoidCallback? onTap;
+  const _Arrow(this.icon, this.label, this.onTap);
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 7.0),
-          decoration: BoxDecoration(
-            color: selected ? WearColors.cobalt : WearColors.surface,
-            borderRadius: BorderRadius.circular(99.0),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.white : WearColors.muted,
-              fontSize: 12.0,
-              fontWeight: FontWeight.w600,
-            ),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            width: 46.0,
+            height: 46.0,
+            child: Icon(icon,
+                size: 30.0,
+                color: onTap == null
+                    ? WearColors.muted.withValues(alpha: 0.25)
+                    : WearColors.inkLight),
           ),
         ),
       );

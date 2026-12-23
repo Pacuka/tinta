@@ -79,6 +79,35 @@ DateTime? nextSchoolDay(List<WearLesson> lessons, DateTime now) {
   return later.isEmpty ? null : later.first;
 }
 
+/// Every day with a lesson from this week's Monday on, in order.
+List<DateTime> timetableDays(List<WearLesson> lessons, DateTime now) {
+  final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+  return {
+    for (final l in lessons)
+      if (!l.start.isBefore(monday))
+        DateTime(l.start.year, l.start.month, l.start.day),
+  }.toList()
+    ..sort();
+}
+
+/// Today if it has lessons, else the next school day, else the last known one.
+DateTime? startingDay(List<WearLesson> lessons, DateTime now) {
+  final days = timetableDays(lessons, now);
+  if (days.isEmpty) return null;
+  final today = DateTime(now.year, now.month, now.day);
+  if (days.contains(today)) return today;
+  return nextSchoolDay(lessons, now) ?? days.last;
+}
+
+/// "Ma", "Holnap", else with the date: two weeks have two Mondays.
+String dayLabel(DateTime day, DateTime now) {
+  if (_sameDay(day, now)) return 'Ma';
+  if (_sameDay(day, DateTime(now.year, now.month, now.day + 1))) {
+    return 'Holnap';
+  }
+  return DateFormat('MMM d., EEEE', 'hu').format(day);
+}
+
 String nextDayLabel(DateTime day, DateTime now) =>
     _sameDay(day, DateTime(now.year, now.month, now.day + 1))
         ? 'Holnap'

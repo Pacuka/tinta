@@ -36,6 +36,7 @@ class _WearShellState extends State<WearShell> {
 
   static const _pages = 4;
   double? _crownTarget;
+  static const _dotsHideOffset = 24.0;
   static const _exitDistance = 60.0;
   static const _exitSteepness = 1.5;
 
@@ -67,10 +68,10 @@ class _WearShellState extends State<WearShell> {
     _crownTarget = target;
     ctrl
         .animateTo(
-          target,
-          duration: WearShellTuning.crownGlide,
-          curve: Curves.easeOut,
-        )
+      target,
+      duration: WearShellTuning.crownGlide,
+      curve: Curves.easeOut,
+    )
         .whenComplete(() {
       if (_crownTarget == target) _crownTarget = null;
     });
@@ -96,6 +97,12 @@ class _WearShellState extends State<WearShell> {
       }
     }
     return false;
+  }
+
+  /// Scrolled down, the dots would sit on the text of the list.
+  bool get _dotsVisible {
+    final ctrl = _scrollCtrls[_currentPage];
+    return !ctrl.hasClients || ctrl.offset <= _dotsHideOffset;
   }
 
   void _onPageChanged(int page) {
@@ -135,26 +142,34 @@ class _WearShellState extends State<WearShell> {
             bottom: 20.0,
             left: 0,
             right: 0,
-            child: Row(
-              key: WearShell.pageDotsKey,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (int i = 0; i < _pages; i++) ...[
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                    width: i == _currentPage ? 16.0 : 5.0,
-                    height: 5.0,
-                    decoration: BoxDecoration(
-                      color: i == _currentPage
-                          ? WearColors.ink
-                          : Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(3.0),
+            child: ListenableBuilder(
+              listenable: Listenable.merge(_scrollCtrls),
+              builder: (_, dots) => AnimatedOpacity(
+                opacity: _dotsVisible ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 180),
+                child: dots,
+              ),
+              child: Row(
+                key: WearShell.pageDotsKey,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (int i = 0; i < _pages; i++) ...[
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      width: i == _currentPage ? 16.0 : 5.0,
+                      height: 5.0,
+                      decoration: BoxDecoration(
+                        color: i == _currentPage
+                            ? WearColors.ink
+                            : Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(3.0),
+                      ),
                     ),
-                  ),
-                  if (i < _pages - 1) const SizedBox(width: 4.0),
+                    if (i < _pages - 1) const SizedBox(width: 4.0),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ]),
@@ -169,8 +184,7 @@ class _ConnectionDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        connected ? const Color(0xFF69F0AE) : const Color(0xFFFF5252);
+    final color = connected ? const Color(0xFF69F0AE) : const Color(0xFFFF5252);
     return Container(
       width: 7.0,
       height: 7.0,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/day_state.dart';
 import '../providers/wear_data_provider.dart';
@@ -21,8 +22,14 @@ class _HomeScreenState extends State<HomeScreen> {
   // Round screen: keep content away from the curved edge.
   static const _hPad = 12.0;
 
-  /// Kept as a date, so the choice lapses when that day is no longer next.
+  /// Kept as a date, so the choice lapses when that day is no longer known.
+  /// Null follows the starting day over midnight.
   DateTime? _chosenDay;
+
+  void _show(DateTime? day) {
+    HapticFeedback.selectionClick();
+    setState(() => _chosenDay = day);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,23 +58,29 @@ class _HomeScreenState extends State<HomeScreen> {
                   sliver: SliverToBoxAdapter(
                     child: MinuteTicker(builder: (_) {
                       final now = DateTime.now();
-                      final next = nextSchoolDay(data.lessons, now);
-                      if (next != _chosenDay) _chosenDay = null;
-                      final showNext = _chosenDay != null;
+                      final days = timetableDays(data.lessons, now);
+                      final start = startingDay(data.lessons, now);
+                      if (!days.contains(_chosenDay)) _chosenDay = null;
+                      final shown = _chosenDay ?? start;
+                      final at = shown == null ? -1 : days.indexOf(shown);
                       return Column(children: [
-                        if (next != null) ...[
+                        if (shown != null && days.length > 1) ...[
                           DaySwitcher(
-                            nextLabel: nextDayLabel(next, now),
-                            showNext: showNext,
-                            onChanged: (v) =>
-                                setState(() => _chosenDay = v ? next : null),
+                            label: dayLabel(shown, now),
+                            isHome: shown == start,
+                            onPrevious:
+                                at > 0 ? () => _show(days[at - 1]) : null,
+                            onNext: at < days.length - 1
+                                ? () => _show(days[at + 1])
+                                : null,
+                            onHome: () => _show(null),
                           ),
                           const SizedBox(height: 10.0),
                         ],
                         InkTimeline(
                           lessons: data.lessons,
                           now: now,
-                          day: showNext ? next : null,
+                          day: shown,
                         ),
                       ]);
                     }),

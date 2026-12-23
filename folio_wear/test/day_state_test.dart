@@ -136,4 +136,46 @@ void main() {
     expect(nextDayLabel(nextMonday, DateTime(2026, 11, 15, 10)), 'Holnap');
     expect(nextDayLabel(nextMonday, DateTime(2026, 11, 14, 10)), 'hétfő');
   });
+
+  group('days of the week', () {
+    WearLesson on(DateTime start) => WearLesson.fromJson({
+          'id': '$start',
+          'subject': 'Tárgy',
+          'room': '1',
+          'teacher': 'Minta Tanár',
+          'start': start.millisecondsSinceEpoch,
+          'end': start.add(const Duration(minutes: 45)).millisecondsSinceEpoch,
+          'lessonIndex': 1,
+          'status': 'normal',
+          'online': false,
+        });
+    final week = [
+      on(DateTime(2026, 11, 13, 8)), // Friday
+      on(DateTime(2026, 11, 9, 8)), // Monday
+      on(DateTime(2026, 11, 9, 9)),
+      on(DateTime(2026, 11, 6, 8)), // the week before
+    ];
+    final wednesday = DateTime(2026, 11, 11, 10);
+
+    test('are sorted, unique and start on Monday', () {
+      expect(timetableDays(week, wednesday),
+          [DateTime(2026, 11, 9), DateTime(2026, 11, 13)]);
+    });
+
+    test('start today, else on the next school day, else on the last', () {
+      expect(startingDay(week, DateTime(2026, 11, 9, 20)),
+          DateTime(2026, 11, 9));
+      expect(startingDay(week, wednesday), DateTime(2026, 11, 13));
+      expect(startingDay(week, DateTime(2026, 11, 14)),
+          DateTime(2026, 11, 13));
+      expect(startingDay([], wednesday), isNull);
+    });
+
+    test('have a date in their name', () {
+      expect(dayLabel(DateTime(2026, 11, 11), wednesday), 'Ma');
+      expect(dayLabel(DateTime(2026, 11, 12), wednesday), 'Holnap');
+      expect(dayLabel(DateTime(2026, 11, 13), wednesday),
+          'nov. 13., péntek');
+    });
+  });
 }

@@ -53,7 +53,12 @@ void main() {
 
   testWidgets('day switcher fades with the list', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: DaySwitcher(nextLabel: 'Holnap', showNext: false, onChanged: (_) {}),
+      home: DaySwitcher(
+          label: 'Ma',
+          isHome: true,
+          onPrevious: null,
+          onNext: () {},
+          onHome: () {}),
     ));
     expect(find.ancestor(of: find.text('Ma'), matching: find.byType(EdgeFade)),
         findsOneWidget);

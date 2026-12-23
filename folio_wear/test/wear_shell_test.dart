@@ -86,6 +86,23 @@ void main() {
     expect(dots.bottom, lessThanOrEqualTo(227 - 18));
   });
 
+  testWidgets('page dots hide while scrolled, so they cover no text',
+      (tester) async {
+    await _pumpShell(tester);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(find.ancestor(
+            of: find.byKey(WearShell.pageDotsKey),
+            matching: find.byType(AnimatedOpacity)))
+        .opacity;
+    expect(opacity(), 1.0);
+    WearDataProvider.onRotaryInput!(3.0);
+    await tester.pumpAndSettle();
+    expect(opacity(), 0.0);
+    WearDataProvider.onRotaryInput!(-3.0);
+    await tester.pumpAndSettle();
+    expect(opacity(), 1.0);
+  });
+
   group('next day switcher', () {
     String withTomorrow() {
       final list = (jsonDecode(_timetable(1)) as List).cast<Map>();
@@ -115,7 +132,7 @@ void main() {
       await tester.pump();
       WearDataProvider.onRotaryInput!(12.0);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Holnap'));
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
       await tester.pump();
     }
 
@@ -123,6 +140,22 @@ void main() {
       await _pumpShell(tester);
       await openNextDay(tester);
       expect(find.text('Holnapi tárgy'), findsOneWidget);
+      expect(find.text('Holnap'), findsOneWidget);
+    });
+
+    testWidgets('a swipe on the day name steps, the page stays',
+        (tester) async {
+      await _pumpShell(tester);
+      await openNextDay(tester);
+      await tester.fling(find.text('Holnap'), const Offset(120, 0), 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Ma'), findsOneWidget);
+      await tester.fling(find.text('Ma'), const Offset(-120, 0), 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Holnapi tárgy'), findsOneWidget);
+      await tester.tap(find.text('Holnap'));
+      await tester.pump();
+      expect(find.text('Ma'), findsOneWidget);
     });
 
     testWidgets('no known next day hides the switcher', (tester) async {
