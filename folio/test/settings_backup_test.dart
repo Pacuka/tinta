@@ -71,4 +71,15 @@ void main() {
       'font_family': '',
     });
   });
+
+  test('loading a backup skips the Live Activity intro, turns nothing on', () {
+    final merged = mergeSettings({
+      'unseen_new_features': '["live_activity_consent","onboarding"]',
+      'live_activity_consent_accepted': 0,
+    }, {
+      'live_activity_consent_accepted': 1,
+    });
+    expect(merged['unseen_new_features'], '["onboarding"]');
+    expect(merged['live_activity_consent_accepted'], 0);
+  });
 }

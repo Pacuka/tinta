@@ -110,6 +110,13 @@ Map<String, dynamic> mergeSettings(Map current, Map backup) {
         (old is String && v is String);
     if (sameType) out['$k'] = v;
   });
+  // Whoever has a backup already knows the app: no Live Activity intro after
+  // loading it. It stays off until switched on in the settings.
+  final unseen = out['unseen_new_features'];
+  if (unseen is String) {
+    out['unseen_new_features'] = jsonEncode(
+        (jsonDecode(unseen) as List)..remove('live_activity_consent'));
+  }
   return out;
 }
 
