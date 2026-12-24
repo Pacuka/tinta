@@ -55,6 +55,9 @@ class Navbar extends StatelessWidget {
       // the classic bar on older iOS).
       return SafeArea(
         top: false,
+        // The iOS 26+ bar's own height already includes the home indicator's
+        // space; added twice, the bar floated 34 pt too high.
+        bottom: !PlatformVersion.shouldUseNativeGlass,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12.0, 4.0, 12.0, 0.0),
           child: CNTabBar(
@@ -75,6 +78,10 @@ class Navbar extends StatelessWidget {
             currentIndex: selectedIndex,
             onTap: onSelected,
             tint: colorScheme.secondary,
+            // By default the bar is not painted while a page above it opens
+            // or closes, so it popped in at the end of every return and its
+            // slide (MoreMenuBar) was never seen.
+            autoHideOnPageTransition: false,
           ),
         ),
       );

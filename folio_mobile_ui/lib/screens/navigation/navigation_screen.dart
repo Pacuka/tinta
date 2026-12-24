@@ -20,6 +20,7 @@ import 'package:folio_kreta_api/client/client.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio_mobile_ui/common/profile_image/profile_image.dart';
 import 'package:folio_mobile_ui/common/system_chrome.dart';
+import 'package:folio_mobile_ui/screens/navigation/bar_shrink.dart';
 import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio_mobile_ui/screens/navigation/more_menu.dart';
 import 'package:folio_mobile_ui/screens/navigation/nabar.dart';
@@ -72,29 +73,7 @@ class NavigationScreen extends StatefulWidget {
 
 class NavigationScreenState extends State<NavigationScreen>
     with WidgetsBindingObserver {
-  final ValueNotifier<bool> _navCompact = ValueNotifier(false);
-
-  double _scrollRun = 0; // distance scrolled in the current direction
-
-  bool _onPageScroll(ScrollUpdateNotification n) {
-    if (n.metrics.axis != Axis.vertical) return false;
-    // Only the finger counts: after a fling the momentum and the bounce at
-    // the ends made the bar grow and shrink again while slowing down.
-    if (n.dragDetails == null) return false;
-    if (n.metrics.pixels > n.metrics.maxScrollExtent) return false;
-    final d = n.scrollDelta ?? 0;
-    if (n.metrics.pixels <= 40) {
-      _scrollRun = 0;
-      _navCompact.value = false;
-      return false;
-    }
-    // a direction change starts a new run
-    if ((d > 0) != (_scrollRun > 0)) _scrollRun = 0;
-    _scrollRun += d;
-    if (_scrollRun > 24) _navCompact.value = true;
-    if (_scrollRun < -24) _navCompact.value = false;
-    return false;
-  }
+  final _navCompact = BarShrink();
 
   late NavigationRoute selected;
   List<String> initializers = [];
@@ -686,13 +665,14 @@ class NavigationScreenState extends State<NavigationScreen>
                     ValueListenableBuilder<bool>(
                       valueListenable: MoreMenuBar.hidden,
                       builder: (context, hidden, child) => AnimatedSlide(
-                        // Apple's native bar stays in place under the page:
-                        // moved off the screen, iOS dropped it, and it popped
-                        // back about 0.4 s after the return.
-                        offset:
-                            hidden && !(Platform.isIOS && isGlassTheme(context))
-                            ? const Offset(0, 1.4)
-                            : Offset.zero,
+                        // Apple's native bar keeps its empty top edge on the
+                        // screen: a native view fully off the screen is
+                        // dropped and has to be put back on return.
+                        offset: !hidden
+                            ? Offset.zero
+                            : Platform.isIOS && isGlassTheme(context)
+                            ? const Offset(0, 0.9)
+                            : const Offset(0, 1.4),
                         duration:
                             hidden || MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
@@ -703,14 +683,8 @@ class NavigationScreenState extends State<NavigationScreen>
                       child: ValueListenableBuilder<bool>(
                         valueListenable: _navCompact,
                         builder: (context, compact, child) => AnimatedScale(
-                          // scrolling down shrinks the bar a little, up restores it.
-                          // Not Apple's native glass bar on iPhone: it follows the
-                          // resize with its own spring, so it bounced back and forth.
-                          scale:
-                              compact &&
-                                  !(Platform.isIOS && isGlassTheme(context))
-                              ? 0.86
-                              : 1.0,
+                          // scrolling down shrinks the bar a little, up restores it
+                          scale: compact ? 0.86 : 1.0,
                           alignment: Alignment.bottomCenter,
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,
@@ -733,7 +707,7 @@ class NavigationScreenState extends State<NavigationScreen>
   /// The pages' own navigator, the same in both layouts (its key keeps the
   /// open page when the tablet is turned).
   Widget _pageNavigator() => NotificationListener<ScrollUpdateNotification>(
-    onNotification: _onPageScroll,
+    onNotification: _navCompact.onScroll,
     child: Builder(
       builder: (context) {
         final navigator = Navigator(

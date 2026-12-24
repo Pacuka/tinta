@@ -599,8 +599,7 @@ class _QsTile extends StatelessWidget {
 /// below stays drawn, so the bar is simply still there on return.
 ///
 /// Going back, the bar does not just appear under the leaving page: it
-/// slides up from the bottom ([MoreMenuBar]). Except Apple's native bar,
-/// which is just there under the leaving page, as in Apple's own apps.
+/// slides up from the bottom ([MoreMenuBar]), on both platforms.
 Route<T> moreMenuRoute<T>(Widget page) =>
     defaultTargetPlatform == TargetPlatform.iOS
         ? _KeepBarPageRoute<T>(
