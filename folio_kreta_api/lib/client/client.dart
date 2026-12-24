@@ -208,6 +208,7 @@ class KretaClient {
     Object? body,
     // Return the raw http.Response (status + body) instead of the body.
     bool rawResponse = false,
+    void Function(Future<http.Response> request)? onTimeout,
   }) async {
     Map<String, String> headerMap;
 
@@ -250,9 +251,12 @@ class KretaClient {
           }
         }
 
-        res = await client
-            .post(Uri.parse(url), headers: headerMap, body: body)
-            .timeout(requestTimeout);
+        final request =
+            client.post(Uri.parse(url), headers: headerMap, body: body);
+        res = await request.timeout(requestTimeout, onTimeout: () {
+          onTimeout?.call(request);
+          throw TimeoutException("no answer", requestTimeout);
+        });
         if (res.statusCode != 401 ||
             !await _retryAfter401(url, autoHeader, i, headerMap)) {
           break;
@@ -430,6 +434,15 @@ class KretaClient {
   // Static: the background check of the other accounts uses its own clients.
   static final Map<String, Future<String?>> _refreshing = {};
 
+  /// Refresh requests that ran into [requestTimeout], per user. KRÉTA may have
+  /// replaced the token already, and then only their answer holds the valid
+  /// one. Typical on a phone that froze the app during a background run.
+  static final Map<String, Future<bool>> _late = {};
+
+  /// How long the next refresh waits for such an answer before it sends the
+  /// old token again.
+  static const _lateGrace = Duration(seconds: 5);
+
   /// Drops the rejected token from [headerMap] (the next attempt adds the
   /// current one) and refreshes if needed. false = don't retry.
   Future<bool> _retryAfter401(String url, bool autoHeader, int attempt,
@@ -466,10 +479,12 @@ class KretaClient {
   Future<Map?> _postRefresh(
       User user, String token, Map<String, String> headers, String why) async {
     final watch = Stopwatch()..start();
+    final sentAt = DateTime.now();
     _lastPostError = null;
     final raw = await postAPI(KretaAPI.login,
         headers: headers,
         rawResponse: true,
+        onTimeout: (request) => _awaitLate(user, token, sentAt, request),
         body: User.refreshBody(
           refreshToken: token,
           instituteCode: user.instituteCode,
@@ -497,6 +512,43 @@ class KretaClient {
     return res;
   }
 
+  void _awaitLate(
+      User user, String sent, DateTime sentAt, Future<http.Response> request) {
+    late final Future<bool> pending;
+    pending = _saveLate(user, sent, sentAt, request).whenComplete(() {
+      if (identical(_late[user.id], pending)) _late.remove(user.id);
+    });
+    _late[user.id] = pending;
+  }
+
+  /// Saves the login from an answer that came after the time limit. true =
+  /// the account has a fresh login.
+  Future<bool> _saveLate(User user, String sent, DateTime sentAt,
+      Future<http.Response> request) async {
+    try {
+      final raw = await request;
+      final res = jsonDecode(raw.body);
+      if (res is! Map || refreshResult(res) != 'success') return false;
+      final token = res["refresh_token"]?.toString();
+      // Signed out in the meantime: end this login at KRÉTA as well.
+      if (!_user.getUsers().any((u) => u.id == user.id)) {
+        if (token != null) await _revoke(token);
+        return false;
+      }
+      // A later refresh succeeded, this answer is out of date.
+      if (user.refreshToken != sent) return false;
+      TokenLog.add("kesoi-valasz", {
+        "kuldott": TokenLog.fingerprint(sent),
+        "uj": TokenLog.fingerprint(token),
+        "ms": DateTime.now().difference(sentAt).inMilliseconds,
+      });
+      _applyRefresh(user, res, issued: sentAt);
+      return true;
+    } catch (_) {
+      return false; // the connection broke, there is no answer
+    }
+  }
+
   String? _lastPostError;
 
   Future<String?> _refreshLogin({bool force = false}) async {
@@ -518,6 +570,12 @@ class KretaClient {
     refreshToken ??= loginUser.refreshToken;
 
     if (!force && !DateTime.now().isAfter(loginUser.accessTokenExpire)) {
+      return 'success';
+    }
+
+    final late = _late[loginUser.id];
+    if (late != null &&
+        await late.timeout(_lateGrace, onTimeout: () => false)) {
       return 'success';
     }
 
@@ -546,28 +604,7 @@ class KretaClient {
         return result;
       }
       if (result == 'success' && res != null) {
-        _status.clearSessionExpired(loginUser.id);
-        accessToken = res["access_token"];
-        loginUser.accessToken = res["access_token"];
-        loginUser.accessTokenExpire =
-            DateTime.now().add(Duration(seconds: (res["expires_in"] - 30)));
-        if (res.containsKey("refresh_token")) {
-          refreshToken = res["refresh_token"];
-          loginUser.refreshToken = res["refresh_token"];
-        }
-        final stored = TokenLog.fingerprint(loginUser.refreshToken);
-        // Signed out while the refresh was running: storing would bring the
-        // account back.
-        if (_user.getUsers().any((u) => u.id == loginUser.id)) {
-          _database.store.storeUser(loginUser).then(
-              (_) => TokenLog.add("mentve", {"rt": stored}),
-              onError: (Object e) => TokenLog.add(
-                  "mentes-hiba", {"rt": stored, "hiba": e.runtimeType}));
-        }
-        _user.refresh();
-        if (res.containsKey("id_token")) {
-          idToken = res["id_token"];
-        }
+        _applyRefresh(loginUser, res, issued: DateTime.now());
         print('successful refresh');
 
         return 'success';
@@ -579,6 +616,33 @@ class KretaClient {
     }
 
     // return null;
+  }
+
+  /// Takes over and stores the login from a successful refresh answer.
+  void _applyRefresh(User user, Map res, {required DateTime issued}) {
+    _status.clearSessionExpired(user.id);
+    user.accessToken = res["access_token"];
+    user.accessTokenExpire =
+        issued.add(Duration(seconds: (res["expires_in"] - 30)));
+    if (res.containsKey("refresh_token")) {
+      user.refreshToken = res["refresh_token"];
+    }
+    // The user may have switched accounts since the request.
+    if (_user.user?.id == user.id) {
+      accessToken = user.accessToken;
+      refreshToken = user.refreshToken;
+      if (res.containsKey("id_token")) idToken = res["id_token"];
+    }
+    final stored = TokenLog.fingerprint(user.refreshToken);
+    // Signed out while the refresh was running: storing would bring the
+    // account back.
+    if (_user.getUsers().any((u) => u.id == user.id)) {
+      _database.store.storeUser(user).then(
+          (_) => TokenLog.add("mentve", {"rt": stored}),
+          onError: (Object e) => TokenLog.add(
+              "mentes-hiba", {"rt": stored, "hiba": e.runtimeType}));
+    }
+    _user.refresh();
   }
 
   /// Ends [account]'s login at KRÉTA too, not only on this phone: revokes its

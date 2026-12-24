@@ -1,0 +1,1 @@
+• Javítás: ritkábban kell újra belépni. A Tinta a KRÉTA későn érkező válaszát is elmenti, amikor megújítja a belépést.
