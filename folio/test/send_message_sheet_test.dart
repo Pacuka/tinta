@@ -119,4 +119,17 @@ void main() {
     await _open(tester, _received(6));
     expect(find.text("Köszönöm szépen!"), findsNothing);
   });
+
+  testWidgets('a failed send is told in the sheet, not behind it',
+      (tester) async {
+    // nobody is signed in here, so sending always fails
+    await _open(tester, _received(8));
+    await tester.enterText(find.byType(TextField).last, "Köszönöm!");
+    await tester.tap(find.text("Küldés"));
+    await tester.pumpAndSettle();
+    final error = find.textContaining("Nem sikerült elküldeni");
+    expect(find.descendant(of: sheet, matching: error).hitTestable(),
+        findsOneWidget);
+    expect(find.text("Köszönöm!"), findsOneWidget);
+  });
 }

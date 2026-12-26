@@ -24,15 +24,19 @@ import 'package:folio_mobile_ui/pages/absences/justification/attachments.dart';
 import 'package:folio_mobile_ui/pages/messages/send_message/send_message.i18n.dart';
 
 class SendMessageSheet extends StatefulWidget {
-  const SendMessageSheet(this.availableRecipients, {super.key, this.replyTo});
+  const SendMessageSheet(this.availableRecipients,
+      {super.key, this.replyTo, this.draftKey});
 
   final List<SendRecipient> availableRecipients;
 
   /// The received message this one answers: its sender is the recipient.
   final Message? replyTo;
 
+  /// Continue this draft, e.g. an answer whose message is gone by now.
+  final String? draftKey;
+
   static void show(BuildContext context, List<SendRecipient> recipients,
-          {Message? replyTo}) =>
+          {Message? replyTo, String? draftKey}) =>
       showDraggableModalSheet<void>(
         context,
         builder: (ctx) => Padding(
@@ -40,7 +44,8 @@ class SendMessageSheet extends StatefulWidget {
               EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
           child: RoundedBottomSheet(
             showHandle: false,
-            child: SendMessageSheet(recipients, replyTo: replyTo),
+            child: SendMessageSheet(recipients,
+                replyTo: replyTo, draftKey: draftKey),
           ),
         ),
       );
@@ -60,6 +65,9 @@ class SendMessageSheetState extends State<SendMessageSheet> {
   final _attachments = AttachmentController();
   bool _sending = false;
 
+  /// Why it was not sent. Shown in the sheet: a snack bar would be behind it.
+  String? _error;
+
   /// The unsent text is kept: the sheet is easy to pull down by accident, and
   /// the system may close the app in the background.
   late final String _draftKey;
@@ -77,7 +85,8 @@ class SendMessageSheetState extends State<SendMessageSheet> {
     if (replyTo != null)
       _subjectController.text = replySubject(replyTo.subject);
     final account = Provider.of<UserProvider>(context, listen: false).id;
-    _draftKey = MessageDrafts.key('$account', replyTo?.id.toString());
+    _draftKey = widget.draftKey ??
+        MessageDrafts.key('$account', replyTo?.id.toString());
     _subjectController.addListener(_draftSoon);
     _messageController.addListener(_draftSoon);
     _restoreDraft();
@@ -90,6 +99,12 @@ class SendMessageSheetState extends State<SendMessageSheet> {
     if (draft != null && _messageController.text.isEmpty) {
       _subjectController.text = draft.subject;
       _messageController.text = draft.text;
+      setState(() {
+        for (final id in draft.to) {
+          final i = _available.indexWhere((r) => r.id == id);
+          if (i >= 0) selectedRecipients.add(_available.removeAt(i));
+        }
+      });
     }
   }
 
@@ -100,8 +115,15 @@ class SendMessageSheetState extends State<SendMessageSheet> {
 
   void _saveDraft() {
     if (_sent) return;
-    MessageDrafts.instance.put(_draftKey,
-        (subject: _subjectController.text, text: _messageController.text));
+    MessageDrafts.instance.put(
+        _draftKey,
+        MessageDraft(
+          subject: _subjectController.text,
+          text: _messageController.text,
+          name: widget.replyTo?.author ??
+              selectedRecipients.map((r) => r.name ?? '').join(', '),
+          to: [for (final r in selectedRecipients) r.id ?? 0],
+        ));
   }
 
   @override
@@ -175,6 +197,7 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                             selectedRecipients.add(r);
                             _available.remove(r);
                           });
+                          _draftSoon();
                           Navigator.of(ctx).pop();
                         },
                       );
@@ -352,10 +375,13 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                                     ),
                                   ...selectedRecipients.map(
                                     (r) => GestureDetector(
-                                      onTap: () => setState(() {
-                                        selectedRecipients.remove(r);
-                                        _available.add(r);
-                                      }),
+                                      onTap: () {
+                                        setState(() {
+                                          selectedRecipients.remove(r);
+                                          _available.add(r);
+                                        });
+                                        _draftSoon();
+                                      },
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10.0, vertical: 5.0),
@@ -493,6 +519,30 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                   ),
                 ),
               ),
+              if (_error case final error?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22.0, 8.0, 22.0, 0.0),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      children: [
+                        Icon(Icons.error_outline_rounded,
+                            size: 20.0,
+                            color: Theme.of(context).colorScheme.error),
+                        const SizedBox(width: 10.0),
+                        Expanded(
+                          child: Text(
+                            error.i18n,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               // Pinned below the scrolled part: always in reach
               Padding(
                 padding: EdgeInsets.fromLTRB(18.0, 8.0, 18.0, 12.0),
@@ -511,13 +561,13 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                               if (widget.replyTo == null &&
                                   selectedRecipients.isEmpty) return;
                               if (_attachments.hasFailed) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    CustomSnackBar(
-                                        content: Text('attach_failed'.i18n),
-                                        context: context));
+                                setState(() => _error = 'attach_failed');
                                 return;
                               }
-                              setState(() => _sending = true);
+                              setState(() {
+                                _sending = true;
+                                _error = null;
+                              });
 
                               final subjectText =
                                   _subjectController.text.replaceAll(' ', '') !=
@@ -547,23 +597,16 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                               if (!mounted) return;
                               setState(() => _sending = false);
 
+                              // keep the sheet and the draft
                               if (res == 'send_failed') {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    CustomSnackBar(
-                                        content: Text('send_failed'.i18n),
-                                        context: context));
-                                return; // keep the sheet and the draft
+                                setState(() => _error = 'send_failed');
+                                return;
                               }
-
                               if (res == 'send_permission_error') {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    CustomSnackBar(
-                                        content: Text((widget.replyTo == null
-                                                ? 'cant_send'
-                                                : 'cant_reply')
-                                            .i18n),
-                                        context: context));
-                                return; // keep the text here too
+                                setState(() => _error = widget.replyTo == null
+                                    ? 'cant_send'
+                                    : 'cant_reply');
+                                return;
                               }
                               if (res == 'successfully_sent') {
                                 ScaffoldMessenger.of(context).showSnackBar(

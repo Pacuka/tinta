@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:folio/api/providers/update_provider.dart';
+import 'package:folio/helpers/message_drafts.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/ui/date_widget.dart';
 import 'package:folio_kreta_api/providers/message_provider.dart';
@@ -18,6 +19,7 @@ import 'package:folio_mobile_ui/common/ink_stroke.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
 import 'package:provider/provider.dart';
 import 'messages_page.i18n.dart';
+import 'draft_tile.dart';
 import 'send_message/send_message.dart';
 
 class MessagesPage extends StatefulWidget {
@@ -43,6 +45,42 @@ class MessagesPageState extends State<MessagesPage>
     super.initState();
 
     tabController = TabController(length: 4, vsync: this);
+    MessageDrafts.instance.addListener(_draftsChanged);
+    MessageDrafts.instance.load();
+  }
+
+  void _draftsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    MessageDrafts.instance.removeListener(_draftsChanged);
+    tabController.dispose();
+    super.dispose();
+  }
+
+  void _openDraft(String key) {
+    final id = key.substring(key.lastIndexOf('/') + 1);
+    final replyTo =
+        messageProvider.messages.where((m) => '${m.id}' == id).firstOrNull;
+    if (replyTo != null) {
+      SendMessageSheet.show(context, const [], replyTo: replyTo);
+    } else {
+      showSendMessageSheet(context, draftKey: key);
+    }
+  }
+
+  void _deleteDraft(String key, MessageDraft draft) {
+    MessageDrafts.instance.remove(key);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(CustomSnackBar(
+        context: context,
+        content: Text("draft_deleted".i18n),
+        actionLabel: "undo".i18n,
+        onAction: () => MessageDrafts.instance.put(key, draft),
+      ));
   }
 
   @override
@@ -277,6 +315,18 @@ Container(
         }
         break;
       case MessageType.draft:
+        // KRÉTA has none for students; these are kept on the phone
+        for (final e in MessageDrafts.instance.of('${user.id}').entries) {
+          items.add(DateWidget(
+            key: e.key,
+            date: e.value.saved,
+            widget: DraftTile(
+              e.value,
+              onTap: () => _openDraft(e.key),
+              onDelete: () => _deleteDraft(e.key, e.value),
+            ),
+          ));
+        }
         for (var message in messageProvider.messages) {
           if (message.type == MessageType.draft) {
             items.add(DateWidget(
@@ -318,14 +368,19 @@ Container(
                       horizontal: 24.0, vertical: 6.0),
                   child: filterWidgets[index],
                 )
-              : Empty(subtitle: "empty".i18n),
+              : Empty(
+                  subtitle: (MessageType.values[activeData] == MessageType.draft
+                          ? "empty_drafts"
+                          : "empty")
+                      .i18n),
           itemCount: max(filterWidgets.length, 1),
         ),
       ),
     );
   }
 
-  Future<void> showSendMessageSheet(BuildContext context) async {
+  Future<void> showSendMessageSheet(BuildContext context,
+      {String? draftKey}) async {
     if (_openingCompose) return;
     _openingCompose = true;
     final rs = await loadComposeRecipients(
@@ -345,7 +400,7 @@ Container(
           content: Text("recipients_failed".i18n), context: context));
       return;
     }
-    SendMessageSheet.show(context, rs);
+    SendMessageSheet.show(context, rs, draftKey: draftKey);
   }
 }
 

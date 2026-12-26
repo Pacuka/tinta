@@ -1,13 +1,60 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-typedef MessageDraft = ({String subject, String text});
+class MessageDraft {
+  MessageDraft({
+    this.subject = '',
+    required this.text,
+    this.name = '',
+    this.to = const [],
+    DateTime? saved,
+  }) : saved = saved ?? DateTime.now();
+
+  final String subject;
+  final String text;
+
+  /// Who it is for, as shown in the list.
+  final String name;
+
+  /// Ids of the picked recipients; empty for an answer.
+  final List<int> to;
+  final DateTime saved;
+
+  static MessageDraft? fromJson(Object? json) => switch (json) {
+        {'subject': final String subject, 'text': final String text} =>
+          MessageDraft(
+            subject: subject,
+            text: text,
+            name: json['name'] is String ? json['name'] as String : '',
+            to: json['to'] is List
+                ? (json['to'] as List).whereType<int>().toList()
+                : const [],
+            saved: DateTime.tryParse('${json['saved']}'),
+          ),
+        _ => null,
+      };
+
+  Map<String, Object> toJson() => {
+        'subject': subject,
+        'text': text,
+        'name': name,
+        'to': to,
+        'saved': saved.toIso8601String(),
+      };
+
+  bool sameContent(MessageDraft? other) =>
+      other != null &&
+      subject == other.subject &&
+      text == other.text &&
+      listEquals(to, other.to);
+}
 
 /// Unsent messages, on the phone only, so they survive closing the app. One
 /// per account for a new message and one per answered message.
-class MessageDrafts {
+class MessageDrafts with ChangeNotifier {
   MessageDrafts(this._dir);
 
   /// Tests replace it.
@@ -31,9 +78,8 @@ class MessageDrafts {
       if (await f.exists()) {
         final json = jsonDecode(await f.readAsString()) as Map;
         for (final e in json.entries) {
-          if (e.value case {'subject': final String s, 'text': final String t}) {
-            all['${e.key}'] = (subject: s, text: t);
-          }
+          final draft = MessageDraft.fromJson(e.value);
+          if (draft != null) all['${e.key}'] = draft;
         }
       }
     } catch (_) {} // a broken file only costs the drafts
@@ -45,9 +91,28 @@ class MessageDrafts {
     return (await _load())[key];
   }
 
-  /// An empty text removes the draft.
-  Future<void> put(String key, MessageDraft draft) => _change((all) =>
-      draft.text.trim().isEmpty ? all.remove(key) : all[key] = draft);
+  /// The account's drafts by key; empty until [load] is done.
+  Map<String, MessageDraft> of(String userId) => {
+        for (final e in (_all ?? const <String, MessageDraft>{}).entries)
+          if (e.key.startsWith('$userId/')) e.key: e.value,
+      };
+
+  Future<void> load() async {
+    await _load();
+    notifyListeners();
+  }
+
+  /// An empty draft is removed. The subject of an answer is filled in by the
+  /// app, so that alone is not a draft. Only opening one keeps its date.
+  Future<void> put(String key, MessageDraft draft) => _change((all) {
+        final empty = draft.text.trim().isEmpty &&
+            (!key.endsWith('/new') || draft.subject.trim().isEmpty);
+        if (empty) {
+          all.remove(key);
+        } else if (!draft.sameContent(all[key])) {
+          all[key] = draft;
+        }
+      });
 
   Future<void> remove(String key) => _change((all) => all.remove(key));
 
@@ -65,6 +130,7 @@ class MessageDrafts {
   Future<void> _write(void Function(Map<String, MessageDraft>) edit) async {
     final all = await _load();
     edit(all);
+    notifyListeners();
     try {
       final f = await _file();
       if (all.isEmpty) {
@@ -74,8 +140,7 @@ class MessageDrafts {
       final part = File('${f.path}.new');
       await part.writeAsString(
           jsonEncode({
-            for (final e in all.entries)
-              e.key: {'subject': e.value.subject, 'text': e.value.text},
+            for (final e in all.entries) e.key: e.value.toJson(),
           }),
           flush: true);
       await part.rename(f.path);
