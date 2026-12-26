@@ -1,0 +1,1 @@
+Kerekítés jegyenként beállítható, értesítés az új tanári feljegyzésekről, és a félbehagyott üzenetek megmaradnak a Piszkozat fülön. Javítás a hiányzási százaléknál és a sikertelen üzenetküldésnél.
