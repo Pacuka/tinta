@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/models/settings.dart';
 import 'package:provider/provider.dart';
 import 'package:i18n_extension/i18n_extension.dart' show I18n;
@@ -16,14 +17,14 @@ class GradeGraph extends StatelessWidget {
     super.key,
     this.classAvg = 0.0,
     this.classByMonth = const {},
-    this.roundingThreshold,
+    this.roundingLimits,
   });
 
   final List<Grade> grades;
   final double classAvg;
 
   /// A tárgy saját kerekítési határa a színekhez; null: a globális.
-  final double? roundingThreshold;
+  final RoundingLimits? roundingLimits;
 
   /// DKT running class average by month (1..12). When there is one, the
   /// dashed class line follows it under each grade instead of staying flat.
@@ -98,19 +99,19 @@ class GradeGraph extends StatelessWidget {
     final List<Color> lineColors = [];
     final List<double> lineStops = [];
     lineColors.add(gradeColor(
-        context: context, value: minDataY, threshold: roundingThreshold));
+        context: context, value: minDataY, limits: roundingLimits));
     lineStops.add(0.0);
     // insert a color-stop at every integer grade boundary within the range
     for (int g = minDataY.floor() + 1; g <= maxDataY.ceil(); g++) {
       final v = g.clamp(1, 5).toDouble();
       if (v > minDataY && v < maxDataY) {
         lineColors.add(gradeColor(
-        context: context, value: v, threshold: roundingThreshold));
+        context: context, value: v, limits: roundingLimits));
         lineStops.add(((v - minDataY) / dataRange).clamp(0.001, 0.999));
       }
     }
     lineColors.add(gradeColor(
-        context: context, value: maxDataY, threshold: roundingThreshold));
+        context: context, value: maxDataY, limits: roundingLimits));
     lineStops.add(1.0);
     // LinearGradient requires ≥ 2 colors
     if (lineColors.length == 1) {
@@ -129,7 +130,7 @@ class GradeGraph extends StatelessWidget {
     final midColor =
         gradeColor(
         context: context, value: (minDataY + maxDataY) / 2,
-            threshold: roundingThreshold);
+            limits: roundingLimits);
     final areaGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
@@ -281,7 +282,7 @@ class GradeGraph extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                     color: gradeColor(
-        context: context, value: spot.y, threshold: roundingThreshold),
+        context: context, value: spot.y, limits: roundingLimits),
                   ),
                 );
               }).toList(),

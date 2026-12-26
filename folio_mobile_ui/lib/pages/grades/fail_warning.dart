@@ -17,7 +17,7 @@ class FailWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<SettingsProvider>(context);
-    final failing = failingSubjects(subjectAvgs, settings.rounding);
+    final failing = failingSubjects(subjectAvgs, settings.roundingLimits);
     if (failing.isEmpty) return const SizedBox.shrink();
 
     final cs = Theme.of(context).colorScheme;

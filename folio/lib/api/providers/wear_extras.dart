@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:folio/helpers/average_helper.dart';
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio_kreta_api/models/subject.dart';
 import 'package:folio_kreta_api/models/week.dart';
 
@@ -43,10 +43,10 @@ String wearSubjectName(GradeSubject subject) =>
 /// Tanulmányi átlag: the mean of the rounded subject marks, the same value as
 /// the "tárgyak átl." badge on the Grades page.
 double wearStudyAverage(
-    Iterable<({double average, double threshold})> subjects) {
+    Iterable<({double average, RoundingLimits limits})> subjects) {
   if (subjects.isEmpty) return 0.0;
   final marks = subjects
-      .map((s) => AverageHelper.roundAverage(s.average, s.threshold).toDouble());
+      .map((s) => s.limits.mark(s.average).toDouble());
   return marks.reduce((a, b) => a + b) / subjects.length;
 }
 

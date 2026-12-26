@@ -1,4 +1,4 @@
-import 'package:folio/helpers/average_helper.dart';
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/helpers/grade_insights.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
@@ -353,24 +353,21 @@ class GradeValueWidget extends StatelessWidget {
   }
 }
 
-/// [threshold]: a kerekítési határ (0,01–0,99), ha egy tárgy saját szabálya
-/// számít; null: a globális beállítás.
+/// [limits]: egy tárgy saját kerekítése; null: az általános beállítás.
 Color gradeColor(
     {required BuildContext context,
     required num value,
     bool nocolor = false,
-    double? threshold}) {
+    RoundingLimits? limits}) {
   int valueInt = 0;
 
   var settings = Provider.of<SettingsProvider>(context, listen: false);
 
   try {
-    if (value < 2.0) {
-      valueInt = 1;
-    } else {
-      valueInt = AverageHelper.roundAverage(value.toDouble(),
-          threshold ?? AverageHelper.roundingThreshold(null, settings.rounding));
-    }
+    // a 2-es határa is számít: 1,60 kettes színű, ha 1,50-től kettes
+    valueInt = value <= 0
+        ? 1
+        : (limits ?? settings.roundingLimits).mark(value.toDouble());
   } catch (_) {}
 
   if (nocolor) return AppColors.of(context).text;

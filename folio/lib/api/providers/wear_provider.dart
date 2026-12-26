@@ -495,7 +495,7 @@ class WearProvider with ChangeNotifier {
           Provider.of<HomeworkProvider>(ctx, listen: false).homework;
       final exams = Provider.of<ExamProvider>(ctx, listen: false).exams;
       final rounding =
-          Provider.of<SettingsProvider>(ctx, listen: false).rounding;
+          Provider.of<SettingsProvider>(ctx, listen: false).roundingLimits;
       final midYear =
           grades.where((g) => g.type == GradeType.midYear).toList();
       return buildWearExtras(
@@ -534,8 +534,7 @@ class WearProvider with ChangeNotifier {
               (
                 average: AverageHelper.averageEvals(
                     midYear.where((g) => g.subject == subject).toList()),
-                threshold: AverageHelper.roundingThreshold(
-                    subject.customRounding, rounding),
+                limits: subject.customRounding ?? rounding,
               ),
         ]),
         now: DateTime.now(),

@@ -4,8 +4,6 @@ import 'dart:io';
 
 import 'package:folio_mobile_ui/screens/navigation/large_layout.dart';
 import 'package:folio/api/providers/database_provider.dart';
-import 'package:folio/helpers/average_helper.dart';
-import 'package:folio/helpers/grade_insights.dart';
 import 'package:folio/api/providers/live_card_provider.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/helpers/quick_actions.dart';
@@ -13,10 +11,7 @@ import 'package:folio/models/settings.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/theme/observer.dart';
 import 'package:folio_kreta_api/models/grade.dart';
-import 'package:folio_kreta_api/models/subject.dart';
 import 'package:folio_kreta_api/models/week.dart';
-import 'package:folio_kreta_api/providers/absence_provider.dart';
-import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/bottom_sheet_menu.dart';
 import 'package:folio_mobile_ui/common/bottom_sheet_menu/bottom_sheet_menu_item.dart';
@@ -40,7 +35,6 @@ import 'package:folio/models/icon_pack.dart';
 import 'package:folio/utils/format.dart';
 import 'package:folio_mobile_ui/screens/settings/theme_screen.dart';
 import 'package:folio/ui/flutter_colorpicker/colorpicker.dart';
-import 'package:folio_mobile_ui/common/tinta_switch.dart';
 
 class SettingsHelper {
   static const Map<String, String> langMap = {
@@ -245,21 +239,6 @@ class SettingsHelper {
           ),
         );
       }),
-    );
-  }
-
-  static void rounding(BuildContext context) {
-    showRoundedModalBottomSheet(
-      context,
-      child: const RoundingSetting(),
-    );
-  }
-
-  /// A tárgy saját kerekítése (felülírja a globálisat, vagy visszaáll rá).
-  static void subjectRounding(BuildContext context, GradeSubject subject) {
-    showRoundedModalBottomSheet(
-      context,
-      child: RoundingSetting(subject: subject),
     );
   }
 
@@ -474,189 +453,6 @@ class SettingsHelper {
         defaultRarities: rarities,
       ),
     );
-  }
-}
-
-// Rounding modal
-/// Kerekítési határ: a globális alapértelmezés ([subject] null, tizedes
-/// lépésekkel), vagy egy tárgy saját szabálya (századokkal, pl. 0,51, hogy a
-/// 4,51 már ötös legyen, a 4,50 még ne).
-class RoundingSetting extends StatefulWidget {
-  const RoundingSetting({super.key, this.subject});
-
-  final GradeSubject? subject;
-
-  @override
-  _RoundingSettingState createState() => _RoundingSettingState();
-}
-
-class _RoundingSettingState extends State<RoundingSetting> {
-  /// A határ törtrésze, 0,01–0,99.
-  late double threshold;
-  late double globalThreshold;
-  late bool custom;
-  bool touched = false;
-  bool saving = false;
-
-  bool get perSubject => widget.subject != null;
-  double get step => perSubject ? 0.01 : 0.1;
-  double get minValue => step;
-  double get maxValue => perSubject ? 0.99 : 0.9;
-
-  @override
-  void initState() {
-    super.initState();
-    final settings = Provider.of<SettingsProvider>(context, listen: false);
-    globalThreshold = AverageHelper.roundingThreshold(null, settings.rounding);
-    final own = perSubject
-        ? Provider.of<GradeProvider>(context, listen: false)
-            .customRoundingOf(widget.subject!.id)
-        : null;
-    custom = own != null;
-    threshold = AverageHelper.roundingThreshold(own, settings.rounding)
-        .clamp(minValue, maxValue);
-  }
-
-  String _fmt(double v) => v.toStringAsFixed(perSubject ? 2 : 1);
-
-  Future<void> _refreshSubjects() async {
-    await Provider.of<TimetableProvider>(context, listen: false)
-        .convertBySettings();
-    await Provider.of<AbsenceProvider>(context, listen: false)
-        .convertBySettings();
-  }
-
-  Future<void> _save({bool reset = false}) async {
-    if (saving) return;
-    setState(() => saving = true);
-    final settings = Provider.of<SettingsProvider>(context, listen: false);
-    final grades = Provider.of<GradeProvider>(context, listen: false);
-    try {
-      if (!perSubject) {
-        settings.update(rounding: (threshold * 10).round());
-      } else if (reset) {
-        await grades.setCustomRounding(widget.subject!.id, null);
-        await _refreshSubjects();
-      } else if (custom || touched) {
-        // Ha meg sem mozdította, ne rögzítse a mostani globálisat egyéninek:
-        // akkor később a globális változását se követné.
-        await grades.setCustomRounding(
-            widget.subject!.id, (threshold * 100).round() / 10);
-        await _refreshSubjects();
-      }
-    } finally {
-      if (mounted) Navigator.of(context).pop();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    // a két legközelebbi átlag a határ két oldalán, pl. 4,50 → 4 és 4,51 → 5
-    final above = 4 + threshold;
-    final below = above - step;
-
-    Widget example(double avg) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 80.0,
-                child: Text(formatAverage(avg),
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(
-                        fontSize: 24.0, fontWeight: FontWeight.w500)),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.0),
-                child: Icon(Icons.arrow_forward_rounded, color: Colors.grey),
-              ),
-              GradeValueWidget(
-                  GradeValue(
-                      AverageHelper.roundAverage(avg, threshold), "", "", 100),
-                  fill: true,
-                  size: 28.0),
-            ],
-          ),
-        );
-
-    return Column(children: [
-      if (perSubject)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24.0, 8.0, 24.0, 4.0),
-          child: Column(children: [
-            Text(
-              widget.subject!.renamedTo ?? widget.subject!.name.capital(),
-              textAlign: TextAlign.center,
-              style:
-                  const TextStyle(fontSize: 18.0, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4.0),
-            Text(
-              custom || touched
-                  ? SettingsLocalization("rounding_custom").i18n
-                  : SettingsLocalization("rounding_default")
-                      .fill([_fmt(globalThreshold).replaceAll('.', ',')]),
-              style: TextStyle(
-                  fontSize: 14.0,
-                  color: colorScheme.onSurface.withValues(alpha: .6)),
-            ),
-          ]),
-        ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: TintaSlider(
-              value: threshold,
-              min: minValue,
-              max: maxValue,
-              divisions: ((maxValue - minValue) / step).round(),
-              label: _fmt(threshold),
-              activeColor: colorScheme.secondary,
-              thumbColor: colorScheme.secondary,
-              onChanged: (v) => setState(() {
-                threshold = (v / step).round() * step;
-                touched = true;
-              }),
-            ),
-          ),
-          Container(
-            width: 64.0,
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Center(
-              child: Text(_fmt(threshold).replaceAll('.', ','),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18.0,
-                  )),
-            ),
-          ),
-        ],
-      ),
-      example(below),
-      example(above),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 12.0, top: 6.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (perSubject && custom) ...[
-              TextButton(
-                onPressed: saving ? null : () => _save(reset: true),
-                child: Text(SettingsLocalization("rounding_use_default").i18n),
-              ),
-              const SizedBox(width: 8.0),
-            ],
-            MaterialActionButton(
-              onPressed: saving ? null : () => _save(),
-              child: Text(SettingsLocalization("done").i18n),
-            ),
-          ],
-        ),
-      ),
-    ]);
   }
 }
 

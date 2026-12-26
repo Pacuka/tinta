@@ -11,6 +11,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const settingsDB = DatabaseStruct("settings", {
   "language": String, "start_page": int, "rounding": int, "theme": int,
+  "rounding_limits": String,
   "accent_color": int, "news": int, "seen_news": String,
   "developer_mode": int,
   "dev_live_fake_lessons": int,

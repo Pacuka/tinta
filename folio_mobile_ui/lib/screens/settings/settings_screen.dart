@@ -20,6 +20,7 @@
 
 import 'package:folio/helpers/auto_backup.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
+import 'package:folio_mobile_ui/screens/settings/rounding_screen.dart';
 import 'package:folio_mobile_ui/common/widgets/update/update_dialog.dart';
 import 'package:folio_mobile_ui/common/widgets/update/preview_banner.dart';
 import 'dart:io';
@@ -140,7 +141,6 @@ class SettingsScreenState extends State<SettingsScreen>
     'about': GlobalKey(),
   };
 
-  double? _tempRounding;
   double? _tempCountdownMinutes;
 
   String _appIcon = AppIconService.auto;
@@ -3091,22 +3091,7 @@ class SettingsScreenState extends State<SettingsScreen>
             cardPadding: const EdgeInsets.all(4.0),
             isSeparated: false,
             children: [
-              _buildSliderCard(
-                icon: Icons.commit_rounded,
-                label: 'rounding'.i18n,
-                valueText: (_tempRounding ?? settings.rounding / 10)
-                    .toStringAsFixed(1),
-                value: _tempRounding ?? settings.rounding / 10,
-                min: 0.1,
-                max: 0.9,
-                divisions: 8,
-                onChanged: (v) => setState(() => _tempRounding = v),
-                onChangeEnd: (v) {
-                  _haptic();
-                  settings.update(rounding: (v * 10).round());
-                  setState(() => _tempRounding = null);
-                },
-              ),
+              const MenuRounding(),
               Builder(builder: (context) {
                 // No official and no DKT class average: nothing to draw, so
                 // the switch is greyed out and says why.

@@ -1,5 +1,6 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers, use_build_context_synchronously
 
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/models/user.dart';
@@ -57,7 +58,7 @@ class AbsenceProvider with ChangeNotifier {
             : {};
 
     // tantárgyankénti kerekítés; ami nincs benne, a globálisat követi
-    Map<String, double> customRoundings = await _database.userQuery
+    Map<String, RoundingLimits> customRoundings = await _database.userQuery
         .getRoundings(
             userId:
                 Provider.of<UserProvider>(_context, listen: false).user!.id);

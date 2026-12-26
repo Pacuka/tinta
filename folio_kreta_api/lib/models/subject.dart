@@ -1,3 +1,4 @@
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio_kreta_api/models/teacher.dart';
 
 import 'category.dart';
@@ -7,7 +8,8 @@ class GradeSubject {
   Category category;
   String name;
   String? renamedTo;
-  double? customRounding;
+  /// The subject's own rounding, null = the general setting.
+  RoundingLimits? customRounding;
   /// Icon picked by the user (a key of SubjectIcon.choices), null = automatic.
   String? customIcon;
   /// Colour picked by the user (ARGB), null = no colour.

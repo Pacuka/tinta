@@ -1,3 +1,4 @@
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/utils/presentation.dart';
 import 'dart:convert';
 import 'dart:developer';
@@ -32,8 +33,10 @@ class SettingsProvider extends ChangeNotifier {
   // en-US, hu-HU, de-DE
   String _language;
   Pages _startPage;
-  // divide by 10
+  // divide by 10; only for versions before [roundingLimits]
   int _rounding;
+  // the limit of each mark; empty: from [_rounding]
+  String _roundingLimits;
   ThemeMode _theme;
   AccentColor _accentColor;
   // zero is one, ...
@@ -159,6 +162,7 @@ class SettingsProvider extends ChangeNotifier {
     required String language,
     required Pages startPage,
     required int rounding,
+    String roundingLimits = '',
     required ThemeMode theme,
     required AccentColor accentColor,
     required List<Color> gradeColors,
@@ -258,6 +262,7 @@ class SettingsProvider extends ChangeNotifier {
         _language = language,
         _startPage = startPage,
         _rounding = rounding,
+        _roundingLimits = roundingLimits,
         _theme = theme,
         _accentColor = accentColor,
         _gradeColors = gradeColors,
@@ -371,6 +376,7 @@ class SettingsProvider extends ChangeNotifier {
       language: map["language"],
       startPage: Pages.values[map["start_page"]],
       rounding: map["rounding"],
+      roundingLimits: map["rounding_limits"] ?? '',
       theme: ThemeMode.values[map["theme"]],
       accentColor: (map["accent_color"] is int &&
               map["accent_color"] >= 0 &&
@@ -488,6 +494,7 @@ class SettingsProvider extends ChangeNotifier {
       "language": _language,
       "start_page": _startPage.index,
       "rounding": _rounding,
+      "rounding_limits": _roundingLimits,
       "theme": _theme.index,
       "accent_color": _accentColor.index,
       "news": _newsEnabled ? 1 : 0,
@@ -689,7 +696,8 @@ class SettingsProvider extends ChangeNotifier {
   // Getters
   String get language => _language;
   Pages get startPage => _startPage;
-  int get rounding => _rounding;
+  RoundingLimits get roundingLimits =>
+      RoundingLimits.parse(_roundingLimits) ?? RoundingLimits.uniform(_rounding);
   ThemeMode get theme => _theme;
   AccentColor get accentColor => _accentColor;
   List<Color> get gradeColors => _gradeColors;
@@ -811,7 +819,7 @@ class SettingsProvider extends ChangeNotifier {
     bool store = true,
     String? language,
     Pages? startPage,
-    int? rounding,
+    RoundingLimits? roundingLimits,
     ThemeMode? theme,
     AccentColor? accentColor,
     List<Color>? gradeColors,
@@ -906,7 +914,10 @@ class SettingsProvider extends ChangeNotifier {
   }) async {
     if (language != null && language != _language) _language = language;
     if (startPage != null && startPage != _startPage) _startPage = startPage;
-    if (rounding != null && rounding != _rounding) _rounding = rounding;
+    if (roundingLimits != null) {
+      _roundingLimits = roundingLimits.encode();
+      _rounding = roundingLimits.tenths;
+    }
     if (theme != null && theme != _theme) _theme = theme;
     if (accentColor != null && accentColor != _accentColor) {
       _accentColor = accentColor;
@@ -1202,7 +1213,8 @@ class SettingsProvider extends ChangeNotifier {
       store: store,
       language: map["language"],
       startPage: Pages.values[map["start_page"] ?? _startPage.index],
-      rounding: map["rounding"],
+      roundingLimits: RoundingLimits.parse(map["rounding_limits"]) ??
+          RoundingLimits.parse(map["rounding"]),
       theme: ThemeMode.values[map["theme"] ?? _theme.index],
       accentColor:
           AccentColor.values[map["accent_color"] ?? _accentColor.index],

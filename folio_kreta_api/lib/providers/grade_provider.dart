@@ -1,8 +1,8 @@
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
-import 'package:folio/helpers/average_helper.dart';
 import 'package:folio/helpers/grade_streak.dart';
 import 'package:folio/helpers/notification_helper.dart';
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio/models/user.dart';
 import 'package:folio_kreta_api/client/api.dart';
@@ -25,7 +25,7 @@ class GradeProvider with ChangeNotifier {
   List<SubjectAverage> _subjectAvg = [];
   List<DktSubjectAverage> _dktAvg = [];
   List<DktMonthlyAverage> _dktMonthly = [];
-  Map<String, double> _customRoundings = {};
+  Map<String, RoundingLimits> _customRoundings = {};
   GradeStreak _streak = GradeStreak.none;
   late final SettingsProvider _settings;
   late final UserProvider _user;
@@ -49,9 +49,9 @@ class GradeProvider with ChangeNotifier {
   /// Az ötösök sorozata (hány ötös egymás után, hány napon át).
   GradeStreak get streak => _streak;
 
-  /// A tárgy saját kerekítése tizedekben (5.1 = 0,51), null: a globális
-  /// beállítást követi.
-  double? customRoundingOf(String subjectId) => _customRoundings[subjectId];
+  /// A tárgy saját kerekítése, null: az általános beállítást követi.
+  RoundingLimits? customRoundingOf(String subjectId) =>
+      _customRoundings[subjectId];
 
   /// Class/year averages from DKT (in memory only, refreshed with grades).
   List<DktSubjectAverage> get dktAverages => _dktAvg;
@@ -148,7 +148,7 @@ class GradeProvider with ChangeNotifier {
         : {};
 
     // tantárgyankénti kerekítés; ami nincs benne, a globálisat követi
-    Map<String, double> customRoundings =
+    Map<String, RoundingLimits> customRoundings =
         await _database.userQuery.getRoundings(userId: _user.user!.id);
     _customRoundings = customRoundings;
 
@@ -188,18 +188,18 @@ class GradeProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// Egy tárgy saját kerekítése ([rounding] tizedekben, 5.1 = 0,51), vagy
-  /// null: vissza a globális beállításra. Azonnal érvényes a jegyeken.
-  Future<void> setCustomRounding(String subjectId, double? rounding) async {
+  /// Egy tárgy saját kerekítése ([rounding]), vagy null: vissza
+  /// a globális beállításra. Azonnal érvényes a jegyeken.
+  Future<void> setCustomRounding(
+      String subjectId, RoundingLimits? rounding) async {
     final userId = _user.user?.id;
     if (userId == null) throw "Cannot set rounding for User null";
 
     final roundings = await _database.userQuery.getRoundings(userId: userId);
-    final valid = AverageHelper.parseCustomRounding(rounding);
-    if (valid == null) {
+    if (rounding == null) {
       roundings.remove(subjectId);
     } else {
-      roundings[subjectId] = valid;
+      roundings[subjectId] = rounding;
     }
     await _database.userStore.storeRoundings(roundings, userId: userId);
     await convertBySettings();

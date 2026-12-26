@@ -1,3 +1,4 @@
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/utils/presentation.dart';
 
@@ -5,6 +6,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:folio_mobile_ui/screens/settings/rounding_screen.dart';
 import 'package:folio_mobile_ui/screens/onboarding/live_tour.dart';
 import 'package:folio_mobile_ui/common/ink_motion.dart';
 import 'package:folio_mobile_ui/common/ink_stroke.dart';
@@ -39,7 +41,6 @@ import 'package:folio_mobile_ui/pages/grades/graph.dart';
 import 'package:folio_mobile_ui/pages/grades/subject_grades_container.dart';
 import 'package:folio_mobile_ui/screens/navigation/navigation_route_handler.dart';
 import 'package:folio_mobile_ui/screens/navigation/navigation_screen.dart';
-import 'package:folio_mobile_ui/screens/settings/settings_helper.dart';
 import 'package:provider/provider.dart';
 
 import 'grades_page.i18n.dart';
@@ -365,13 +366,8 @@ class _GradesPageState extends State<GradesPage> with TickerProviderStateMixin {
         ? 0.0
         : subjectAvgMap.entries
                   .map(
-                    (e) => AverageHelper.roundAverage(
-                      e.value,
-                      AverageHelper.roundingThreshold(
-                        e.key.customRounding,
-                        settings.rounding,
-                      ),
-                    ),
+                    (e) => (e.key.customRounding ?? settings.roundingLimits)
+                        .mark(e.value),
                   )
                   .fold(0.0, (a, b) => a + b) /
               subjectAvgMap.length;
@@ -1198,10 +1194,7 @@ class _SubjectGradesView extends StatelessWidget {
     final average = AverageHelper.averageEvals(midYear);
     // a provider tárgya friss (a megnyitáskor kapott [subject] másolat)
     final customRounding = gradeProvider.customRoundingOf(subject.id);
-    final threshold = AverageHelper.roundingThreshold(
-      customRounding,
-      settings.rounding,
-    );
+    final limits = customRounding ?? settings.roundingLimits;
 
     final latestDate = subjectGrades.isNotEmpty
         ? subjectGrades
@@ -1313,9 +1306,9 @@ class _SubjectGradesView extends StatelessWidget {
                     const SizedBox(height: 8),
                     _RoundingRow(
                       subject: subject,
-                      threshold: threshold,
+                      limits: limits,
                       custom: customRounding != null,
-                      mark: AverageHelper.roundAverage(average, threshold),
+                      mark: limits.mark(average),
                     ),
                     // osztályátlag külön, felirattal: ne legyen összekeverhető
                     // a saját átlaggal (eddig keretes szám volt mellette)
@@ -1358,7 +1351,7 @@ class _SubjectGradesView extends StatelessWidget {
                 child: GradeGraph(
                   subjectGrades,
                   classAvg: groupAverage,
-                  roundingThreshold: threshold,
+                  roundingLimits: limits,
                   classByMonth: DktMonthlyAverage.classByMonth(
                     gradeProvider.dktMonthly,
                     subject.id,
@@ -1410,18 +1403,18 @@ class _SubjectGradesView extends StatelessWidget {
   }
 }
 
-/// "Kerekítés 0,51 · egyéni → 5" a tárgy oldalán; koppintásra a tárgy saját
-/// kerekítése állítható (vagy vissza az alapértelmezettre).
+/// "Kerekítve (egyéni) → 5" a tárgy oldalán; koppintásra a tárgy saját
+/// kerekítése állítható.
 class _RoundingRow extends StatelessWidget {
   const _RoundingRow({
     required this.subject,
-    required this.threshold,
+    required this.limits,
     required this.custom,
     required this.mark,
   });
 
   final GradeSubject subject;
-  final double threshold;
+  final RoundingLimits limits;
   final bool custom;
   final int mark;
 
@@ -1434,7 +1427,6 @@ class _RoundingRow extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: muted,
     );
-    final value = threshold.toStringAsFixed(2).replaceAll('.', ',');
 
     return Semantics(
       button: true,
@@ -1444,7 +1436,7 @@ class _RoundingRow extends StatelessWidget {
           performHapticFeedback(
             Provider.of<SettingsProvider>(context, listen: false).vibrate,
           );
-          SettingsHelper.subjectRounding(context, subject);
+          RoundingScreen.open(context, subject: subject);
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -1454,9 +1446,7 @@ class _RoundingRow extends StatelessWidget {
               Icon(Icons.tune_rounded, size: 14, color: muted),
               const SizedBox(width: 4),
               Text(
-                'rounding_row'.i18n.fill([
-                  custom ? '$value · ${'rounding_own'.i18n}' : value,
-                ]),
+                (custom ? 'rounding_row_own' : 'rounding_row').i18n,
                 style: style,
               ),
               if (mark > 0) ...[
@@ -1468,7 +1458,7 @@ class _RoundingRow extends StatelessWidget {
                     color: gradeColor(
                       context: context,
                       value: mark,
-                      threshold: threshold,
+                      limits: limits,
                     ),
                   ),
                 ),

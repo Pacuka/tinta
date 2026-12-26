@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/api/providers/wear_extras.dart';
 import 'package:folio_kreta_api/models/category.dart';
 import 'package:folio_kreta_api/models/subject.dart';
@@ -73,14 +74,14 @@ void main() {
     // 4.5 rounds up at a 0.5 threshold, 3.4 stays 3: (5 + 3) / 2.
     expect(
         wearStudyAverage([
-          (average: 4.5, threshold: 0.5),
-          (average: 3.4, threshold: 0.5),
+          (average: 4.5, limits: RoundingLimits.uniform(5)),
+          (average: 3.4, limits: RoundingLimits.uniform(5)),
         ]),
         4.0);
   });
 
   test('study average honours a subject threshold', () {
-    expect(wearStudyAverage([(average: 4.3, threshold: 0.2)]), 5.0);
+    expect(wearStudyAverage([(average: 4.3, limits: RoundingLimits.uniform(2))]), 5.0);
   });
 
   test('study average without subjects is zero', () {

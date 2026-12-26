@@ -1,3 +1,4 @@
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/api/providers/database_provider.dart';
 import 'package:folio/models/user.dart';
@@ -114,7 +115,7 @@ class TimetableProvider with ChangeNotifier {
             : {};
 
     // tantárgyankénti kerekítés; ami nincs benne, a globálisat követi
-    Map<String, double> customRoundings =
+    Map<String, RoundingLimits> customRoundings =
         await _database.userQuery.getRoundings(userId: _user.user!.id);
 
     final extras = await _database.userQuery.subjectExtras(

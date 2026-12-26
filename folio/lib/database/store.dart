@@ -1,3 +1,4 @@
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/database/token_vault.dart';
 import 'dart:convert';
 import 'package:folio/models/linked_account.dart';
@@ -233,12 +234,11 @@ class UserDatabaseStore {
         where: "id = ?", whereArgs: [userId]);
   }
 
-  /// Tantárgyankénti kerekítés, tizedekben. Szövegként tárolva ("5.10"),
-  /// ahogy eddig is, hogy a régebbi verziók és a mentések is olvassák.
-  Future<void> storeRoundings(Map<String, double> roundings,
+  /// Tantárgyankénti kerekítés, lásd [RoundingLimits.encode].
+  Future<void> storeRoundings(Map<String, RoundingLimits> roundings,
       {required String userId}) async {
-    String roundingsJson = jsonEncode(
-        roundings.map((id, v) => MapEntry(id, v.toStringAsFixed(2))));
+    String roundingsJson = 
+        jsonEncode(roundings.map((id, v) => MapEntry(id, v.encode())));
     await db.update("user_data", {"roundings": roundingsJson},
         where: "id = ?", whereArgs: [userId]);
   }

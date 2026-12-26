@@ -110,6 +110,13 @@ Map<String, dynamic> mergeSettings(Map current, Map backup) {
         (old is String && v is String);
     if (sameType) out['$k'] = v;
   });
+  // An older backup only has the single limit: it must not be hidden by the
+  // limits set here since.
+  if (backup.containsKey('rounding') &&
+      !backup.containsKey('rounding_limits') &&
+      out.containsKey('rounding_limits')) {
+    out['rounding_limits'] = '';
+  }
   // Whoever has a backup already knows the app: no Live Activity intro after
   // loading it. It stays off until switched on in the settings.
   final unseen = out['unseen_new_features'];

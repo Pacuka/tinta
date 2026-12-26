@@ -1,4 +1,4 @@
-import 'package:folio/helpers/average_helper.dart';
+import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/helpers/token_log.dart';
 import 'package:folio/database/token_vault.dart';
 import 'dart:convert';
@@ -405,9 +405,9 @@ class UserDatabaseQuery {
     return todoItems;
   }
 
-  /// Tantárgyankénti kerekítés (tárgy id → tizedekben, 5.1 = 0,51). Csak az
+  /// Tantárgyankénti kerekítés (tárgy id → határok). Csak az
   /// érvényes bejegyzések: ami hiányzik, az a globális beállítást követi.
-  Future<Map<String, double>> getRoundings({required String userId}) async {
+  Future<Map<String, RoundingLimits>> getRoundings({required String userId}) async {
     List<Map> userData =
         await db.query("user_data", where: "id = ?", whereArgs: [userId]);
     if (userData.isEmpty) return {};
@@ -422,7 +422,7 @@ class UserDatabaseQuery {
     if (decoded is! Map) return {};
     return {
       for (final e in decoded.entries)
-        if (AverageHelper.parseCustomRounding(e.value) case final v?)
+        if (RoundingLimits.parse(e.value) case final v?)
           e.key.toString(): v,
     };
   }
