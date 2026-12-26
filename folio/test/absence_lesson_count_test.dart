@@ -48,6 +48,25 @@ void main() {
       expect(got, hasLength(4));
     });
 
+    test('KRÉTA break entries are not lessons', () async {
+      final weeks = <Week, List<Lesson>>{};
+      await loadSchoolWeeksBefore(DateTime(2027, 1, 4), get: (w) => weeks[w],
+          fetch: (w) async {
+        weeks[w] = w.start.isBefore(DateTime(2026, 12, 19))
+            ? [_lesson(1, w.start)]
+            : [
+                Lesson.fromJson({
+                  "Uid": "b",
+                  "Nev": "Téli szünet (Nem órarendi nap)",
+                  "Datum": w.start.toIso8601String(),
+                  "KezdetIdopont": w.start.toIso8601String(),
+                  "VegIdopont": w.start.toIso8601String(),
+                })
+              ];
+      });
+      expect(weeks, hasLength(4));
+    });
+
     test('in the summer it stops', () async {
       expect(await asked(DateTime(2027, 8, 10), (_) => false), hasLength(5));
     });

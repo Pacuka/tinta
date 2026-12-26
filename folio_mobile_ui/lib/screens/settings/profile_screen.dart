@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
+import 'package:folio/helpers/message_drafts.dart';
 import 'package:folio/helpers/family_accounts.dart';
 import 'package:folio/ui/tinta_scroll_physics.dart';
 import 'package:folio/api/providers/sync.dart';
@@ -1204,6 +1205,8 @@ Container(
                     if (!isDemo) {
                       await kretaClient.signOut(account);
                       await store.removeUser(userId);
+                    } else {
+                      await MessageDrafts.instance.removeUser(userId);
                     }
                     return;
                   }

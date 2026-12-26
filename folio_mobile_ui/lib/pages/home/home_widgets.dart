@@ -229,7 +229,8 @@ class GradeAverageWidget extends StatelessWidget {
       );
     }
     final avg = AverageHelper.averageEvals(grades);
-    final rounded = avg.isNaN ? 0 : avg.round().clamp(0, 5);
+    final rounded =
+        Provider.of<SettingsProvider>(context).roundingLimits.mark(avg);
 
     final fakeValue = GradeValue(rounded, '', '', 100);
 

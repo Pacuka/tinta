@@ -5,7 +5,7 @@ Kisebb frissítés néhány új beállítással és javítással.
 ## Új
 - **Kerekítés jegyenként:** a Beállítások › Jegyek › Kerekítés oldalon beírhatod, hogy melyik jegy hányas átlagtól jár, például 5-ös 4,67-től. Az eltérő tantárgyakat is itt állíthatod be.
 - **Értesítés a feljegyzésekről:** szól, ha új tanári feljegyzésed érkezik, például dicséret vagy intő. A szövege nem jelenik meg az értesítésben. A Beállítások › Értesítések alatt kikapcsolhatod.
-- **Piszkozatok:** a félbehagyott üzenet az app bezárása után is megmarad, és a Piszkozat fülről folytathatod.
+- **Piszkozatok:** a félbehagyott üzenet szövege és címzettje az app bezárása után is megmarad, és a Piszkozat fülről folytathatod.
 
 ## Javítás
 - A hiányzási százalék a szünet utáni első hetekben is megjelenik.

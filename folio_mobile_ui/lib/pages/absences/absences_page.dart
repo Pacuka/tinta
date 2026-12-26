@@ -52,7 +52,7 @@ class SubjectAbsence {
 Iterable<Lesson> lessonsHeldBy(Iterable<Lesson> lessons, DateTime now) =>
     lessons.where((l) => !l.start.isAfter(now));
 
-/// Loads the 2 weeks with lessons before [now]. Weeks of a holiday are empty,
+/// Loads the 2 weeks with lessons before [now]. Weeks of a holiday have none,
 /// so after the winter break it has to go further back, at most 5 weeks.
 /// True if something new was loaded.
 Future<bool> loadSchoolWeeksBefore(
@@ -69,7 +69,10 @@ Future<bool> loadSchoolWeeksBefore(
         loaded = true;
       } catch (_) {}
     }
-    if (get(week)?.any((l) => !l.isEmpty) ?? false) found++;
+    // KRÉTA fills a break with entries that have no subject
+    if (get(week)?.any((l) => !l.isEmpty && l.subject.id != '') ?? false) {
+      found++;
+    }
   }
   return loaded;
 }

@@ -258,7 +258,12 @@ class GoalTrackPopupState extends State<GoalTrackPopup> {
                           fontWeight: FontWeight.w800,
                           height: 1.0,
                           color: avg > 0
-                              ? gradeColor(avg.round(), settingsProvider)
+                              ? gradeColor(
+                                  (gradeProvider.customRoundingOf(
+                                              widget.subject.id) ??
+                                          settingsProvider.roundingLimits)
+                                      .mark(avg),
+                                  settingsProvider)
                               : Theme.of(context)
                                   .colorScheme
                                   .onSurface

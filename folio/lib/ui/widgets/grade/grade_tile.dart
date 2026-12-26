@@ -365,9 +365,12 @@ Color gradeColor(
 
   try {
     // a 2-es határa is számít: 1,60 kettes színű, ha 1,50-től kettes
+    // százalékos értékelés (pl. 40): nem jegy, semleges szín
     valueInt = value <= 0
         ? 1
-        : (limits ?? settings.roundingLimits).mark(value.toDouble());
+        : value >= 6
+            ? 0
+            : (limits ?? settings.roundingLimits).mark(value.toDouble());
   } catch (_) {}
 
   if (nocolor) return AppColors.of(context).text;

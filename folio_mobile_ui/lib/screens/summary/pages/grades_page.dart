@@ -74,7 +74,13 @@ class GradesBodyState extends State<GradesBody> {
         child: Row(
           children: [
             GradeValueWidget(
-              GradeValue(avg.round(), '', '', 100),
+              GradeValue(
+                  (gradeProvider.customRoundingOf(subject.id) ??
+                          settings.roundingLimits)
+                      .mark(avg),
+                  '',
+                  '',
+                  100),
               fill: true,
               size: 27.5,
             ),
@@ -183,7 +189,8 @@ class GradesBodyState extends State<GradesBody> {
           const SizedBox(height: 16.0),
           Center(
             child: GradeValueWidget(
-              GradeValue(endYearAvg.round(), '', '', 100),
+              GradeValue(
+                  settings.roundingLimits.mark(endYearAvg), '', '', 100),
               fill: true,
               size: 56.0,
             ),

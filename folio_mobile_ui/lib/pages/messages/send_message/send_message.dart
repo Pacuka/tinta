@@ -105,6 +105,8 @@ class SendMessageSheetState extends State<SendMessageSheet> {
           if (i >= 0) selectedRecipients.add(_available.removeAt(i));
         }
       });
+      // nothing changed yet: a recipient missing from the list stays saved
+      _draftTimer?.cancel();
     }
   }
 

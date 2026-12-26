@@ -239,7 +239,7 @@ class UserDatabaseStore {
   /// Tantárgyankénti kerekítés, lásd [RoundingLimits.encode].
   Future<void> storeRoundings(Map<String, RoundingLimits> roundings,
       {required String userId}) async {
-    String roundingsJson = 
+    String roundingsJson =
         jsonEncode(roundings.map((id, v) => MapEntry(id, v.encode())));
     await db.update("user_data", {"roundings": roundingsJson},
         where: "id = ?", whereArgs: [userId]);

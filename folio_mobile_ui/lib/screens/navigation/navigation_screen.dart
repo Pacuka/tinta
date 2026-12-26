@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:folio_mobile_ui/pages/home/large_side_column.dart';
+import 'package:folio/helpers/message_drafts.dart';
 import 'package:folio/helpers/family_accounts.dart';
 import 'package:folio_mobile_ui/screens/settings/profile_screen.dart';
 import 'package:folio_mobile_ui/common/haptic.dart';
@@ -345,7 +346,10 @@ class NavigationScreenState extends State<NavigationScreen>
     LiveTour.demo = false;
     final user = Provider.of<UserProvider>(context, listen: false);
     final demoId = user.id;
-    if (demoId != null && user.isDemo) user.removeUser(demoId);
+    if (demoId != null && user.isDemo) {
+      user.removeUser(demoId);
+      await MessageDrafts.instance.removeUser(demoId);
+    }
     if (user.getUsers().isNotEmpty) {
       await switchToAccount(context, user.getUsers().first);
       if (mounted) Navigator.of(context).pushNamed("login_back");
