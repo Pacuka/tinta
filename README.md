@@ -96,6 +96,11 @@ de nem minden részét látom át egyedül.
 A Tinta a [Folio](https://github.com/Zan1456/folio) (Zan) továbbfejlesztése, ami a
 Filc / reFilc / Firka-Legacy alkalmazásokra épül. Köszönet minden korábbi fejlesztőnek!
 
+## Közreműködők
+
+- [Roli4441](https://github.com/Roli4441): ötletek (például a beállítások mentése) és az
+  iPhone-os változat tesztelése
+
 Licenc: [AGPL-3.0](LICENSE.md)
 
 Hibát találtál? Írj egy [hibajegyet](https://github.com/Pacuka/tinta/issues).
