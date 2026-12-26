@@ -1,6 +1,6 @@
 # Unsigned iOS build for sideloading (SideStore / AltStore sign it with the
-# user's own Apple ID). Run manually, or automatically for v* tags (then the
-# IPA is attached to the GitHub release).
+# user's own Apple ID). Run manually only: the released IPA is built and tried
+# before the release, a run for the tag would replace it.
 name: iOS (unsigned IPA)
 
 on:
@@ -10,8 +10,6 @@ on:
         description: "Attach the IPA to this existing release (e.g. v1.8.1); empty = don't attach"
         required: false
         default: ""
-  push:
-    tags: ["v*"]
 
 permissions:
   contents: write
