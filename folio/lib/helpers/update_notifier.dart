@@ -451,6 +451,17 @@ class UpdateNotifier {
       }
     }
 
+    // Teacher notes: rare, so one request an hour is enough
+    if (state.noteCheckDue(now)) {
+      final json = await kreta.getAPI(KretaAPI.notes(iss));
+      if (json is List) {
+        for (final (title, body, id) in teacherNotes(json, state, now,
+            enabled: settings.notificationsNotes)) {
+          notes.add(_Note(title, body, notificationPayload("note", id)));
+        }
+      }
+    }
+
     // Messages (inbox list only, no detail requests)
     final msgJson = await kreta.getAPI(KretaAPI.messages("beerkezett"));
     if (msgJson is List) {
@@ -648,6 +659,7 @@ class UpdateNotifier {
     Iterable<String> homework = const [],
     Iterable<Lesson> lessons = const [],
     Iterable<String> consulting = const [],
+    Iterable<String> notes = const [],
   }) async {
     final state = await NotifyState.load(userId);
     if (state.firstRun) return; // first background run records everything
@@ -658,7 +670,8 @@ class UpdateNotifier {
         messages: messages,
         homework: homework,
         lessons: lessons,
-        consulting: consulting);
+        consulting: consulting,
+        notes: notes);
     await state.save();
   }
 
@@ -676,6 +689,7 @@ void recordSeenInApp(
   Iterable<String> homework = const [],
   Iterable<Lesson> lessons = const [],
   Iterable<String> consulting = const [],
+  Iterable<String> notes = const [],
 }) {
   grades.forEach((id) => state.add("grades", id));
   exams.forEach((id) => state.add("exams", id));
@@ -683,9 +697,34 @@ void recordSeenInApp(
   messages.forEach((id) => state.add("messages", id));
   homework.forEach((id) => state.add("homework", id));
   consulting.forEach((id) => state.add("consulting", id));
+  notes.forEach((id) => state.add("notes", id));
   for (final l in lessons) {
     state.lessonChange(l);
   }
+}
+
+/// (title, body, id) for each new teacher note. The text itself is left out:
+/// a warning should not be readable on the lock screen.
+List<(String, String, String)> teacherNotes(
+    List json, NotifyState state, DateTime now,
+    {required bool enabled}) {
+  state.noteCheck = now;
+  // First run after this feature arrived: just learn what already exists.
+  final known = state.ids.containsKey("notes");
+  state.ids.putIfAbsent("notes", () => {});
+  final out = <(String, String, String)>[];
+  for (final n in json.whereType<Map>()) {
+    final id = "${n["Uid"] ?? ""}";
+    if (!state.add("notes", id) || !known || !enabled) continue;
+    final type = n["Tipus"] is Map ? "${n["Tipus"]["Leiras"] ?? ""}" : "";
+    final title = "${n["Cim"] ?? ""}".trim();
+    out.add((
+      nt("note", [title.isNotEmpty ? title : type]),
+      "${n["KeszitoTanarNeve"] ?? ""}".trim(),
+      id,
+    ));
+  }
+  return out;
 }
 
 /// Notifications for consultation hours: a new hour once, and a reminder on
@@ -790,9 +829,10 @@ class NotifyState {
   final Map<String, String> homework; // homework id -> content signature
   final Set<String> days; // days whose timetable we already know
   final bool firstRun;
+  DateTime? noteCheck; // when the teacher notes were last asked for
 
   NotifyState(this.file, this.ids, this.lessons, this.days, this.firstRun,
-      {Map<String, String>? homework})
+      {Map<String, String>? homework, this.noteCheck})
       : homework = homework ?? {};
 
   @visibleForTesting
@@ -820,11 +860,17 @@ class NotifyState {
         Set<String>.from(j["days"] as List),
         stale,
         homework: Map<String, String>.from((j["homework"] ?? {}) as Map),
+        noteCheck: DateTime.tryParse("${j["noteCheck"]}"),
       );
     } catch (_) {
       return NotifyState(file, {}, {}, {}, true);
     }
   }
+
+  /// A clock set back must not stop it for long.
+  bool noteCheckDue(DateTime now) =>
+      noteCheck == null ||
+      now.difference(noteCheck!).abs() >= const Duration(minutes: 55);
 
   /// True if [id] is new in [kind].
   bool add(String kind, String id) =>
@@ -877,6 +923,7 @@ class NotifyState {
       "lessons": lessons,
       "homework": homework,
       "days": days.toList(),
+      if (noteCheck != null) "noteCheck": noteCheck!.toIso8601String(),
     }));
   }
 }

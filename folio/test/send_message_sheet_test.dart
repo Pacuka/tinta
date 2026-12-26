@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folio/api/providers/user_provider.dart';
+import 'package:folio/helpers/message_drafts.dart';
 import 'package:folio/models/settings.dart';
 import 'package:folio_kreta_api/models/message.dart';
 import 'package:folio_kreta_api/providers/message_provider.dart';
@@ -50,6 +51,10 @@ Future<void> _open(WidgetTester tester, Message replyTo) async {
 }
 
 void main() {
+  // no disk here, only the memory
+  setUp(() => MessageDrafts.instance =
+      MessageDrafts(() async => throw UnsupportedError('no disk')));
+
   final sheet = find.byType(SendMessageSheet);
   final title = find.text("Válasz");
 

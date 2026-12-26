@@ -138,6 +138,7 @@ class SettingsProvider extends ChangeNotifier {
   bool _compactTimetable; // one-line lesson cards
   bool _glassEffect; // glass bars/sheets with any theme (Üveg has it always)
   bool _showDktProgress; // DKT level, points, rank, homework ratio
+  bool _notificationsNotes; // praise, warnings, missing homework
   bool _notificationsBreak; // "have a nice break" after the last lesson
   bool _autoBackup; // keep a settings backup on the phone (survives reinstall)
   bool _showScholarship; // scholarship card on the Grades page (opt-in)
@@ -244,6 +245,7 @@ class SettingsProvider extends ChangeNotifier {
     bool compactTimetable = false,
     bool glassEffect = false,
     bool showDktProgress = true,
+    bool notificationsNotes = true,
     bool notificationsBreak = true,
     bool autoBackup = true,
     bool showScholarship = false,
@@ -344,6 +346,7 @@ class SettingsProvider extends ChangeNotifier {
         _compactTimetable = compactTimetable,
         _glassEffect = glassEffect,
         _showDktProgress = showDktProgress,
+        _notificationsNotes = notificationsNotes,
         _notificationsBreak = notificationsBreak,
         _autoBackup = autoBackup,
         _showScholarship = showScholarship,
@@ -470,6 +473,7 @@ class SettingsProvider extends ChangeNotifier {
       compactTimetable: map['compact_timetable'] == 1,
       glassEffect: map['glass_effect'] == 1,
       showDktProgress: map['show_dkt_progress'] != 0,
+      notificationsNotes: map['notifications_notes'] != 0,
       notificationsBreak: map['notifications_break'] != 0,
       autoBackup: map['auto_backup'] != 0,
       showScholarship: map['show_scholarship'] == 1,
@@ -579,6 +583,7 @@ class SettingsProvider extends ChangeNotifier {
       "compact_timetable": _compactTimetable ? 1 : 0,
       "glass_effect": _glassEffect ? 1 : 0,
       "show_dkt_progress": _showDktProgress ? 1 : 0,
+      "notifications_notes": _notificationsNotes ? 1 : 0,
       "notifications_break": _notificationsBreak ? 1 : 0,
       "auto_backup": _autoBackup ? 1 : 0,
       "show_scholarship": _showScholarship ? 1 : 0,
@@ -784,6 +789,7 @@ class SettingsProvider extends ChangeNotifier {
   bool get compactTimetable => _compactTimetable;
   bool get glassEffect => _glassEffect;
   bool get showDktProgress => _showDktProgress;
+  bool get notificationsNotes => _notificationsNotes;
   bool get notificationsBreak => _notificationsBreak;
   bool get autoBackup => _autoBackup;
 
@@ -897,6 +903,7 @@ class SettingsProvider extends ChangeNotifier {
     bool? compactTimetable,
     bool? glassEffect,
     bool? showDktProgress,
+    bool? notificationsNotes,
     bool? notificationsBreak,
     bool? autoBackup,
     bool? showScholarship,
@@ -1156,6 +1163,7 @@ class SettingsProvider extends ChangeNotifier {
     if (compactTimetable != null) _compactTimetable = compactTimetable;
     if (glassEffect != null) _glassEffect = glassEffect;
     if (showDktProgress != null) _showDktProgress = showDktProgress;
+    if (notificationsNotes != null) _notificationsNotes = notificationsNotes;
     if (notificationsBreak != null) _notificationsBreak = notificationsBreak;
     if (autoBackup != null) _autoBackup = autoBackup;
     if (showScholarship != null) _showScholarship = showScholarship;

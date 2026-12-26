@@ -1,3 +1,4 @@
+import 'package:folio/helpers/message_drafts.dart';
 import 'package:folio/helpers/rounding_limits.dart';
 import 'package:folio/database/token_vault.dart';
 import 'dart:convert';
@@ -49,6 +50,7 @@ class DatabaseStore {
   Future<void> removeUser(String userId) async {
     await db.delete("users", where: "id = ?", whereArgs: [userId]);
     await db.delete("user_data", where: "id = ?", whereArgs: [userId]);
+    await MessageDrafts.instance.removeUser(userId);
     await TokenVault.remove(userId);
   }
 }

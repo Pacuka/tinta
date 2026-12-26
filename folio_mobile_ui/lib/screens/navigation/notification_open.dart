@@ -6,6 +6,7 @@ import 'package:folio_kreta_api/providers/exam_provider.dart';
 import 'package:folio_kreta_api/providers/grade_provider.dart';
 import 'package:folio_kreta_api/providers/homework_provider.dart';
 import 'package:folio_kreta_api/providers/message_provider.dart';
+import 'package:folio_kreta_api/providers/note_provider.dart';
 import 'package:folio_kreta_api/providers/timetable_provider.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
 import 'package:folio_kreta_api/models/week.dart';
@@ -16,7 +17,9 @@ import 'package:folio_mobile_ui/common/widgets/homework/homework_view.dart';
 import 'package:folio_mobile_ui/common/widgets/message/message_viewable.dart';
 import 'package:folio_mobile_ui/pages/absences/absences_page.dart';
 import 'package:folio_mobile_ui/pages/consulting/consulting_page.dart';
+import 'package:folio_mobile_ui/common/widgets/note/note_view.dart';
 import 'package:folio_mobile_ui/pages/messages/messages_page.dart';
+import 'package:folio_mobile_ui/pages/notes/notes_page.dart';
 import 'package:provider/provider.dart';
 
 /// Opens what a tapped notification is about (see [notificationPayload]).
@@ -77,6 +80,13 @@ Future<void> openFromNotification(
       absence != null
           ? AbsenceView.show(absence, context: context)
           : push(const AbsencesPage());
+    case "note":
+      final p = Provider.of<NoteProvider>(context, listen: false);
+      final note = await find(() => p.notes, (n) => n.id == id, p.fetch);
+      if (!context.mounted) return;
+      note != null
+          ? NoteView.show(note, context: context)
+          : push(const NotesPage());
     case "message":
       final p = Provider.of<MessageProvider>(context, listen: false);
       final message =

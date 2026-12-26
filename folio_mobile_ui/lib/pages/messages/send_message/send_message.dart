@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // ignore_for_file: use_build_context_synchronously
 
 import 'dart:math' show max, min;
@@ -6,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:folio/helpers/message_drafts.dart';
 import 'package:folio/api/providers/user_provider.dart';
 import 'package:folio/theme/colors/colors.dart';
 import 'package:folio/theme/colors/utils.dart';
@@ -57,11 +60,11 @@ class SendMessageSheetState extends State<SendMessageSheet> {
   final _attachments = AttachmentController();
   bool _sending = false;
 
-  /// Text of a closed, unsent message, until the app is closed: the sheet is
-  /// easy to pull down by accident. Per account and per answered message.
-  static final Map<String, ({String subject, String text})> _drafts = {};
+  /// The unsent text is kept: the sheet is easy to pull down by accident, and
+  /// the system may close the app in the background.
   late final String _draftKey;
   bool _sent = false;
+  Timer? _draftTimer;
 
   List<SendRecipient> selectedRecipients = [];
   late List<SendRecipient> _available;
@@ -74,20 +77,38 @@ class SendMessageSheetState extends State<SendMessageSheet> {
     if (replyTo != null)
       _subjectController.text = replySubject(replyTo.subject);
     final account = Provider.of<UserProvider>(context, listen: false).id;
-    _draftKey = '$account/${replyTo?.id ?? 'new'}';
-    final draft = _drafts.remove(_draftKey);
-    if (draft != null) {
+    _draftKey = MessageDrafts.key('$account', replyTo?.id.toString());
+    _subjectController.addListener(_draftSoon);
+    _messageController.addListener(_draftSoon);
+    _restoreDraft();
+  }
+
+  Future<void> _restoreDraft() async {
+    final draft = await MessageDrafts.instance.get(_draftKey);
+    if (!mounted) return;
+    // someone who already started typing goes on with that
+    if (draft != null && _messageController.text.isEmpty) {
       _subjectController.text = draft.subject;
       _messageController.text = draft.text;
     }
   }
 
+  void _draftSoon() {
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 600), _saveDraft);
+  }
+
+  void _saveDraft() {
+    if (_sent) return;
+    MessageDrafts.instance.put(_draftKey,
+        (subject: _subjectController.text, text: _messageController.text));
+  }
+
   @override
   void dispose() {
-    if (!_sent && _messageController.text.trim().isNotEmpty) {
-      _drafts[_draftKey] =
-          (subject: _subjectController.text, text: _messageController.text);
-    }
+    // only what is not saved yet
+    if (_draftTimer?.isActive ?? false) _saveDraft();
+    _draftTimer?.cancel();
     _subjectController.dispose();
     _messageController.dispose();
     _attachments.dispose();
@@ -521,7 +542,7 @@ class SendMessageSheetState extends State<SendMessageSheet> {
                               }
                               if (res == 'successfully_sent') {
                                 _sent = true;
-                                _drafts.remove(_draftKey);
+                                MessageDrafts.instance.remove(_draftKey);
                               }
                               if (!mounted) return;
                               setState(() => _sending = false);

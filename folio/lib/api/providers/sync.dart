@@ -205,6 +205,9 @@ Future<void> _syncAll(BuildContext context) async {
         messages: Provider.of<MessageProvider>(context, listen: false)
             .messages
             .map((m) => "${m.id}"),
+        notes: Provider.of<NoteProvider>(context, listen: false)
+            .notes
+            .map((n) => n.id),
         homework: Provider.of<HomeworkProvider>(context, listen: false)
             .homework
             .map((h) => h.id),
