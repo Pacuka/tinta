@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:folio_kreta_api/models/lesson.dart';
+import 'package:folio_kreta_api/models/week.dart';
 import 'package:folio_mobile_ui/pages/absences/absences_page.dart';
 
 Lesson _lesson(int index, DateTime start) => Lesson.fromJson({
@@ -22,5 +23,33 @@ void main() {
   test('a lesson counts from its start', () {
     final now = _lesson(1, DateTime(2026, 11, 9, 8));
     expect(lessonsHeldBy([now], DateTime(2026, 11, 9, 8)), [now]);
+  });
+
+  group('the school weeks before', () {
+    Future<List<DateTime>> asked(DateTime now, bool Function(Week) school) async {
+      final weeks = <Week, List<Lesson>>{};
+      final out = <DateTime>[];
+      await loadSchoolWeeksBefore(now, get: (w) => weeks[w], fetch: (w) async {
+        out.add(w.start);
+        weeks[w] = school(w) ? [_lesson(1, w.start)] : [];
+      });
+      return [for (final d in out) DateTime(d.year, d.month, d.day)];
+    }
+
+    test('normally two', () async {
+      expect(await asked(DateTime(2026, 11, 18), (_) => true),
+          [DateTime(2026, 11, 9), DateTime(2026, 11, 2)]);
+    });
+
+    test('after the winter break it steps over the empty weeks', () async {
+      final got = await asked(DateTime(2027, 1, 4),
+          (w) => w.start.isBefore(DateTime(2026, 12, 19)));
+      expect(got.last, DateTime(2026, 12, 7));
+      expect(got, hasLength(4));
+    });
+
+    test('in the summer it stops', () async {
+      expect(await asked(DateTime(2027, 8, 10), (_) => false), hasLength(5));
+    });
   });
 }

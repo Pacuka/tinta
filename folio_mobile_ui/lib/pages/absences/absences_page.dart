@@ -52,6 +52,28 @@ class SubjectAbsence {
 Iterable<Lesson> lessonsHeldBy(Iterable<Lesson> lessons, DateTime now) =>
     lessons.where((l) => !l.start.isAfter(now));
 
+/// Loads the 2 weeks with lessons before [now]. Weeks of a holiday are empty,
+/// so after the winter break it has to go further back, at most 5 weeks.
+/// True if something new was loaded.
+Future<bool> loadSchoolWeeksBefore(
+  DateTime now, {
+  required List<Lesson>? Function(Week) get,
+  required Future<void> Function(Week) fetch,
+}) async {
+  var loaded = false, found = 0;
+  for (var back = 1; back <= 5 && found < 2; back++) {
+    final week = Week.fromDate(DateTime(now.year, now.month, now.day - 7 * back));
+    if (get(week) == null) {
+      try {
+        await fetch(week);
+        loaded = true;
+      } catch (_) {}
+    }
+    if (get(week)?.any((l) => !l.isEmpty) ?? false) found++;
+  }
+  return loaded;
+}
+
 class AbsencesPage extends StatefulWidget {
   const AbsencesPage({super.key});
 
@@ -100,17 +122,12 @@ class AbsencesPageState extends State<AbsencesPage>
       _countLessons();
       if (mounted) setState(() {});
       // A subject only gets a percentage if it was held in a loaded week.
-      // Early in the week many weren't yet, so load the 2 weeks before.
-      final now = DateTime.now();
-      var loaded = false;
-      for (final back in [7, 14]) {
-        final week = Week.fromDate(now.subtract(Duration(days: back)));
-        if (timetableProvider.getWeek(week) != null) continue;
-        try {
-          await timetableProvider.fetch(week: week);
-          loaded = true;
-        } catch (_) {}
-      }
+      // Early in the week many weren't yet, so load the 2 school weeks before.
+      final loaded = await loadSchoolWeeksBefore(
+        DateTime.now(),
+        get: timetableProvider.getWeek,
+        fetch: (week) => timetableProvider.fetch(week: week),
+      );
       if (loaded && mounted) {
         _countLessons();
         setState(() {});
